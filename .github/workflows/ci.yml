@@ -64,13 +64,13 @@ jobs:
           # repository cache from filling with one entry per branch.
           cache-save-if: ${{ github.ref == 'refs/heads/main' }}
 
-      # tauri::generate_context!() embeds apps/web/dist at compile time and
+      # tauri::generate_context!() embeds apps/app/dist at compile time and
       # fails if the folder is missing. The real web build is checked in the
       # `web` job; here a placeholder page is enough to compile the crate.
       - name: Placeholder web build for the desktop crate
         run: |
-          mkdir -p apps/web/dist
-          [ -f apps/web/dist/index.html ] || echo '<!doctype html><title>ci</title>' > apps/web/dist/index.html
+          mkdir -p apps/app/dist
+          [ -f apps/app/dist/index.html ] || echo '<!doctype html><title>ci</title>' > apps/app/dist/index.html
 
       - name: Format
         run: cargo fmt --all -- --check

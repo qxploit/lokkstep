@@ -18,7 +18,7 @@ pre-commit:
     # --no-errors-on-unmatched: staged files outside biome.jsonc includes are fine.
     - name: biome
       glob: "*.{js,jsx,ts,tsx,mjs,cjs,json,jsonc,css}"
-      run: bun x @biomejs/biome@2.6.10 check --write --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+      run: bun x biome check --write --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
       stage_fixed: true
 
     # Rust formatting. rustfmt on the staged files only, then re-stage them.

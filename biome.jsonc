@@ -24,8 +24,8 @@
       "!!**/node_modules",
       "!!**/target",
       // Tauri generated schemas and Rust crates are not ours to format here.
-      "!!apps/web/tauri/src-tauri/gen",
-      "!!apps/web/tauri/src-tauri/target",
+      "!!apps/app/tauri/src-tauri/gen",
+      "!!apps/app/tauri/src-tauri/target",
       // Code written by GraphQL Codegen: regenerated, never edited by hand.
       // Single `!` keeps it indexed so imports from it still type-check.
       "!**/generated",
@@ -89,7 +89,7 @@
     {
       // SolidJS app only: Solid rules (e.g. no destructuring of props, which
       // breaks reactivity, and `class` instead of `className`).
-      "includes": ["apps/web/**"],
+      "includes": ["apps/app/**"],
       "linter": { "domains": { "solid": "recommended" } }
     },
     {

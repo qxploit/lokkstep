@@ -1,4 +1,4 @@
-# Lokkstep desktop shell (Tauri 2): wraps the web app (apps/web) in a native
+# Lokkstep desktop shell (Tauri 2): wraps the Lokkstep app (apps/app) in a native
 # window for Windows, macOS and Linux, and later iOS and Android.
 [package]
 name = "lokkstep-desktop"

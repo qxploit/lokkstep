@@ -19,7 +19,7 @@ Cargo.lock  text eol=lf -merge linguist-generated
 bun.lock    text eol=lf -merge linguist-generated
 
 # Generated Tauri schemas: hide from diffs and GitHub language stats.
-apps/web/tauri/src-tauri/gen/** linguist-generated
+apps/app/tauri/src-tauri/gen/** linguist-generated
 
 # Binary files: no line-ending conversion, no text diff.
 # Images and icons (Tauri ships .ico / .icns app icons).

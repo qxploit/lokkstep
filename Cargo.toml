@@ -3,7 +3,7 @@
 # one set of dependency versions.
 [workspace]
 resolver = "2"
-members = ["services/*", "apps/web/tauri/src-tauri"]
+members = ["services/*", "apps/app/tauri/src-tauri"]
 
 [workspace.package]
 edition = "2024"

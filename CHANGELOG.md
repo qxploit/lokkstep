@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- 2026-12-08: Root dev dependencies @biomejs/biome 2.6.10 and lefthook 2.3.2, with scripts `lint`, `lint:fix`, `format`, `ci:biome`, `deny`, `secrets` and `prepare` (installs the git hooks).
 - 2026-12-08: Optional local services in docker/docker-compose.yml behind compose profiles (auth, events, search, aws, mail, observability, secrets, all); the default `docker compose up -d` still starts only postgres and redis.
 - 2026-12-08: FusionAuth 1.72.0 (profile auth, port 9011) with its own Postgres 16.16 database and a kickstart file that creates the API key, the "Lokkstep" OAuth application (redirects http://localhost:3002/callback for the auth front and http://localhost:5173/auth/callback, PKCE) and a local admin user from environment variables.
 - 2026-12-08: Kafka 4.4.0 in KRaft single-node mode (profile events, port 9092 for the host, kafka:29092 inside compose).
@@ -67,6 +68,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- 2026-12-08: The Lokkstep application moved from `apps/web` to `apps/app` and its package was renamed from `@lokkstep/web` to `@lokkstep/app`, so it is no longer confused with the `web/` marketing site; Cargo workspace, Biome, CI and .gitattributes paths updated.
+- 2026-12-08: The pre-commit hook now runs the project's own Biome instead of downloading it on each commit.
 - 2026-12-08: .env.example now lists placeholder settings for FusionAuth, Kafka, OpenSearch, LocalStack/AWS, SMTP, OpenTelemetry and OpenBao.
 - 2026-12-08: Biome accepts NestJS parameter decorators and no longer forces `import type` in apps/api, where dependency injection needs runtime class references.
 - 2026-12-08: Root `package.json` workspaces now include `web`; `bun.lock` updated with the Next.js, NestJS, Tailwind CSS and Vitest dependencies.
