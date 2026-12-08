@@ -56,3 +56,6 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Browser automation snapshots and logs
+.playwright-mcp/

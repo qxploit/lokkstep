@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- 2026-12-08: Auth front logs the OAuth error code, description and reason (never tokens) when FusionAuth refuses a sign-in.
 - 2026-12-08: Root dev dependencies @biomejs/biome 2.6.10 and lefthook 2.3.2, with scripts `lint`, `lint:fix`, `format`, `ci:biome`, `deny`, `secrets` and `prepare` (installs the git hooks).
 - 2026-12-08: Optional local services in docker/docker-compose.yml behind compose profiles (auth, events, search, aws, mail, observability, secrets, all); the default `docker compose up -d` still starts only postgres and redis.
 - 2026-12-08: FusionAuth 1.72.0 (profile auth, port 9011) with its own Postgres 16.16 database and a kickstart file that creates the API key, the "Lokkstep" OAuth application (redirects http://localhost:3002/callback for the auth front and http://localhost:5173/auth/callback, PKCE) and a local admin user from environment variables.
@@ -88,6 +89,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- 2026-12-08: FusionAuth kickstart now allows the auth front origin (http://localhost:3002) and sends users back to it after logout; sign-in from the auth front was refused with "Invalid origin uri". The running local FusionAuth was updated through its API. Full sign-in, httpOnly session and sign-out verified end to end in a browser.
 - 2026-12-08: Auth front build: restored React `className` attributes that the Solid lint rules had rewritten to `class`; Solid rules now apply only to apps/web, React and Next.js rules to web/ and apps/auth.
 - 2026-12-08: Web entry point fails with a clear error when `<div id="root">` is missing instead of using a non-null assertion.
 - 2026-12-08: Biome formatting applied to remaining web files (imports order, CSS, tsconfig).

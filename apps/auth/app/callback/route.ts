@@ -30,7 +30,18 @@ export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams
 
   // FusionAuth reports a refused or failed sign-in with an `error` parameter.
-  if (params.get('error')) return failSignIn(request, 'access_denied')
+  // Log the OAuth error code and description (never tokens) so a failed
+  // sign-in can be diagnosed from the server logs; the user only sees a
+  // generic message.
+  const oauthError = params.get('error')
+  if (oauthError) {
+    console.error('FusionAuth refused the sign-in', {
+      error: oauthError,
+      description: params.get('error_description'),
+      reason: params.get('error_reason'),
+    })
+    return failSignIn(request, 'access_denied')
+  }
 
   const code = params.get('code')
   const returnedState = params.get('state')
