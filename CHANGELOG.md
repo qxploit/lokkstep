@@ -73,6 +73,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 2026-12-08: License set to `AGPL-3.0-only` in `package.json`, `apps/web/package.json` and `Cargo.toml`.
 - 2026-12-08: `.gitignore` now ignores Rust build output (`/target`, `/dist`) and local `.env` files.
 
+### Fixed
+
+- 2026-12-08: Auth front build: restored React `className` attributes that the Solid lint rules had rewritten to `class`; Solid rules now apply only to apps/web, React and Next.js rules to web/ and apps/auth.
+- 2026-12-08: Web entry point fails with a clear error when `<div id="root">` is missing instead of using a non-null assertion.
+- 2026-12-08: Biome formatting applied to remaining web files (imports order, CSS, tsconfig).
+
 ### Removed
 
 - 2026-12-08: The generated Nx template README.

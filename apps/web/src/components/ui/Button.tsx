@@ -2,7 +2,7 @@
 // behavior (keyboard activation, disabled state, works with any element via
 // `as`); this file only adds the Lokkstep look with Tailwind.
 import { Button as KobalteButton } from '@kobalte/core/button'
-import { splitProps, type ComponentProps } from 'solid-js'
+import { type ComponentProps, splitProps } from 'solid-js'
 
 /** Visual styles a button can take. */
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost'

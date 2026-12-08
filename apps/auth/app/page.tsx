@@ -28,24 +28,24 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
     : null
 
   return (
-    <main class="flex min-h-dvh items-center justify-center px-6">
-      <section class="w-full max-w-sm rounded-2xl bg-panel p-8 shadow-xl">
-        <h1 class="text-2xl font-semibold tracking-tight">Lokkstep</h1>
+    <main className="flex min-h-dvh items-center justify-center px-6">
+      <section className="w-full max-w-sm rounded-2xl bg-panel p-8 shadow-xl">
+        <h1 className="text-2xl font-semibold tracking-tight">Lokkstep</h1>
 
         {errorMessage && (
-          <p role="alert" class="mt-4 text-sm text-danger">
+          <p role="alert" className="mt-4 text-sm text-danger">
             {errorMessage}
           </p>
         )}
 
         {isSignedIn ? (
           <>
-            <p class="mt-2 text-sm text-muted">You are signed in.</p>
+            <p className="mt-2 text-sm text-muted">You are signed in.</p>
             {/* POST form: sign-out must not be triggerable by a plain link. */}
-            <form action="/signout" method="post" class="mt-8">
+            <form action="/signout" method="post" className="mt-8">
               <button
                 type="submit"
-                class="w-full rounded-lg border border-muted/40 px-4 py-3 font-medium transition hover:bg-white/5"
+                className="w-full rounded-lg border border-muted/40 px-4 py-3 font-medium transition hover:bg-white/5"
               >
                 Sign out
               </button>
@@ -53,12 +53,12 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
           </>
         ) : (
           <>
-            <p class="mt-2 text-sm text-muted">Sign in to continue to your account.</p>
+            <p className="mt-2 text-sm text-muted">Sign in to continue to your account.</p>
             {/* GET form to the /signin route handler, which redirects to FusionAuth. */}
-            <form action="/signin" method="get" class="mt-8">
+            <form action="/signin" method="get" className="mt-8">
               <button
                 type="submit"
-                class="w-full rounded-lg bg-accent px-4 py-3 font-medium text-surface transition hover:brightness-110"
+                className="w-full rounded-lg bg-accent px-4 py-3 font-medium text-surface transition hover:brightness-110"
               >
                 Continue
               </button>

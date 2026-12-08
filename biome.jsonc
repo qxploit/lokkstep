@@ -82,14 +82,22 @@
         // `const` by default makes reassignment visible.
         "useConst": "error"
       }
-    },
-    "domains": {
-      // SolidJS rules (e.g. no destructuring of props, which breaks reactivity).
-      "solid": "recommended"
     }
   },
 
   "overrides": [
+    {
+      // SolidJS app only: Solid rules (e.g. no destructuring of props, which
+      // breaks reactivity, and `class` instead of `className`).
+      "includes": ["apps/web/**"],
+      "linter": { "domains": { "solid": "recommended" } }
+    },
+    {
+      // Next.js projects use React, where `className` is required: apply the
+      // React and Next.js rules there, never the Solid ones.
+      "includes": ["web/**", "apps/auth/**"],
+      "linter": { "domains": { "react": "recommended", "next": "recommended" } }
+    },
     {
       // NestJS resolves constructor dependencies from runtime type metadata
       // (emitDecoratorMetadata). An `import type` erases the class at runtime
