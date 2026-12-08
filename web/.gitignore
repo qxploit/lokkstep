@@ -1,0 +1,5 @@
+# Next.js build output and the type file Next.js writes on every build.
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo

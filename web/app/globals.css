@@ -1,0 +1,22 @@
+/* Global styles for the website. Tailwind CSS 4 is loaded with a single
+   import; design tokens live in the @theme block so utilities such as
+   bg-surface or text-muted are generated from them. */
+@import "tailwindcss";
+
+@theme {
+  --color-surface: #0b0d10;
+  --color-ink: #f2f4f7;
+  --color-muted: #9aa3ae;
+  --color-accent: #7cc4a4;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}

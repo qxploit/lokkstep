@@ -1,0 +1,28 @@
+{
+  // TypeScript settings for the NestJS gateway, matching what `nest new`
+  // generates for an ESM project (Nest 12 packages are ESM-only). It does not
+  // extend tsconfig.base.json: Nest needs decorator metadata and real JS
+  // output, while the base emits declarations only.
+  "compilerOptions": {
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "resolvePackageJsonExports": true,
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "declaration": true,
+    "removeComments": true,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "allowSyntheticDefaultImports": true,
+    "target": "ES2023",
+    "sourceMap": true,
+    "outDir": "./dist",
+    "rootDir": ".",
+    "incremental": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "strictPropertyInitialization": false,
+    "types": ["vitest/globals", "node"]
+  },
+  "include": ["src/**/*.ts", "vitest.config.ts"]
+}

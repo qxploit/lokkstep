@@ -1,0 +1,11 @@
+{
+  // Production build: only application sources, no tests, emitted to dist/
+  // with src/ as the root so the entry point is dist/main.js.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "./src",
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules", "dist", "src/**/*.spec.ts"]
+}

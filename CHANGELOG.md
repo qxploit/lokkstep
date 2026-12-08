@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- 2026-12-08: Public marketing website `web/` (`@lokkstep/website`): Next.js 16.5.1 App Router, React 19.3.1, Tailwind CSS 4.3.5, minimal home page, dev/start on port 3003.
+- 2026-12-08: API gateway `apps/api` (`@lokkstep/api`): NestJS 12.6.3 (ESM) for desktop and mobile clients in front of the Rust core, env config (`PORT` default 3000, `CORE_API_URL` default http://localhost:8080, `CORS_ORIGINS`), global validation pipe, CORS, OpenAPI docs at `/docs`.
+- 2026-12-08: Gateway health endpoints: `GET /health` (gateway status) and `GET /health/core` (probes the Rust API `/ready`, answers 503 with a report when the core is down or unreachable), with Vitest unit tests.
+- 2026-12-08: Authentication front `apps/auth` (`@lokkstep/auth`) for authentication.lokkstep.com: Next.js 16.5.1 + Tailwind CSS 4.3.5, OAuth 2.0 Authorization Code + PKCE sign-in against FusionAuth (`/signin`, `/callback`, `/signout`), server-side token exchange, httpOnly session cookie, dev/start on port 3002.
+- 2026-12-08: `.env.example` files for `apps/api` and `apps/auth` (FusionAuth URL, client Id, optional client secret, redirect URI).
 - 2026-12-08: `.gitattributes` storing all text files with LF line endings (CRLF only for .bat/.cmd/.ps1) and marking binary types, ending "LF will be replaced by CRLF" warnings on Windows.
 - 2026-12-08: `.editorconfig` with shared whitespace rules (2 spaces, 4 for Rust, LF, UTF-8).
 - 2026-12-08: `rustfmt.toml` (edition and style 2024, stable options only) for consistent Rust formatting.
@@ -53,6 +58,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- 2026-12-08: Biome accepts NestJS parameter decorators and no longer forces `import type` in apps/api, where dependency injection needs runtime class references.
+- 2026-12-08: Root `package.json` workspaces now include `web`; `bun.lock` updated with the Next.js, NestJS, Tailwind CSS and Vitest dependencies.
 - 2026-12-08: Replaced the generated Nx Cloud/npm CI workflow with the Bun + Rust workflow above.
 - 2026-12-08: Web GraphQL codegen now reads the schema exported by the Rust API (`services/api/schema.graphql`); the hand-written copy in apps/web was removed.
 - 2026-12-08: Tauri desktop crate formatted with rustfmt (2024 style); all text files renormalized to LF.

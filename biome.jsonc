@@ -47,6 +47,12 @@
     "lineWidth": 100
   },
   "javascript": {
+    // NestJS injects dependencies with parameter decorators such as
+    // `constructor(@Inject(token) private readonly config: AppConfig)`.
+    // Biome rejects them unless this parser option is on.
+    "parser": {
+      "unsafeParameterDecoratorsEnabled": true
+    },
     "formatter": {
       "quoteStyle": "single",
       "jsxQuoteStyle": "double",
@@ -84,6 +90,17 @@
   },
 
   "overrides": [
+    {
+      // NestJS resolves constructor dependencies from runtime type metadata
+      // (emitDecoratorMetadata). An `import type` erases the class at runtime
+      // and breaks injection, so type-only imports must not be forced there.
+      "includes": ["apps/api/**"],
+      "linter": {
+        "rules": {
+          "style": { "useImportType": "off" }
+        }
+      }
+    },
     {
       // Static SVG files in public/ are served as images (favicon, logos),
       // not inlined in the DOM, so a <title> adds nothing for screen readers.

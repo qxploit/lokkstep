@@ -19,7 +19,8 @@
   },
   "workspaces": [
     "apps/*",
-    "packages/*"
+    "packages/*",
+    "web"
   ],
   "packageManager": "bun@1.4.5",
   "trustedDependencies": [

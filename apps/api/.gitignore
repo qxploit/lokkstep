@@ -1,0 +1,3 @@
+# Compiled output of `nest build`.
+/dist/
+*.tsbuildinfo
