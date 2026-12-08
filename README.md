@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="brand/keystone/logos/logo-dark.svg">
-    <img src="brand/keystone/logos/logo-light.svg" alt="Lokkstep" width="260">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/qxploit/lokkstep/main/brand/keystone/logos/logo-dark.svg">
+    <img src="https://raw.githubusercontent.com/qxploit/lokkstep/main/brand/keystone/logos/logo-light.svg" alt="Lokkstep" width="260">
   </picture>
 </p>
 
