@@ -16,6 +16,9 @@ const subscriptionSocket = createWebSocketClient({ url: GRAPHQL_WS_URL })
 /** urql client shared by the whole app. */
 export const graphqlClient = new Client({
   url: GRAPHQL_HTTP_URL,
+  // urql sends short queries as GET by default. The API answers GET /graphql
+  // with the GraphiQL playground page, so every operation must be a POST.
+  preferGetMethod: false,
   exchanges: [
     // Document cache: identical queries are served from memory.
     cacheExchange,

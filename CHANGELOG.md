@@ -104,6 +104,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- 2026-12-08: App home page always showed "API unreachable": urql 6 sends short queries as GET, and the API answers GET /graphql with the GraphiQL page. The GraphQL client now always uses POST; the home page also shows the underlying error message and the Redis status.
 - 2026-12-08: FusionAuth kickstart now allows the auth front origin (http://localhost:3002) and sends users back to it after logout; sign-in from the auth front was refused with "Invalid origin uri". The running local FusionAuth was updated through its API. Full sign-in, httpOnly session and sign-out verified end to end in a browser.
 - 2026-12-08: Auth front build: restored React `className` attributes that the Solid lint rules had rewritten to `class`; Solid rules now apply only to apps/web, React and Next.js rules to web/ and apps/auth.
 - 2026-12-08: Web entry point fails with a clear error when `<div id="root">` is missing instead of using a non-null assertion.

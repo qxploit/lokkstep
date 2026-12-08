@@ -26,7 +26,13 @@ export default function HomePage() {
             <p class="text-neutral-400">Checking the API...</p>
           </Match>
           <Match when={healthResult.error}>
-            <p class="text-red-400">API unreachable at {API_BASE_URL}</p>
+            {(error) => (
+              <div class="space-y-1">
+                <p class="text-red-400">API unreachable at {API_BASE_URL}</p>
+                {/* The underlying message tells a developer what actually failed. */}
+                <p class="text-xs text-neutral-500">{error().message}</p>
+              </div>
+            )}
           </Match>
           <Match when={healthResult.data?.health}>
             {(health) => (
@@ -35,6 +41,8 @@ export default function HomePage() {
                 <dd>{health().status}</dd>
                 <dt class="text-neutral-400">Database</dt>
                 <dd>{health().database}</dd>
+                <dt class="text-neutral-400">Redis</dt>
+                <dd>{health().redis}</dd>
               </dl>
             )}
           </Match>

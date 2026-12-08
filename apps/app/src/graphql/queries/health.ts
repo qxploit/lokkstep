@@ -9,6 +9,7 @@ export const ApiHealthQuery = graphql(`
     health {
       status
       database
+      redis
     }
   }
 `)
