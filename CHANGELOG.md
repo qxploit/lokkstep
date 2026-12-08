@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- 2026-12-08: Gateway billing module (`apps/api/src/billing`): Stripe Checkout for per-seat subscriptions and one-time purchases, Customer Portal, Stripe Tax (`automatic_tax`, required billing address saved on the customer, tax ID collection), with stripe 23.2.0 pinned to API version 2026-11-18.endive.
+- 2026-12-08: Gateway endpoints `GET /billing/plans` (active catalog prices by lookup key, cached 60 s), `GET /billing/me`, `POST /billing/checkout` (`{ lookupKey, seats? }`; subscription or payment mode from the price type; 30-day trial on Pro for a first subscription; 409 when a subscription is already live) and `POST /billing/portal`, documented in OpenAPI.
+- 2026-12-08: `POST /billing/webhooks` (public): checks the Stripe signature on the raw request body; fulfils one-time purchases on `checkout.session.completed` / `checkout.session.async_payment_succeeded` based on `payment_status`; syncs subscriptions by re-reading them from Stripe on `customer.subscription.*`, `invoice.paid` and `invoice.payment_failed`; marks refunded and disputed purchases.
+- 2026-12-08: `billing` Postgres schema managed by Drizzle ORM 0.45.4 + postgres.js 3.4.10 (drizzle-kit 0.31.11): `customers`, `subscriptions` (status, lookup key, seats, current period end, cancel at period end), `purchases`, `processed_webhook_events`; scripts `db:generate` and `db:migrate`.
+- 2026-12-08: `bun run stripe:seed`: idempotently creates Lokkstep Pro ($40/seat/month, 30-day trial), Business ($90 monthly or $960 yearly per seat), Max ($220 monthly or $2,400 yearly per seat) and a placeholder "Lokkstep Setup (TEST)" in a Stripe sandbox (tax code txcd_10000000, prices tax-exclusive); refuses live keys.
+- 2026-12-08: App Billing page `/settings/billing` (sidebar and Settings links): Free shown as the current plan when there is no subscription, monthly/yearly toggle with yearly savings, seat count, Subscribe / free-trial buttons, one-time purchases, purchase history, "Manage billing", messages after returning from Checkout that wait for the webhook to confirm, and a "Billing is not configured yet" state on 503.
+- 2026-12-08: `apps/api/BILLING.md`: sandbox and restricted-key setup with the permissions needed, webhook setup, seeding, Customer Portal and Stripe Tax registrations, current sandbox state (head office Newark DE, test registrations QC QST + CA simplified GST/HST, verified 100.00 CAD to Montreal = 114.98).
+- 2026-12-08: Vitest tests for billing: checkout mode, seats and trial, customer reuse and replacement, 503 when not configured, plan caching, invalid or changed webhook signature returns 400, webhook idempotency, rollback on failure, subscription sync, one-time purchase fulfilment.
+- 2026-12-08: Stripe sandbox (Thomaxis Labs account) configured for development: restricted test key (one-time payments + subscriptions templates) stored only in the untracked apps/api/.env, default Customer Portal configuration, Stripe Tax head office and test registrations.
 - 2026-12-08: `apps/auth/AGENTS.md`, the coding-agent notes that `next dev` generates for Next.js 16 (kept in git so the tree stays clean when the dev server runs).
 - 2026-12-08: Gateway auth: `SessionAuthGuard` accepts the access token from the `lokkstep_session` cookie or an `Authorization: Bearer` header and verifies it with jose 6.3.1 against FusionAuth's JWKS (cached 10 minutes, RS256 only), checking issuer, audience (client id) and expiry; 401 JSON when the token is missing or invalid, 503 when the server is not configured or FusionAuth's keys cannot be loaded.
 - 2026-12-08: Gateway `GET /me` (protected) returning `{ id, email, roles }`, documented in OpenAPI with cookie and bearer auth.
@@ -80,6 +89,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- 2026-12-08: The gateway is created with `rawBody: true` so webhook signatures are checked on the exact bytes received.
+- 2026-12-08: `.env.example` and `apps/api/.env.example` list `STRIPE_API_KEY`, `STRIPE_WEBHOOK_SECRET`, `APP_URL` and the gateway's `DATABASE_URL` (placeholders only).
+- 2026-12-08: The Settings sidebar link now matches only `/settings` exactly; Billing has its own link.
 - 2026-12-08: FusionAuth kickstart sets the default tenant issuer to http://localhost:9011, generates an RSA 2048 RS256 signing key and uses it for the Lokkstep application's access and id tokens (JWT enabled, access tokens 15 minutes, refresh tokens 30 days), so services verify tokens through http://localhost:9011/.well-known/jwks.json.
 - 2026-12-08: The Lokkstep FusionAuth application uses the `Compatibility` scope handling policy so access tokens carry the user's email for `GET /me`.
 - 2026-12-08: Auth front /callback now also stores the refresh token and returns to the validated `return_to` URL; /signout clears both the session and refresh cookies.
@@ -113,6 +125,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- 2026-12-08: Billing uses a restricted Stripe key read from the environment and never logged; without a key or database every `/billing` route answers 503 and the gateway still starts.
+- 2026-12-08: Webhooks are refused (400) without a valid Stripe signature, and each Stripe event is applied at most once (event id stored in the same transaction as its changes).
+- 2026-12-08: Checkout accepts only the catalog's lookup keys, so a client cannot buy an arbitrary price on the Stripe account.
 - 2026-12-08: Gateway CORS sends credentials only to the explicit `CORS_ORIGINS` list; with an empty list any origin may call but without cookies, instead of reflecting every origin with credentials allowed.
 - 2026-12-08: Session tokens are verified by signature (RS256 via JWKS), issuer, audience and expiry before any protected gateway route runs.
 

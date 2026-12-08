@@ -13,7 +13,10 @@ import { type AppConfig, appConfig } from './config/app.config.js'
 
 /** Builds, configures and starts the HTTP server. */
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule)
+  // rawBody: keep the exact request bytes next to the parsed JSON. Stripe
+  // signs the bytes it sent, so POST /billing/webhooks verifies the
+  // signature on req.rawBody, never on re-serialised JSON.
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { rawBody: true })
   const config = app.get<AppConfig>(appConfig.KEY)
 
   // Validate every incoming DTO: strip unknown properties, reject requests

@@ -1,0 +1,1 @@
+ALTER TABLE "billing"."subscriptions" ADD COLUMN "seats" integer DEFAULT 1 NOT NULL;

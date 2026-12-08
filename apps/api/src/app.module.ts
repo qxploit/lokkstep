@@ -3,17 +3,24 @@
 import { Module } from '@nestjs/common'
 import { ConfigModule } from '@nestjs/config'
 import { AuthModule } from './auth/auth.module.js'
+import { BillingModule } from './billing/billing.module.js'
 import { appConfig } from './config/app.config.js'
 import { authConfig } from './config/auth.config.js'
+import { billingConfig } from './config/billing.config.js'
 import { HealthModule } from './health/health.module.js'
 
 @Module({
   imports: [
     // isGlobal: every module can inject settings without re-importing.
     // cache: process.env is read once instead of on every lookup.
-    ConfigModule.forRoot({ isGlobal: true, cache: true, load: [appConfig, authConfig] }),
+    ConfigModule.forRoot({
+      isGlobal: true,
+      cache: true,
+      load: [appConfig, authConfig, billingConfig],
+    }),
     HealthModule,
     AuthModule,
+    BillingModule,
   ],
 })
 export class AppModule {}

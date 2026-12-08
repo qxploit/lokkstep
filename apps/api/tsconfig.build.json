@@ -1,5 +1,6 @@
 {
-  // Production build: only application sources, no tests, emitted to dist/
+  // Production build: only application sources, no tests or test helpers
+  // (src/**/testing), emitted to dist/
   // with src/ as the root so the entry point is dist/main.js.
   "extends": "./tsconfig.json",
   "compilerOptions": {
@@ -7,5 +8,5 @@
     "types": ["node"]
   },
   "include": ["src/**/*.ts"],
-  "exclude": ["node_modules", "dist", "src/**/*.spec.ts"]
+  "exclude": ["node_modules", "dist", "src/**/*.spec.ts", "src/**/testing/**"]
 }
