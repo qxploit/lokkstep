@@ -1,0 +1,1404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lokkstep Keystone brand kit</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font: 400 1rem/1.55 "IBM Plex Sans", system-ui, sans-serif; background: #FBF8F2; color: #241C16; }
+.theme-control { margin: 1rem 0 1rem max(1rem, calc((100vw - 76rem) / 2)); accent-color: #8A3C0E; }
+.theme-control + label { margin-inline-end: 1rem; }
+.gallery { --canvas: #FBF8F2; --surface: #F3EEE4; --text: #241C16; --muted: #68584A; --border: #8A7B6C; --action: #8A3C0E; background: var(--canvas); color: var(--text); min-height: 100vh; }
+body:has(#theme-dark:checked) .gallery { --canvas: #171513; --surface: #211E1B; --text: #FAF4EA; --muted: #C3B7A9; --border: #928579; --action: #FFC06A; color-scheme: dark; }
+header, main { max-width: 78rem; padding: 2rem 1rem; margin: auto; }
+header { padding-bottom: 0; }
+h1 { font-size: clamp(2rem, 6vw, 4rem); margin: 0 0 .6rem; line-height: 1.05; }
+h2 { font-size: 1.5rem; margin: 0 0 .75rem; }
+section { margin: 0 0 2.5rem; }
+nav { display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+a { color: var(--action); text-underline-offset: .2em; }
+:focus-visible { outline: 2px solid var(--action, #8A3C0E); outline-offset: 2px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
+.icons .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; overflow: clip; }
+figure:focus-within { overflow: visible; }
+.stage { min-height: 10rem; display: grid; place-items: center; padding: 1rem; }
+.stage svg { display: block; width: 100%; height: auto; max-height: 20rem; }
+.logos .stage svg { max-width: 15rem; }
+.logos .small svg { max-width: 116px; }
+.logos .symbol svg, .app-icons .favicon svg { max-width: 24px; }
+.logos .symbol.small svg { max-width: 16px; }
+.app-icons .stage svg { max-width: 7rem; }
+.app-icons .favicon svg { max-width: 16px; }
+.icons .stage { min-height: 4rem; }
+.icons .stage svg { width: 24px; height: 24px; }
+.paper { background: #FBF8F2; }
+.graphite { background: #241C16; }
+.adaptive { display: grid; width: 7rem; border-radius: 20%; overflow: hidden; }
+.adaptive svg { grid-area: 1 / 1; }
+figcaption { padding: .55rem .75rem; color: var(--muted); border-top: 1px solid var(--border); }
+.swatches { display: flex; flex-wrap: wrap; gap: .8rem; padding: 0; list-style: none; }
+.swatches li { display: flex; align-items: center; gap: .45rem; }
+.swatches span { width: 1.4rem; height: 1.4rem; border: 1px solid var(--border); border-radius: 3px; }
+details { margin-block: .45rem; }
+summary { width: fit-content; cursor: pointer; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 1rem; background: var(--surface); font: 13px/1.5 "IBM Plex Mono", monospace; }
+</style>
+</head>
+<body>
+<input class="theme-control" type="radio" name="theme" id="theme-light" checked><label for="theme-light">Light</label>
+<input class="theme-control" type="radio" name="theme" id="theme-dark"><label for="theme-dark">Dark</label>
+<div class="gallery">
+<header>
+<h1>Lokkstep Keystone</h1>
+<nav aria-label="Kit sections">
+<a href="#logos">Logo system</a>
+<a href="#app-icons">App icons and favicon</a>
+<a href="#icons">Product icons</a>
+<a href="#illustrations">Product illustrations</a>
+<a href="#hardware">Hardware and packaging</a>
+<a href="#marketing">Marketing and communications</a>
+<a href="#guidance">Guidance</a>
+</nav></header><main>
+<section aria-labelledby="palette"><h2 id="palette">Brand colors</h2><ul class="swatches">
+<li><span style="background:#FFC06A"></span>Amber <code>#FFC06A</code></li>
+<li><span style="background:#8A3C0E"></span>Rust <code>#8A3C0E</code></li>
+<li><span style="background:#241C16"></span>Graphite <code>#241C16</code></li>
+<li><span style="background:#FBF8F2"></span>Paper <code>#FBF8F2</code></li>
+<li><span style="background:#DFCDB7"></span>Sand <code>#DFCDB7</code></li>
+</ul></section>
+<section id="logos" class="logos"><h2>Logo system</h2><div class="grid">
+<figure><div class="stage paper"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 174 34" role="img" aria-label="Lokkstep">
+  <title>Lokkstep</title>
+  <g transform="translate(2 4)"><g fill="#8A3C0E"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#241C16" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g>
+</svg></div><figcaption>Primary lockup</figcaption></figure>
+<figure><div class="stage graphite"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 174 34" role="img" aria-label="Lokkstep for dark backgrounds">
+  <title>Lokkstep for dark backgrounds</title>
+  <g transform="translate(2 4)"><g fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#FBF8F2" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g>
+</svg></div><figcaption>Primary on dark</figcaption></figure>
+<figure><div class="stage paper"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 174 34" role="img" aria-label="Lokkstep for light backgrounds">
+  <title>Lokkstep for light backgrounds</title>
+  <g transform="translate(2 4)"><g fill="#8A3C0E"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#241C16" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g>
+</svg></div><figcaption>Primary on light</figcaption></figure>
+<figure><div class="stage paper"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 174 34" role="img" aria-label="Lokkstep in black">
+  <title>Lokkstep in black</title>
+  <g transform="translate(2 4)"><g fill="#000000"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#000000" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g>
+</svg></div><figcaption>Monochrome black</figcaption></figure>
+<figure><div class="stage graphite"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 174 34" role="img" aria-label="Lokkstep in white">
+  <title>Lokkstep in white</title>
+  <g transform="translate(2 4)"><g fill="#FFFFFF"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#FFFFFF" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g>
+</svg></div><figcaption>Monochrome white</figcaption></figure>
+<figure><div class="stage graphite small"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 116 23" role="img" aria-label="Lokkstep small lockup">
+  <title>Lokkstep small lockup</title>
+  <g transform="translate(1 3)"><path fill="#FFC06A" d="M2 6 6 2h7L9 6H8L6 8v1l-4 4z M14 10l-4 4H3l4-4h1l2-2V7l4-4z"/></g>
+  <g transform="translate(22.667 1.333) scale(.666667)"><g fill="#FBF8F2" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g>
+</svg></div><figcaption>Logo small dark</figcaption></figure>
+<figure><div class="stage paper small"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 116 23" role="img" aria-label="Lokkstep small lockup">
+  <title>Lokkstep small lockup</title>
+  <g transform="translate(1 3)"><path fill="#8A3C0E" d="M2 6 6 2h7L9 6H8L6 8v1l-4 4z M14 10l-4 4H3l4-4h1l2-2V7l4-4z"/></g>
+  <g transform="translate(22.667 1.333) scale(.666667)"><g fill="#241C16" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g>
+</svg></div><figcaption>Logo small light</figcaption></figure>
+<figure><div class="stage graphite"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 92" role="img" aria-label="Lokkstep stacked lockup">
+  <title>Lokkstep stacked lockup</title>
+  <g transform="translate(46 4) scale(2)"><g fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g>
+  <g transform="translate(4 57)"><g fill="#FBF8F2" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g>
+</svg></div><figcaption>Stacked on dark</figcaption></figure>
+<figure><div class="stage paper"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 92" role="img" aria-label="Lokkstep stacked lockup">
+  <title>Lokkstep stacked lockup</title>
+  <g transform="translate(46 4) scale(2)"><g fill="#8A3C0E"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g>
+  <g transform="translate(4 57)"><g fill="#241C16" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g>
+</svg></div><figcaption>Stacked on light</figcaption></figure>
+<figure><div class="stage paper symbol"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Lokkstep Keystone symbol">
+  <title>Lokkstep Keystone symbol</title>
+  <g fill="#8A3C0E"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g>
+</svg></div><figcaption>Keystone symbol</figcaption></figure>
+<figure><div class="stage graphite symbol"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Lokkstep Keystone symbol on dark">
+  <title>Lokkstep Keystone symbol on dark</title>
+  <g fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g>
+</svg></div><figcaption>Keystone symbol on dark</figcaption></figure>
+<figure><div class="stage graphite small symbol"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" role="img" aria-label="Lokkstep small symbol">
+  <title>Lokkstep small symbol</title>
+  <path fill="#FFC06A" d="M2 6 6 2h7L9 6H8L6 8v1l-4 4z M14 10l-4 4H3l4-4h1l2-2V7l4-4z"/>
+</svg></div><figcaption>Symbol small dark</figcaption></figure>
+<figure><div class="stage paper small symbol"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" role="img" aria-label="Lokkstep small symbol">
+  <title>Lokkstep small symbol</title>
+  <path fill="#8A3C0E" d="M2 6 6 2h7L9 6H8L6 8v1l-4 4z M14 10l-4 4H3l4-4h1l2-2V7l4-4z"/>
+</svg></div><figcaption>Symbol small light</figcaption></figure>
+<figure><div class="stage paper"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" role="img" aria-label="Lokkstep clear space and minimum sizes">
+  <title>Lokkstep clear space and minimum sizes</title>
+  <rect width="760" height="380" fill="#FBF8F2"/>
+  <g font-family="IBM Plex Sans, system-ui, sans-serif" fill="#241C16">
+    <text x="48" y="54" font-size="27" font-weight="600">Clear space and minimum sizes</text>
+    <rect x="48" y="92" width="372" height="92" fill="#F3EEE4" stroke="#8A7B6C" stroke-dasharray="4 4"/>
+    <rect x="60" y="104" width="348" height="68" fill="#FBF8F2" stroke="#8A7B6C"/>
+    <g transform="translate(60 104) scale(2)"><g transform="translate(2 4)"><g fill="#8A3C0E"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#241C16" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g></g>
+    <path d="M48 192v13m12-13v13m-12-6h12" stroke="#8A3C0E"/>
+    <text x="48" y="227" font-size="16">6 units on all sides of the 174 x 34 lockup</text>
+    <g transform="translate(48 263) scale(.666667)"><g transform="translate(2 4)"><g fill="#8A3C0E"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#241C16" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g></g>
+    <g transform="translate(312 255) scale(.833333)"><g transform="translate(46 4) scale(2)"><g fill="#8A3C0E"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(4 57)"><g fill="#241C16" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g></g>
+    <path transform="translate(563 265)" fill="#8A3C0E" d="M2 6 6 2h7L9 6H8L6 8v1l-4 4z M14 10l-4 4H3l4-4h1l2-2V7l4-4z"/>
+    <text x="48" y="353" font-size="16">Primary: 116 px wide</text>
+    <text x="312" y="353" font-size="16">Stacked: 120 px wide</text>
+    <text x="563" y="353" font-size="16">Symbol: 16 px wide</text>
+  </g>
+</svg></div><figcaption>Clear space</figcaption></figure>
+</div></section>
+<section id="app-icons" class="app-icons"><h2>App icons and favicon</h2><div class="grid">
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-label="Lokkstep Android background">
+  <title>Lokkstep Android background</title>
+  <rect width="108" height="108" fill="#241C16"/>
+</svg></div><figcaption>Android background</figcaption></figure>
+<figure><div class="stage graphite"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-label="Lokkstep android-foreground icon">
+  <title>Lokkstep android-foreground icon</title>
+  
+  <g transform="translate(24 24) scale(2.5)" fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g>
+</svg></div><figcaption>Android foreground</figcaption></figure>
+<figure><div class="stage paper"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-label="Lokkstep android-monochrome icon">
+  <title>Lokkstep android-monochrome icon</title>
+  
+  <g transform="translate(24 24) scale(2.5)" fill="#000000"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g>
+</svg></div><figcaption>Android monochrome</figcaption></figure>
+<figure><div class="stage favicon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" role="img" aria-label="Lokkstep favicon">
+  <title>Lokkstep favicon</title>
+  <rect width="16" height="16" rx="3" fill="#241C16"/>
+  <path fill="#FFC06A" d="M2 6 6 2h7L9 6H8L6 8v1l-4 4z M14 10l-4 4H3l4-4h1l2-2V7l4-4z"/>
+</svg></div><figcaption>Favicon</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Lokkstep ios icon">
+  <title>Lokkstep ios icon</title>
+  <rect width="1024" height="1024" fill="#241C16"/>
+  <g transform="translate(176 176) scale(28)" fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g>
+</svg></div><figcaption>iOS</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Lokkstep macos icon">
+  <title>Lokkstep macos icon</title>
+  <rect width="1024" height="1024" rx="224" fill="#241C16"/>
+  <g transform="translate(176 176) scale(28)" fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g>
+</svg></div><figcaption>macOS</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Lokkstep windows icon">
+  <title>Lokkstep windows icon</title>
+  <rect width="256" height="256" fill="#241C16"/>
+  <g transform="translate(44 44) scale(7)" fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g>
+</svg></div><figcaption>Windows</figcaption></figure>
+<figure><div class="stage "><div class="adaptive" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-label="Lokkstep Android background">
+  <title>Lokkstep Android background</title>
+  <rect width="108" height="108" fill="#241C16"/>
+</svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-label="Lokkstep android-foreground icon">
+  <title>Lokkstep android-foreground icon</title>
+  
+  <g transform="translate(24 24) scale(2.5)" fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g>
+</svg></div></div><figcaption>Android adaptive composition</figcaption></figure>
+</div></section>
+<section id="icons" class="icons"><h2>Product icons</h2><div class="grid">
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="AI">
+  <title>AI</title>
+  <path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5zM18 4v4m-2-2h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>AI</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Analytics">
+  <title>Analytics</title>
+  <path d="M3 4v16h18M7 15l4-5 4 2 5-6m-4 0h4v4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Analytics</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Assistant">
+  <title>Assistant</title>
+  <path d="m3 7 3-3h15v12l-2 2h-6l-5 3v-3H3zm9 0 1.2 2.8L16 11l-2.8 1.2L12 15l-1.2-2.8L8 11l2.8-1.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Assistant</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Audit log">
+  <title>Audit log</title>
+  <path d="m4 5 2-2h13v9m-9 9H4zm4 2h7m-7 4h5m-5 4h2m6-3-3 2v4l3 2 3-2v-4zm0 2v2h1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Audit log</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Badge">
+  <title>Badge</title>
+  <path d="m7 7 2-2h8v14l-2 2H7zm5-2V3m-2 7h4m-4 4h4m-4 3h2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Badge</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Billing">
+  <title>Billing</title>
+  <path d="m3 7 2-2h16v12l-2 2H3zm0 2h18M7 15h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Billing</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="CALENDAR">
+  <title>CALENDAR</title>
+  <path d="M3 7l2-2h16v14l-2 2H3zM3 10h18M8 3v4m8-4v4m-8 7h3m3 0h2m-8 3h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Calendar</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="CHAT">
+  <title>CHAT</title>
+  <path d="M3 6l2-2h16v12l-2 2h-8l-5 3v-3H3zM8 10h8m-8 4h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Chat</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Cloud desktop">
+  <title>Cloud desktop</title>
+  <path d="M3 6l2-2h16v11l-2 2H3zm9 11v4m-4 0h8m-7-7a2 2 0 1 1 0-4 3.2 3.2 0 0 1 6-1 2.6 2.6 0 0 1 0 5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Cloud desktop</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="CLOUD">
+  <title>CLOUD</title>
+  <path d="M7 18a4 4 0 0 1 0-8 5 5 0 0 1 9.5-1A4.5 4.5 0 0 1 17 18zm5 0v-6m-2 2 2-2 2 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Cloud</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="CRM">
+  <title>CRM</title>
+  <path d="M3 6l2-2h16v14l-2 2H3zm5 5a2 2 0 1 0 0-4 2 2 0 0 0 0 4m-2 5v-2l1-1h3l1 1v2m3-7h4m-4 4h4m-4 3h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Crm</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Databases">
+  <title>Databases</title>
+  <path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zm0 0v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Databases</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Deploy">
+  <title>Deploy</title>
+  <path d="M12 14V3M8 7l4-4 4 4M4 12H3v7l2 2h14l2-2v-7h-1m-13 4h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Deploy</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Directory">
+  <title>Directory</title>
+  <path d="m5 5 2-2h13v16l-2 2H5zm0 2H3m2 5H3m2 5H3m14-8a3 3 0 1 0-6 0 3 3 0 0 0 6 0zm1 8v-2l-2-2h-4l-2 2v2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Directory</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="DOCS">
+  <title>DOCS</title>
+  <path d="M5 5l2-2h7l5 5v11l-2 2H5zM14 3v5h5M9 13h6m-6 4h6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Docs</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="DOMAINS">
+  <title>DOMAINS</title>
+  <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0 0c-2.5-2.2-4-5.4-4-9s1.5-6.8 4-9c2.5 2.2 4 5.4 4 9s-1.5 6.8-4 9ZM3 12h18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Domains</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Email inbox">
+  <title>Email inbox</title>
+  <path d="M3 12l3-8h12l3 8v6l-2 2H3zm0 0h5l2 3h4l2-3h5M8 7l4 3 4-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Email inbox</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="EMAIL">
+  <title>EMAIL</title>
+  <path d="M3 7l2-2h16v12l-2 2H3zM3 7l9 7 9-7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Email</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="HR">
+  <title>HR</title>
+  <path d="M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5 8v-3l2-2h6l2 2v3m-14 0v-3l2-2m16 5v-3l-2-2M4 8a2 2 0 0 1 2-2m12 0a2 2 0 0 1 2 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Hr</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Incorporation">
+  <title>Incorporation</title>
+  <path d="m3 9 9-6 9 6zM5 20h14m-12-9v6m5-6v6m5-6v6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Incorporation</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Invoices">
+  <title>Invoices</title>
+  <path d="m5 5 2-2h12v18l-3-2-4 2-4-2-3 2zm4 3h6m-6 4h6m-2 4h2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Invoices</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Local AI">
+  <title>Local AI</title>
+  <path d="m6 8 2-2h10v10l-2 2H6zM9 3v3m6-3v3m6 3h-3m3 6h-3m-3 6v-3m-6 3v-3m-6-3h3M3 9h3m6 0 1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Local AI</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Mac developer machine">
+  <title>Mac developer machine</title>
+  <path d="m5 6 2-2h12v11H5zm0 9-2 4h18l-2-4m-9-7-2 2 2 2m4-4 2 2-2 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Mac developer machine</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Members">
+  <title>Members</title>
+  <path d="M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20v-4l3-3h6l3 3v4zm14-16a3 3 0 0 1 0 6m0 3h1l3 3v4h-2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Members</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Notifications">
+  <title>Notifications</title>
+  <path d="M4 16h16l-3-4V8l-3-3h-4L7 8v4zM10 19l1.5 1.5h1L14 19m-2-14V3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Notifications</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="PAYROLL">
+  <title>PAYROLL</title>
+  <path d="M4 5l2-2h14v18H4zm4 3h8m-8 4h8m-8 4h3m4 0h1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Payroll</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Positions">
+  <title>Positions</title>
+  <path d="m10 3-2 2v3h8V3zM12 8v5m-6 3v-3h12v3M3 18l2-2h4v5H3zm12 0 2-2h4v5h-6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Positions</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Roles">
+  <title>Roles</title>
+  <path d="m3 12 3-3h5l2 2v4l-2 2H6l-3-3zm10 1h8m-2 0v3m-3-3v2m-8-2h.1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Roles</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Search">
+  <title>Search</title>
+  <path d="m4 7 3-3h6l3 3v6l-3 3H7l-3-3zM15 15l5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Search</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Security">
+  <title>Security</title>
+  <path d="m12 3 8 3v6l-2 5-6 4-6-4-2-5V6zm-4 9 2.5 2.5L16 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Security</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Servers">
+  <title>Servers</title>
+  <path d="m3 6 2-2h16v7H3zm0 7h18v5l-2 2H3zm4-6h1m3 0h5m-9 9h1m3 0h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Servers</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Settings">
+  <title>Settings</title>
+  <path d="m10 3-.7 3-2 .9-2.7-1.5L3 8.2l2.3 2v3.6l-2.3 2 1.6 2.8 2.7-1.5 2 .9.7 3h4l.7-3 2-.9 2.7 1.5 1.6-2.8-2.3-2v-3.6l2.3-2-1.6-2.8-2.7 1.5-2-.9-.7-3zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Settings</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Storage">
+  <title>Storage</title>
+  <path d="m3 8 2-3h14l2 3v10l-2 2H3zm0 6h18m-13 3h2m5 0h2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Storage</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="TASKS">
+  <title>TASKS</title>
+  <path d="M4 5l2-2h14v16l-2 2H4zM8 9l1.5 1.5L12 8m-4 7 1.5 1.5L12 14m3-5h2m-2 6h2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Tasks</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="WORKSPACE">
+  <title>WORKSPACE</title>
+  <path d="M3 5l2-2h16v16l-2 2H3zM3 9h18M9 9v12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Workspace</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Workstation">
+  <title>Workstation</title>
+  <path d="m3 5 2-2h10v12H3zm6 10v4m-4 0h8m5-11 1-1h2v13h-3zm1.5 3h.1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg></div><figcaption>Workstation</figcaption></figure>
+</div></section>
+<section id="illustrations" class="illustrations"><h2>Product illustrations</h2><div class="grid">
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Empty state with an open slot for the first task">
+  <title>Empty state with an open slot for the first task</title>
+  <path d="M50 190h300M74 207h252M98 224h204M98 190l96-96m-46 96 96-96m-46 96 96-96m-46 96 72-72" fill="none" stroke="#C6B9A9"/><path d="M76 118 176 68l138 31-104 53z" fill="#DFCDB7"/><path d="m76 118 134 34v43L76 162z" fill="#AC7450"/><path d="m210 152 104-53v44l-104 52z" fill="#7D4C32"/><path d="m126 122 52-27 92 21-54 27z" fill="#241C16"/><path d="m126 122 52-27v12l-36 19zm52-27 92 21-15 7-77-16z" fill="#663D27"/><path d="M200 29v40m-12-12 12 12 12-12" fill="none" stroke="#8A3C0E" stroke-width="3"/>
+</svg></div><figcaption>Empty state</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="A workstation, a workspace and a cloud linked through a single joint">
+  <title>A workstation, a workspace and a cloud linked through a single joint</title>
+  <path d="M59 176h282m-257 20h232m-207 20h182" stroke="#CCBEAD" fill="none"/><path d="m75 152 122-63 129 34-123 65z" fill="#DFCDB7"/><path d="m75 152 128 36v17L75 169z" fill="#AC7450"/><path d="m203 188 123-65v17l-123 65z" fill="#7D4C32"/><path d="M113 142v-40l29-15 30 8v40l-29 15z" fill="#FFDCAD" stroke="#241C16" stroke-width="2"/><path d="m113 102 30 8 29-15m-29 15v40m7-30 15-8m-15 15 15-8" fill="none" stroke="#241C16" stroke-width="2"/><path d="M182 140V91l31-16 32 9v48l-31 16z" fill="#FFC06A" stroke="#241C16" stroke-width="2"/><path d="m182 91 32 9 31-16m-31 16v48" fill="none" stroke="#241C16" stroke-width="2"/><g transform="translate(189 106) scale(.75) skewY(15)"><g fill="#241C16"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><path d="M254 130V72l28-15 28 8v57l-28 15z" fill="#FFDCAD" stroke="#241C16" stroke-width="2"/><path d="m254 72 28 8 28-15m-28 15v57m8-37c0-3 2-5 5-6 1-3 4-5 6-4 2-1 4 0 4 3 0 2-1 4-3 5l-10 5c-1 0-2-1-2-3z" fill="none" stroke="#241C16" stroke-width="2"/>
+</svg></div><figcaption>Onboarding</figcaption></figure>
+</div></section>
+<section id="hardware" class="hardware"><h2>Hardware and packaging</h2><div class="grid">
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 856 540" role="img" aria-label="Lokkstep access badge back with return instructions" width="85.6mm" height="54mm">
+  <title>Lokkstep access badge back with return instructions</title>
+  <defs><clipPath id="hardware-badge-back-badge-back-clip"><rect width="856" height="540" rx="32"/></clipPath></defs>
+  <g clip-path="url(#hardware-badge-back-badge-back-clip)">
+    <rect width="856" height="540" fill="#FBF8F2"/>
+    <path d="M499 540 856 183v59L558 540zm77 0 280-280v20L596 540z" fill="#EBE4D8"/>
+    <g transform="translate(45 47) scale(1.6)"><g transform="translate(2 4)"><g fill="#8A3C0E"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#241C16" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g></g>
+    <path d="M48 128h760m-760 318h760" stroke="#8A7B6C" stroke-width="2"/>
+    <g fill="#241C16" font-family="IBM Plex Sans, sans-serif">
+      <text x="50" y="238" font-size="40" font-weight="600">If found</text>
+      <text x="51" y="290" font-size="26">Return this badge to your workplace reception.</text>
+      <text x="51" y="330" font-size="26">Report a lost badge to your workspace admin.</text>
+    </g>
+    <text x="51" y="492" fill="#8A3C0E" font-family="IBM Plex Mono, monospace" font-size="19" letter-spacing="2">BADGE ID 000042</text>
+  </g>
+</svg></div><figcaption>Badge back</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 856 540" role="img" aria-label="Lokkstep access badge front with chip and photo placement" width="85.6mm" height="54mm">
+  <title>Lokkstep access badge front with chip and photo placement</title>
+  <defs><clipPath id="hardware-badge-front-badge-front-clip"><rect width="856" height="540" rx="32"/></clipPath></defs>
+  <g clip-path="url(#hardware-badge-front-badge-front-clip)">
+    <rect width="856" height="540" fill="#211E1B"/>
+    <path d="M402 540 856 86v65L467 540zm84 0 370-370v21L507 540z" fill="#443B34"/>
+    <g transform="translate(45 47) scale(1.6)"><g transform="translate(2 4)"><g fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#FBF8F2" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g></g>
+    <path d="M48 128h760m-760 318h760" stroke="#63584E" stroke-width="2"/>
+    <rect x="55" y="174" width="125" height="100" rx="13" fill="#DFCDB7" stroke="#FFC06A" stroke-width="2"/>
+    <path d="M55 207h125m-125 34h125m-84-67v100m41-100v100" stroke="#766657" stroke-width="2"/>
+    <rect x="556" y="150" width="250" height="280" rx="10" fill="#2B2723" stroke="#DFCDB7" stroke-width="2"/>
+    <circle cx="681" cy="245" r="41" fill="#63584E"/>
+    <path d="M602 371a79 79 0 0 1 158 0z" fill="#63584E"/>
+    <g fill="#FBF8F2" font-family="IBM Plex Sans, sans-serif">
+      <text x="49" y="356" font-size="56" font-weight="600">Riley Chen</text>
+      <text x="51" y="395" font-size="26" fill="#C3B7A9">Operations</text>
+      <text x="681" y="406" font-size="18" text-anchor="middle">Photo</text>
+    </g>
+    <text x="51" y="492" fill="#FFC06A" font-family="IBM Plex Mono, monospace" font-size="19" letter-spacing="2">WORKSTATION ACCESS</text>
+  </g>
+</svg></div><figcaption>Badge front</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 365" role="img" aria-label="Lokkstep compact keyboard">
+  <title>Lokkstep compact keyboard</title>
+  <rect x="50" y="42" width="800" height="277" rx="15" fill="#241C16" stroke="#171513" stroke-width="3"/>
+  <rect x="60" y="52" width="780" height="257" rx="10" fill="#37312B" stroke="#534940" stroke-width="2"/>
+  <g fill="#211E1B" stroke="#63584E" stroke-width="1.5">
+    <path d="M78 77h42v31H78zm51 0h42v31h-42zm51 0h42v31h-42zm51 0h42v31h-42zm51 0h42v31h-42zm51 0h42v31h-42zm51 0h42v31h-42zm51 0h42v31h-42zm51 0h42v31h-42zm51 0h42v31h-42zm51 0h42v31h-42zm51 0h42v31h-42zm51 0h42v31h-42zm51 0h81v31h-81z"/>
+    <path d="M78 116h62v37H78zm70 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h74v37h-74z"/>
+    <path d="M78 161h76v37H78zm84 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h110v37H712z"/>
+    <path d="M78 206h100v37H78zm108 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h46v37h-46zm54 0h42v37h-42zm50 0h32v37h-32z"/>
+    <path d="M78 251h55v37H78zm63 0h55v37h-55zm63 0h55v37h-55zm63 0h305v37H267zm313 0h55v37h-55zm63 0h55v37h-55zm63 0h33v37h-33zm41 0h33v37h-33zm41 0h34v37h-34z"/>
+  </g>
+  <g fill="#FBF8F2" font-family="IBM Plex Mono, monospace" font-size="13" text-anchor="middle">
+    <text x="99" y="97">Esc</text><text x="109" y="140">Tab</text><text x="116" y="184">Caps</text><text x="128" y="229">Shift</text><text x="767" y="184">Enter</text>
+    <text x="169" y="140">Q</text><text x="219" y="140">W</text><text x="269" y="140">E</text><text x="319" y="140">R</text><text x="369" y="140">T</text><text x="419" y="140">Y</text><text x="469" y="140">U</text><text x="519" y="140">I</text><text x="569" y="140">O</text><text x="619" y="140">P</text>
+    <text x="183" y="184">A</text><text x="233" y="184">S</text><text x="283" y="184">D</text><text x="333" y="184">F</text><text x="383" y="184">G</text><text x="433" y="184">H</text><text x="483" y="184">J</text><text x="533" y="184">K</text><text x="583" y="184">L</text>
+    <text x="207" y="229">Z</text><text x="257" y="229">X</text><text x="307" y="229">C</text><text x="357" y="229">V</text><text x="407" y="229">B</text><text x="457" y="229">N</text><text x="507" y="229">M</text>
+  </g>
+  <g transform="translate(70 48) scale(0.85)" fill="#DFCDB7"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g>
+  <circle cx="810" cy="61" r="3" fill="#FFC06A"/>
+</svg></div><figcaption>Keyboard</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 290" role="img" aria-label="Lokkstep mini PC rear elevation with illustrative port layout">
+  <title>Lokkstep mini PC rear elevation with illustrative port layout</title>
+  <rect x="60" y="45" width="600" height="195" rx="16" fill="#37312B" stroke="#171513" stroke-width="3"/>
+  <rect x="68" y="53" width="584" height="179" rx="12" fill="#241C16" stroke="#534940" stroke-width="2"/>
+  <path d="M95 79h530m-530 13h530m-530 13h530" stroke="#171513" stroke-width="6"/>
+  <g fill="#171513" stroke="#928579" stroke-width="2">
+    <circle cx="112" cy="153" r="12"/>
+    <path d="M164 142h67v13l-8 9h-51l-8-9z"/>
+    <path d="M253 142h67v13l-8 9h-51l-8-9z"/>
+    <rect x="347" y="142" width="44" height="22" rx="2"/>
+    <rect x="407" y="142" width="44" height="22" rx="2"/>
+    <path d="M479 137h58v28h-13v9h-32v-9h-13z"/>
+    <rect x="565" y="144" width="49" height="18" rx="9"/>
+  </g>
+  <path d="M355 152h28m32 0h28m-149 0h14m-126 0h26m293 0h14" stroke="#63584E" stroke-width="2"/>
+  <g font-family="IBM Plex Mono, monospace" font-size="13" text-anchor="middle" fill="#FBF8F2">
+    <text x="112" y="203">DC IN</text><text x="197" y="203">HDMI 1</text><text x="286" y="203">HDMI 2</text>
+    <text x="399" y="203">USB-A</text><text x="508" y="203">LAN</text><text x="589" y="203">USB-C</text>
+  </g>
+</svg></div><figcaption>Mini pc back</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 290" role="img" aria-label="Lokkstep mini PC front elevation">
+  <title>Lokkstep mini PC front elevation</title>
+  <rect x="60" y="45" width="600" height="195" rx="16" fill="#37312B" stroke="#171513" stroke-width="3"/>
+  <rect x="68" y="53" width="584" height="179" rx="12" fill="#241C16" stroke="#534940" stroke-width="2"/>
+  <g transform="translate(108 125) scale(1.2)"><g transform="translate(2 4)"><g fill="#DFCDB7"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#DFCDB7" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g></g>
+  <path d="M341 109h44m-44 13h44m-44 13h44m-44 13h44m-44 13h44m-44 13h44" stroke="#171513" stroke-width="5"/>
+  <g fill="#171513" stroke="#928579" stroke-width="2">
+    <rect x="421" y="135" width="39" height="14" rx="7"/>
+    <rect x="478" y="132" width="45" height="20" rx="2"/>
+    <circle cx="546" cy="142" r="8"/>
+    <circle cx="610" cy="142" r="17" fill="#37312B"/>
+  </g>
+  <path d="M485 142h31" stroke="#63584E" stroke-width="3"/>
+  <path d="M610 134v8m-5-6a8 8 0 1 0 10 0" fill="none" stroke="#DFCDB7" stroke-width="2"/>
+  <circle cx="580" cy="142" r="4" fill="#FFC06A"/>
+</svg></div><figcaption>Mini pc front</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 540" role="img" aria-label="Lokkstep mini PC three-quarter view">
+  <title>Lokkstep mini PC three-quarter view</title>
+  <ellipse cx="426" cy="463" rx="352" ry="33" fill="#DFCDB7" opacity=".32"/>
+  <path d="M77 251 293 88l490 61-208 174z" fill="#37312B" stroke="#171513" stroke-width="4" stroke-linejoin="bevel"/>
+  <path d="M98 249 297 99l462 57-187 155z" fill="none" stroke="#534940" stroke-width="2"/>
+  <path d="M575 323 783 149v130L575 452z" fill="#211E1B" stroke="#171513" stroke-width="4" stroke-linejoin="bevel"/>
+  <path d="m77 251 498 72v129L77 380z" fill="#241C16" stroke="#171513" stroke-width="4" stroke-linejoin="bevel"/>
+  <path d="m87 263 478 69v107L87 370z" fill="none" stroke="#534940" stroke-width="2"/>
+  <g transform="matrix(1 .1446 0 1 0 0)">
+    <g transform="translate(110 286) scale(1)"><g transform="translate(2 4)"><g fill="#DFCDB7"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#DFCDB7" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g></g>
+    <path d="M306 271h34m-34 11h34m-34 11h34m-34 11h34m-34 11h34m-34 11h34" stroke="#171513" stroke-width="4"/>
+    <g fill="#171513" stroke="#928579" stroke-width="2">
+      <rect x="368" y="294" width="33" height="13" rx="6.5"/>
+      <rect x="417" y="291" width="37" height="19" rx="2"/>
+      <circle cx="474" cy="300" r="6"/><circle cx="534" cy="300" r="13" fill="#37312B"/>
+    </g>
+    <path d="M534 293v6m-4-5a6 6 0 1 0 8 0" fill="none" stroke="#DFCDB7" stroke-width="1.5"/>
+    <circle cx="507" cy="300" r="3" fill="#FFC06A"/>
+  </g>
+  <g transform="matrix(1 .128 -1.22 .964 426 204)"><g transform="translate(-24 -24) scale(2)" fill="#DFCDB7"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g>
+  <path d="m612 360 129-108m-129 121 129-108m-129 121 129-108" stroke="#534940" stroke-width="2"/>
+</svg></div><figcaption>Mini PC three-quarter view</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 720" role="img" aria-label="Lokkstep mini PC top elevation">
+  <title>Lokkstep mini PC top elevation</title>
+  <rect x="60" y="60" width="600" height="600" rx="16" fill="#241C16" stroke="#171513" stroke-width="3"/>
+  <rect x="69" y="69" width="582" height="582" rx="13" fill="#37312B" stroke="#534940" stroke-width="2"/>
+  <g transform="translate(294 294) scale(5.5)" fill="#DFCDB7"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g>
+</svg></div><figcaption>Mini pc top</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 650" role="img" aria-label="Lokkstep monitor with boot screen">
+  <title>Lokkstep monitor with boot screen</title>
+  <path d="M421 504h78l17 90H404z" fill="#37312B" stroke="#171513" stroke-width="3"/>
+  <path d="M347 593h226l33 15v13H314v-13z" fill="#241C16" stroke="#171513" stroke-width="3"/>
+  <rect x="55" y="44" width="810" height="468" rx="15" fill="#241C16" stroke="#171513" stroke-width="3"/>
+  <rect x="65" y="54" width="790" height="444" rx="8" fill="#171513" stroke="#534940" stroke-width="2"/>
+  <g transform="translate(251 235) scale(2.5)"><g transform="translate(2 4)"><g fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#FBF8F2" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g></g>
+  <path d="M430 355h60" stroke="#534940" stroke-width="3"/>
+  <path d="M430 355h23" stroke="#FFC06A" stroke-width="3"/>
+  <circle cx="842" cy="505" r="2.5" fill="#FFC06A"/>
+</svg></div><figcaption>Monitor</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 540" role="img" aria-label="Lokkstep mouse top view">
+  <title>Lokkstep mouse top view</title>
+  <path d="M210 43c-82 0-128 57-128 133v183c0 86 54 137 128 137s128-51 128-137V176c0-76-46-133-128-133z" fill="#241C16" stroke="#171513" stroke-width="3"/>
+  <path d="M210 50c-73 0-121 49-121 126v59l121 23 121-23v-59c0-77-48-126-121-126z" fill="#37312B" stroke="#534940" stroke-width="2"/>
+  <path d="M210 50v208" stroke="#171513" stroke-width="4"/>
+  <rect x="194" y="98" width="32" height="77" rx="16" fill="#171513" stroke="#63584E" stroke-width="2"/>
+  <path d="M202 114h16m-16 8h16m-16 8h16m-16 8h16m-16 8h16m-16 8h16" stroke="#928579" stroke-width="2"/>
+  <rect x="205" y="193" width="10" height="20" rx="5" fill="#FFC06A"/>
+  <g transform="translate(184 355) scale(2.17)" fill="#DFCDB7"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g>
+</svg></div><figcaption>Mouse</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" role="img" aria-label="Lokkstep mini PC carton front panel">
+  <title>Lokkstep mini PC carton front panel</title>
+  <rect width="900" height="300" fill="#241C16"/>
+  <path d="M618 300 900 18v54L672 300zm73 0L900 91v15L706 300z" fill="#443B34"/>
+  <g transform="translate(50 53) scale(2.1)"><g transform="translate(2 4)"><g fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#FBF8F2" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g></g>
+  <text x="54" y="235" fill="#FBF8F2" font-family="IBM Plex Sans, sans-serif" font-size="44" font-weight="600">Mini PC</text>
+</svg></div><figcaption>Packaging front</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 520" role="img" aria-label="Lokkstep mini PC unboxing insert with setup steps">
+  <title>Lokkstep mini PC unboxing insert with setup steps</title>
+  <rect width="740" height="520" fill="#FBF8F2"/>
+  <path d="M518 520 740 298v48L566 520zm66 0 156-156v15L599 520z" fill="#EBE4D8"/>
+  <g transform="translate(45 41) scale(1.6)"><g transform="translate(2 4)"><g fill="#8A3C0E"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#241C16" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g></g>
+  <path d="M50 117h640" stroke="#8A7B6C" stroke-width="2"/>
+  <g fill="#241C16" font-family="IBM Plex Sans, sans-serif">
+    <text x="50" y="199" font-size="55" font-weight="600">Set up your Mini PC</text>
+    <text x="104" y="280" font-size="28">Connect your display, keyboard, and mouse.</text>
+    <text x="104" y="345" font-size="28">Connect the supplied power adapter.</text>
+    <text x="104" y="410" font-size="28">Press power and follow the onscreen steps.</text>
+  </g>
+  <g fill="#8A3C0E" font-family="IBM Plex Mono, monospace" font-size="24">
+    <text x="50" y="280">01</text><text x="50" y="345">02</text><text x="50" y="410">03</text>
+  </g>
+</svg></div><figcaption>Packaging insert</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" role="img" aria-label="Lokkstep mini PC carton side panel with label zone">
+  <title>Lokkstep mini PC carton side panel with label zone</title>
+  <rect width="900" height="300" fill="#241C16"/>
+  <g transform="translate(45 43) scale(2.5)" fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g>
+  <text x="50" y="241" fill="#FBF8F2" font-family="IBM Plex Sans, sans-serif" font-size="31" font-weight="500">Mini PC</text>
+  <rect x="558" y="54" width="287" height="192" rx="5" fill="#FBF8F2"/>
+  <path d="M581 113h241m-241 55h241" stroke="#BEAFA0" stroke-width="2"/>
+  <g fill="#241C16" font-family="IBM Plex Mono, monospace" font-size="18">
+    <text x="582" y="94">Product label area</text>
+    <text x="582" y="150">Model and serial</text>
+    <text x="582" y="205">Barcode and checks</text>
+  </g>
+</svg></div><figcaption>Packaging side</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900" role="img" aria-label="Lokkstep mini PC carton top panel">
+  <title>Lokkstep mini PC carton top panel</title>
+  <rect width="900" height="900" fill="#241C16"/>
+  <path d="M424 900 900 424v67L491 900zm88 0 388-388v21L533 900z" fill="#443B34"/>
+  <g transform="translate(300 300) scale(12.5)" fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g>
+</svg></div><figcaption>Packaging top</figcaption></figure>
+</div></section>
+<section id="marketing" class="marketing"><h2>Marketing and communications</h2><div class="grid">
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" width="85mm" height="55mm" viewBox="0 0 85 55" role="img" aria-label="Lokkstep business card mark side">
+  <title>Lokkstep business card mark side</title>
+  <rect width="85" height="55" fill="#171513"/>
+  <path d="M2.5 55 57.5 0h8l-55 55zm64 0L85 36.5v8L74.5 55z" fill="#37312B"/>
+  <g transform="translate(28.1 13.1) scale(1.2)" fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g>
+</svg></div><figcaption>Business card back</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" width="85mm" height="55mm" viewBox="0 0 85 55" role="img" aria-label="Lokkstep business card contact side">
+  <title>Lokkstep business card contact side</title>
+  <rect width="85" height="55" fill="#FBF8F2"/>
+  <g transform="translate(5 4.5) scale(.20)"><g transform="translate(2 4)"><g fill="#8A3C0E"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#241C16" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g></g>
+  <path d="M5 14h75" stroke="#A49787" stroke-width=".2"/>
+  <g font-family="IBM Plex Sans, sans-serif">
+    <text x="5" y="25" fill="#241C16" font-size="4.6" font-weight="700">Full name</text>
+    <text x="5" y="30.5" fill="#68584A" font-size="3">Job title</text>
+    <text x="5" y="41.5" fill="#8A3C0E" font-size="3">name@example.com</text>
+    <text x="5" y="46.5" fill="#68584A" font-size="3">+1 000 000 0000</text>
+  </g>
+  <path d="M67 55 85 37v3L70 55z" fill="#DFCDB7"/>
+</svg></div><figcaption>Business card front</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" width="1200px" height="320px" viewBox="0 0 1200 320" role="img" aria-label="Lokkstep email header">
+  <title>Lokkstep email header</title>
+  <rect width="1200" height="320" fill="#171513"/>
+  <path d="M679 320 999 0h112L791 320z" fill="#37312B"/>
+  <path d="M829 320 1149 0h30L859 320z" fill="#63584E"/>
+  <path d="M0 314h1200v6H0z" fill="#FFC06A"/>
+  <g transform="translate(78 121) scale(2.75)"><g transform="translate(2 4)"><g fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#FBF8F2" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g></g>
+  <g transform="translate(947 69) scale(7.4)" fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g>
+</svg></div><figcaption>Email header</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297" role="img" aria-label="Lokkstep A4 letterhead template">
+  <title>Lokkstep A4 letterhead template</title>
+  <rect width="210" height="297" fill="#FBF8F2"/>
+  <g transform="translate(17 15) scale(.31)"><g transform="translate(2 4)"><g fill="#8A3C0E"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#241C16" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g></g>
+  <path d="M17 33h176m-176 238h176" stroke="#A49787" stroke-width=".25"/>
+  <g fill="#68584A" font-family="IBM Plex Sans, sans-serif" font-size="3.3">
+    <text x="17" y="49">Date</text>
+    <text x="17" y="63">Recipient name</text>
+    <text x="17" y="68">Address</text>
+    <text x="17" y="281">Lokkstep / Company address / Contact details</text>
+  </g>
+  <text x="17" y="86" fill="#241C16" font-family="IBM Plex Sans, sans-serif" font-size="5" font-weight="600">Subject</text>
+  <path d="M185 297l25-25v3l-22 22z" fill="#DFCDB7"/>
+</svg></div><figcaption>Letterhead</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" width="1920px" height="1080px" viewBox="0 0 1920 1080" role="img" aria-label="Lokkstep presentation content template">
+  <title>Lokkstep presentation content template</title>
+  <rect width="1920" height="1080" fill="#FBF8F2"/>
+  <g transform="translate(1456 73) scale(2.1)"><g transform="translate(2 4)"><g fill="#8A3C0E"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#241C16" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g></g>
+  <path d="M116 165h1688m-1688 805h1688" stroke="#A49787" stroke-width="2"/>
+  <text x="115" y="282" fill="#241C16" font-family="IBM Plex Sans, sans-serif" font-size="84" font-weight="700">Slide heading</text>
+  <g fill="#68584A" font-family="IBM Plex Sans, sans-serif" font-size="39">
+    <text x="152" y="441">Lead with the main point.</text>
+    <text x="152" y="539">Add a short supporting detail.</text>
+    <text x="152" y="637">State the decision or next action.</text>
+  </g>
+  <path d="M116 424h17v17h-17zm0 98h17v17h-17zm0 98h17v17h-17z" fill="#8A3C0E"/>
+  <path d="M1010 354h753l41 41v456h-794z" fill="#F3EEE4" stroke="#A49787" stroke-width="2"/>
+  <path d="m1424 851 380-380v81l-299 299z" fill="#DFCDB7"/>
+  <text x="1407" y="604" text-anchor="middle" fill="#68584A" font-family="IBM Plex Sans, sans-serif" font-size="34">Chart or illustration</text>
+</svg></div><figcaption>Content slide (16:9)</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" width="1920px" height="1080px" viewBox="0 0 1920 1080" role="img" aria-label="Lokkstep presentation title template">
+  <title>Lokkstep presentation title template</title>
+  <rect width="1920" height="1080" fill="#171513"/>
+  <path d="M1215 0h705v1080H982V795l233-233z" fill="#211E1B"/>
+  <path d="M1070 1080 1920 230v81l-769 769z" fill="#37312B"/>
+  <path d="M1186 1080 1920 346" stroke="#63584E" stroke-width="2"/>
+  <g transform="translate(114 100) scale(2.15)"><g transform="translate(2 4)"><g fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#FBF8F2" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g></g>
+  <g transform="translate(1222 240) scale(24)" fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g>
+  <path d="M120 214h895m-895 715h895" stroke="#63584E" stroke-width="2"/>
+  <text x="118" y="520" fill="#FBF8F2" font-family="IBM Plex Sans, sans-serif" font-size="108" font-weight="700">Presentation title</text>
+  <text x="122" y="620" fill="#C3B7A9" font-family="IBM Plex Sans, sans-serif" font-size="46">A short description of the topic</text>
+  <text x="122" y="986" fill="#FFC06A" font-family="IBM Plex Mono, monospace" font-size="25">Presenter name / Date</text>
+</svg></div><figcaption>Title slide (16:9)</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" width="1200px" height="630px" viewBox="0 0 1200 630" role="img" aria-label="Lokkstep landscape social template">
+  <title>Lokkstep landscape social template</title>
+  <rect width="1200" height="630" fill="#171513"/>
+  <path d="M795 0H1200V630H625v-94l170-170z" fill="#211E1B"/>
+  <path d="M648 630 1200 78m-448 552 448-448m-344 448 344-344M804 0V630m111-630v630m111-630v630m111-630v630" stroke="#37312B" fill="none"/>
+  <path d="M695 523 1020 198" stroke="#FFC06A" stroke-width="2"/>
+  <g transform="translate(733 120) scale(16)" fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g>
+  <g transform="translate(68 65) scale(1.35)"><g transform="translate(2 4)"><g fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#FBF8F2" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g></g>
+  <path d="M70 147h528m-528 373h528" stroke="#63584E"/>
+  <text x="70" y="287" fill="#FBF8F2" font-family="IBM Plex Sans, sans-serif" font-weight="700" font-size="64">
+    <tspan x="70">Start a company.</tspan><tspan x="70" dy="72">Run it here.</tspan>
+  </text>
+  <text x="72" y="424" fill="#C3B7A9" font-family="IBM Plex Sans, sans-serif" font-size="26">Workspace, AI and cloud in one place.</text>
+</svg></div><figcaption>Social landscape (1200 x 630)</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" width="1080px" height="1080px" viewBox="0 0 1080 1080" role="img" aria-label="Lokkstep square social template">
+  <title>Lokkstep square social template</title>
+  <rect width="1080" height="1080" fill="#FBF8F2"/>
+  <path d="M0 548H1080V1080H0z" fill="#F3EEE4"/>
+  <path d="M0 927 379 548h159L6 1080H0zm440 153 532-532h108v51l-481 481z" fill="#DFCDB7"/>
+  <path d="M83 548h914m-914 450h914" stroke="#A49787"/>
+  <g transform="translate(379 640) scale(13.4)" fill="#8A3C0E"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g>
+  <g transform="translate(80 74) scale(1.55)"><g transform="translate(2 4)"><g fill="#8A3C0E"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#241C16" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g></g>
+  <text x="82" y="293" fill="#241C16" font-family="IBM Plex Sans, sans-serif" font-weight="700" font-size="85">
+    <tspan x="82">Start a company.</tspan><tspan x="82" dy="91">Run it here.</tspan>
+  </text>
+  <text x="85" y="474" fill="#68584A" font-family="IBM Plex Sans, sans-serif" font-size="35">Workspace, AI and cloud in one place.</text>
+</svg></div><figcaption>Social square (1080 x 1080)</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" width="1080px" height="1920px" viewBox="0 0 1080 1920" role="img" aria-label="Lokkstep vertical social template">
+  <title>Lokkstep vertical social template</title>
+  <rect width="1080" height="1920" fill="#171513"/>
+  <path d="M0 942H1080V1920H0z" fill="#211E1B"/>
+  <path d="M0 1395 453 942h164L0 1559zm230 525 850-850v164l-686 686z" fill="#37312B"/>
+  <path d="M83 941h914m-914 710h914" stroke="#63584E" stroke-width="2"/>
+  <g transform="translate(312 1054) scale(19)" fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g>
+  <g transform="translate(80 256) scale(1.8)"><g transform="translate(2 4)"><g fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#FBF8F2" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g></g>
+  <text x="81" y="507" fill="#FBF8F2" font-family="IBM Plex Sans, sans-serif" font-weight="700" font-size="88">
+    <tspan x="81">Start a company.</tspan><tspan x="81" dy="97">Run it here.</tspan>
+  </text>
+  <text x="85" y="709" fill="#C3B7A9" font-family="IBM Plex Sans, sans-serif" font-size="36">Workspace, AI and cloud in one place.</text>
+</svg></div><figcaption>Social story (1080 x 1920)</figcaption></figure>
+<figure><div class="stage "><svg xmlns="http://www.w3.org/2000/svg" width="840px" height="640px" viewBox="0 0 840 640" role="img" aria-label="Interlocking workspace, cloud and AI panels">
+  <title>Interlocking workspace, cloud and AI panels</title>
+  <ellipse cx="420" cy="531" rx="346" ry="43" fill="#241C16" opacity=".14"/>
+  <path d="m78 418 319-146 363 94-318 155z" fill="#DFCDB7" stroke="#241C16" stroke-width="2"/>
+  <path d="m78 418 364 103v27L78 445z" fill="#8A7B6C" stroke="#241C16" stroke-width="2"/>
+  <path d="m442 521 318-155v27L442 548z" fill="#463A2F" stroke="#241C16" stroke-width="2"/>
+  <path d="m104 378 293-137 332 86-293 143z" fill="#F3EEE4" stroke="#241C16" stroke-width="2"/>
+  <path d="m104 378 332 92v22l-332-91z" fill="#DFCDB7" stroke="#241C16" stroke-width="2"/>
+  <path d="m436 470 293-143v23L436 492z" fill="#68584A" stroke="#241C16" stroke-width="2"/>
+  <path d="m223 367 174-82 181 47-175 86z" fill="#FFC06A"/>
+  <path d="m271 342 136-65 218 57" fill="none" stroke="#8A3C0E" stroke-width="2" stroke-dasharray="8 6"/>
+  <g transform="translate(122 278) skewY(14)">
+    <path d="M0-105h164l14 14V24H0z" fill="#FBF8F2" stroke="#241C16" stroke-width="2"/>
+    <path d="M0-105h164l14 14v18H0z" fill="#DFCDB7" stroke="#241C16" stroke-width="2"/>
+    <path d="M15-88h6m8 0h6m8 0h6M55-73v97" fill="none" stroke="#68584A" stroke-width="2"/>
+    <path d="M15-57h26m-26 14h26m-26 14h26M69-52h91m-91 11h72m-72 15h82" fill="none" stroke="#8A7B6C" stroke-width="2"/>
+    <path d="M71-11h38v17H71z" fill="#8A3C0E"/>
+  </g>
+  <g transform="translate(341 301) skewY(14)">
+    <path d="M0-185h152l16 16V26H0z" fill="#241C16" stroke="#241C16" stroke-width="2"/>
+    <path d="M13-171h134l8 9V10H13z" fill="#37312B" stroke="#63584E" stroke-width="2"/>
+    <g transform="translate(37 -124) scale(4)" fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g>
+    <path d="M63-9h42" stroke="#8A7B6C" stroke-width="3"/>
+  </g>
+  <g transform="translate(553 274) skewY(14)">
+    <path d="M0-116h141l13 13V37H0z" fill="#FBF8F2" stroke="#241C16" stroke-width="2"/>
+    <path d="M14-33h124v22H14zm0 31h124v22H14z" fill="#EBE4D8" stroke="#8A7B6C" stroke-width="2"/>
+    <path d="M29-23h49M29 8h49" stroke="#68584A" stroke-width="2"/>
+    <path d="M119-23h6M119 8h6" stroke="#8A3C0E" stroke-width="3"/>
+    <path d="M49-58h55c17 0 20-25 0-28-4-16-29-21-40-6-13-4-23 4-24 15-15 5-10 19 9 19z" fill="#DFCDB7" stroke="#241C16" stroke-linejoin="bevel" stroke-width="2"/>
+  </g>
+</svg></div><figcaption>Website hero</figcaption></figure>
+<figure><div class="stage "><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;background-color:#FBF8F2;color:#241C16;font-family:'IBM Plex Sans',Arial,sans-serif;font-size:14px;line-height:20px;">
+  <tbody>
+    <tr>
+      <td style="border-left:3px solid #8A3C0E;padding:10px 16px;">
+        <strong style="font-size:16px;color:#241C16;">Full name</strong><br>
+        <span style="color:#68584A;">Job title</span><br>
+        <strong style="color:#241C16;">Lokkstep</strong><br>
+        <a href="mailto:name@example.com" style="color:#8A3C0E;text-decoration:underline;">name@example.com</a>
+      </td>
+    </tr>
+  </tbody>
+</table></div><figcaption>Email signature</figcaption></figure>
+</div></section>
+<section id="guidance"><h2>Guidance</h2>
+<details><summary>Identity guide</summary><pre># Keystone
+
+## Concept
+
+Two chiseled pieces meet around a diagonal joint. That joint gives the symbol its silhouette and gives layouts a way to show how separate parts fit together. &quot;Fit the pieces together&quot; is the creative premise for a company that starts with incorporation and grows into a workspace, an IT environment, and a team.
+
+## Logo
+
+Keep the squared wordmark and the open diagonal joint sharp. Use warm paper and graphite for large fields, with amber concentrated at contact points and actions. The wordmark is outlined in all lockups. Use [logo.svg](logos/logo.svg) as the primary lockup, [logo-dark.svg](logos/logo-dark.svg) on dark fields, and [logo-light.svg](logos/logo-light.svg) on light fields. Use [symbol.svg](logos/symbol.svg) when the name is already in context and [favicon.svg](app-icons/favicon.svg) in a browser tab. Use the platform artwork and export guidance in [App icons and favicon](app-icons/README.md).
+
+Use the lockup at 116 px wide or larger, so its 24-unit symbol cell renders at 16 px or larger. Set the standalone symbol at 16 px minimum. Keep 6 design units of clear space on all sides at the native scale of the 174 × 34 lockup. For a single-color application, set both fills to ink `#241C16` on light or paper `#FBF8F2` on dark.
+
+Use the stacked lockup at 120 px wide or larger and leave 6 design units of clear space around its viewBox. Select the small lockups at 116 to 140 px and the small symbols at 16 to 20 px. See the [clear-space diagram](logos/clear-space.svg).
+
+Keep the artwork proportional and clear of text, neighboring marks, and busy images. Use a single-color mark for engraving and proof the open joint at actual size before production. The badge artwork is a front-face concept at 85.6 × 54 mm. The mini PC drawing is a branding mockup.
+
+## Color
+
+| Role | Light | Dark |
+| --- | --- | --- |
+| Canvas | `#FBF8F2` | `#171513` |
+| Surface | `#F3EEE4` | `#211E1B` |
+| Raised surface | `#EBE4D8` | `#2B2723` |
+| Primary text | `#241C16` | `#FAF4EA` |
+| Muted text | `#68584A` | `#C3B7A9` |
+| Action and focus | `#8A3C0E` | `#FFC06A` |
+
+Use the canvas behind navigation and page content. Put working areas on surface and foreground controls on raised surface. Reserve the action color for focus, links, and the main action. Assign semantic colors to their named states and pair them with a readable label. Consult `tokens.json` for the 12-step neutral ramps and verified text pairings.
+
+## Type
+
+Use IBM Plex Sans for UI, paragraphs, and display. Use IBM Plex Mono for keycaps, domain names, machine identifiers, and aligned figures. Both families ship under SIL OFL 1.1. The preview uses locally available fonts and falls back to system sans and monospace. [IBM Plex license](https://github.com/IBM/plex/blob/master/LICENSE.txt).
+
+| Role | Size / leading in px | Weight |
+| --- | ---: | ---: |
+| Caption | 12 / 16 | 500 |
+| Label | 13 / 18 | 500 |
+| Body | 14 / 20 | 400 |
+| Heading | 20 / 28 | 600 |
+| Title | 32 / 36 | 600 |
+| Display | 64 / 68 | 700 |
+
+Keep task names in sentence case. Align rows to the shared text baseline and reserve display sizing for marketing and introductory screens.
+
+## Icons and illustration
+
+Use a 24 × 24 viewBox with squared joins and decisive cuts. Align parallel edges and keep narrow gaps generous enough to read in a dense sidebar. Use a 1.5-unit stroke, square caps, and bevel joins. Render product icons at 16 or 20 px in navigation, and 24 px in feature overviews. Pair the sidebar icons with persistent labels and use the current theme&#x27;s text color.
+
+Build scenes from overlapping panels and chamfered geometry. Use the diagonal joint to direct the eye and leave the remainder of each panel quiet. Keep the empty state centered on the missing item. Use the onboarding spot to show a first working configuration, with supporting instructions written as live text in the app.
+
+## Voice
+
+Use direct verbs, familiar nouns, and concrete next steps. State what changed and who can act. Keep keyboard hints compact and use the same action labels in the UI and command palette.
+
+- Bring the pieces of your company together.
+- Your domain is ready to connect.
+- Assign an owner before this goes live.
+- Run payroll for this pay period.
+- Press Ctrl + K to jump to your next task.
+
+</pre></details>
+<details><summary>Design tokens</summary><pre>{
+  &quot;name&quot;: &quot;Keystone&quot;,
+  &quot;colors&quot;: {
+    &quot;brand&quot;: {
+      &quot;amber&quot;: &quot;#FFC06A&quot;,
+      &quot;rust&quot;: &quot;#8A3C0E&quot;,
+      &quot;graphite&quot;: &quot;#241C16&quot;,
+      &quot;paper&quot;: &quot;#FBF8F2&quot;,
+      &quot;sand&quot;: &quot;#DFCDB7&quot;
+    },
+    &quot;neutral&quot;: {
+      &quot;dark&quot;: {
+        &quot;1&quot;: &quot;#171513&quot;,
+        &quot;2&quot;: &quot;#211E1B&quot;,
+        &quot;3&quot;: &quot;#2B2723&quot;,
+        &quot;4&quot;: &quot;#37312B&quot;,
+        &quot;5&quot;: &quot;#443B34&quot;,
+        &quot;6&quot;: &quot;#534940&quot;,
+        &quot;7&quot;: &quot;#63584E&quot;,
+        &quot;8&quot;: &quot;#786D62&quot;,
+        &quot;9&quot;: &quot;#928579&quot;,
+        &quot;10&quot;: &quot;#AD9F91&quot;,
+        &quot;11&quot;: &quot;#C3B7A9&quot;,
+        &quot;12&quot;: &quot;#FAF4EA&quot;
+      },
+      &quot;light&quot;: {
+        &quot;1&quot;: &quot;#FBF8F2&quot;,
+        &quot;2&quot;: &quot;#F3EEE4&quot;,
+        &quot;3&quot;: &quot;#EBE4D8&quot;,
+        &quot;4&quot;: &quot;#E0D7CA&quot;,
+        &quot;5&quot;: &quot;#D2C7B8&quot;,
+        &quot;6&quot;: &quot;#BEAFA0&quot;,
+        &quot;7&quot;: &quot;#A49787&quot;,
+        &quot;8&quot;: &quot;#8A7B6C&quot;,
+        &quot;9&quot;: &quot;#766657&quot;,
+        &quot;10&quot;: &quot;#68584A&quot;,
+        &quot;11&quot;: &quot;#463A2F&quot;,
+        &quot;12&quot;: &quot;#241C16&quot;
+      }
+    },
+    &quot;semantic&quot;: {
+      &quot;dark&quot;: {
+        &quot;canvas&quot;: &quot;#171513&quot;,
+        &quot;surface&quot;: &quot;#211E1B&quot;,
+        &quot;raised&quot;: &quot;#2B2723&quot;,
+        &quot;border&quot;: &quot;#928579&quot;,
+        &quot;text&quot;: &quot;#FAF4EA&quot;,
+        &quot;muted&quot;: &quot;#C3B7A9&quot;,
+        &quot;action&quot;: &quot;#FFC06A&quot;,
+        &quot;onAction&quot;: &quot;#291B10&quot;,
+        &quot;focus&quot;: &quot;#FFC06A&quot;,
+        &quot;success&quot;: &quot;#A4D49E&quot;,
+        &quot;warning&quot;: &quot;#FFCA7B&quot;,
+        &quot;danger&quot;: &quot;#FFA99A&quot;,
+        &quot;info&quot;: &quot;#ADCDF3&quot;
+      },
+      &quot;light&quot;: {
+        &quot;canvas&quot;: &quot;#FBF8F2&quot;,
+        &quot;surface&quot;: &quot;#F3EEE4&quot;,
+        &quot;raised&quot;: &quot;#EBE4D8&quot;,
+        &quot;border&quot;: &quot;#8A7B6C&quot;,
+        &quot;text&quot;: &quot;#241C16&quot;,
+        &quot;muted&quot;: &quot;#68584A&quot;,
+        &quot;action&quot;: &quot;#8A3C0E&quot;,
+        &quot;onAction&quot;: &quot;#FFFFFF&quot;,
+        &quot;focus&quot;: &quot;#8A3C0E&quot;,
+        &quot;success&quot;: &quot;#2C623B&quot;,
+        &quot;warning&quot;: &quot;#764305&quot;,
+        &quot;danger&quot;: &quot;#8E332A&quot;,
+        &quot;info&quot;: &quot;#285A91&quot;
+      }
+    }
+  },
+  &quot;radii&quot;: {
+    &quot;none&quot;: 0,
+    &quot;small&quot;: 3,
+    &quot;medium&quot;: 6,
+    &quot;large&quot;: 12,
+    &quot;extraLarge&quot;: 20,
+    &quot;appIcon&quot;: 28
+  },
+  &quot;spacing&quot;: {
+    &quot;0&quot;: 0,
+    &quot;1&quot;: 4,
+    &quot;2&quot;: 8,
+    &quot;3&quot;: 12,
+    &quot;4&quot;: 16,
+    &quot;5&quot;: 20,
+    &quot;6&quot;: 24,
+    &quot;8&quot;: 32,
+    &quot;10&quot;: 40,
+    &quot;12&quot;: 48,
+    &quot;16&quot;: 64,
+    &quot;20&quot;: 80,
+    &quot;24&quot;: 96
+  },
+  &quot;shadows&quot;: {
+    &quot;dark&quot;: {
+      &quot;raised&quot;: &quot;0 2px 5px #00000050&quot;,
+      &quot;overlay&quot;: &quot;0 16px 40px #00000080&quot;
+    },
+    &quot;light&quot;: {
+      &quot;raised&quot;: &quot;0 2px 5px #241C1620&quot;,
+      &quot;overlay&quot;: &quot;0 16px 40px #241C1636&quot;
+    }
+  },
+  &quot;motion&quot;: {
+    &quot;durationMs&quot;: {
+      &quot;none&quot;: 0,
+      &quot;fast&quot;: 90,
+      &quot;standard&quot;: 150,
+      &quot;slow&quot;: 240
+    },
+    &quot;ease&quot;: &quot;cubic-bezier(.2,.65,.3,1)&quot;,
+    &quot;reducedMotionDurationMs&quot;: 0
+  },
+  &quot;typography&quot;: {
+    &quot;families&quot;: {
+      &quot;ui&quot;: {
+        &quot;name&quot;: &quot;IBM Plex Sans&quot;,
+        &quot;license&quot;: &quot;SIL OFL 1.1&quot;
+      },
+      &quot;mono&quot;: {
+        &quot;name&quot;: &quot;IBM Plex Mono&quot;,
+        &quot;license&quot;: &quot;SIL OFL 1.1&quot;
+      }
+    },
+    &quot;scale&quot;: {
+      &quot;caption&quot;: {
+        &quot;sizePx&quot;: 12,
+        &quot;lineHeightPx&quot;: 16,
+        &quot;weight&quot;: 500
+      },
+      &quot;label&quot;: {
+        &quot;sizePx&quot;: 13,
+        &quot;lineHeightPx&quot;: 18,
+        &quot;weight&quot;: 500
+      },
+      &quot;body&quot;: {
+        &quot;sizePx&quot;: 14,
+        &quot;lineHeightPx&quot;: 20,
+        &quot;weight&quot;: 400
+      },
+      &quot;heading&quot;: {
+        &quot;sizePx&quot;: 20,
+        &quot;lineHeightPx&quot;: 28,
+        &quot;weight&quot;: 600
+      },
+      &quot;title&quot;: {
+        &quot;sizePx&quot;: 32,
+        &quot;lineHeightPx&quot;: 36,
+        &quot;weight&quot;: 600
+      },
+      &quot;display&quot;: {
+        &quot;sizePx&quot;: 64,
+        &quot;lineHeightPx&quot;: 68,
+        &quot;weight&quot;: 700
+      }
+    }
+  },
+  &quot;contrast&quot;: {
+    &quot;standard&quot;: &quot;WCAG 2.x AA&quot;,
+    &quot;minimumNormalText&quot;: 4.5,
+    &quot;minimumLargeText&quot;: 3,
+    &quot;minimumNonText&quot;: 3,
+    &quot;dark&quot;: [
+      {
+        &quot;foreground&quot;: &quot;text&quot;,
+        &quot;background&quot;: &quot;canvas&quot;,
+        &quot;ratio&quot;: 16.645,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;text&quot;,
+        &quot;background&quot;: &quot;surface&quot;,
+        &quot;ratio&quot;: 15.158,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;text&quot;,
+        &quot;background&quot;: &quot;raised&quot;,
+        &quot;ratio&quot;: 13.543,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;muted&quot;,
+        &quot;background&quot;: &quot;canvas&quot;,
+        &quot;ratio&quot;: 9.25,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;muted&quot;,
+        &quot;background&quot;: &quot;surface&quot;,
+        &quot;ratio&quot;: 8.424,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;muted&quot;,
+        &quot;background&quot;: &quot;raised&quot;,
+        &quot;ratio&quot;: 7.527,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;action&quot;,
+        &quot;background&quot;: &quot;canvas&quot;,
+        &quot;ratio&quot;: 11.274,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;action&quot;,
+        &quot;background&quot;: &quot;surface&quot;,
+        &quot;ratio&quot;: 10.267,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;action&quot;,
+        &quot;background&quot;: &quot;raised&quot;,
+        &quot;ratio&quot;: 9.173,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;success&quot;,
+        &quot;background&quot;: &quot;canvas&quot;,
+        &quot;ratio&quot;: 10.831,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;success&quot;,
+        &quot;background&quot;: &quot;surface&quot;,
+        &quot;ratio&quot;: 9.864,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;success&quot;,
+        &quot;background&quot;: &quot;raised&quot;,
+        &quot;ratio&quot;: 8.813,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;warning&quot;,
+        &quot;background&quot;: &quot;canvas&quot;,
+        &quot;ratio&quot;: 12.129,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;warning&quot;,
+        &quot;background&quot;: &quot;surface&quot;,
+        &quot;ratio&quot;: 11.046,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;warning&quot;,
+        &quot;background&quot;: &quot;raised&quot;,
+        &quot;ratio&quot;: 9.869,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;danger&quot;,
+        &quot;background&quot;: &quot;canvas&quot;,
+        &quot;ratio&quot;: 9.881,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;danger&quot;,
+        &quot;background&quot;: &quot;surface&quot;,
+        &quot;ratio&quot;: 8.998,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;danger&quot;,
+        &quot;background&quot;: &quot;raised&quot;,
+        &quot;ratio&quot;: 8.04,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;info&quot;,
+        &quot;background&quot;: &quot;canvas&quot;,
+        &quot;ratio&quot;: 11.104,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;info&quot;,
+        &quot;background&quot;: &quot;surface&quot;,
+        &quot;ratio&quot;: 10.112,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;info&quot;,
+        &quot;background&quot;: &quot;raised&quot;,
+        &quot;ratio&quot;: 9.034,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;focus&quot;,
+        &quot;background&quot;: &quot;canvas&quot;,
+        &quot;ratio&quot;: 11.274,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;focus&quot;,
+        &quot;background&quot;: &quot;surface&quot;,
+        &quot;ratio&quot;: 10.267,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;focus&quot;,
+        &quot;background&quot;: &quot;raised&quot;,
+        &quot;ratio&quot;: 9.173,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;border&quot;,
+        &quot;background&quot;: &quot;canvas&quot;,
+        &quot;ratio&quot;: 5.076,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;border&quot;,
+        &quot;background&quot;: &quot;surface&quot;,
+        &quot;ratio&quot;: 4.623,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;border&quot;,
+        &quot;background&quot;: &quot;raised&quot;,
+        &quot;ratio&quot;: 4.13,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;onAction&quot;,
+        &quot;background&quot;: &quot;action&quot;,
+        &quot;ratio&quot;: 10.329,
+        &quot;aa&quot;: true
+      }
+    ],
+    &quot;light&quot;: [
+      {
+        &quot;foreground&quot;: &quot;text&quot;,
+        &quot;background&quot;: &quot;canvas&quot;,
+        &quot;ratio&quot;: 15.815,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;text&quot;,
+        &quot;background&quot;: &quot;surface&quot;,
+        &quot;ratio&quot;: 14.498,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;text&quot;,
+        &quot;background&quot;: &quot;raised&quot;,
+        &quot;ratio&quot;: 13.268,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;muted&quot;,
+        &quot;background&quot;: &quot;canvas&quot;,
+        &quot;ratio&quot;: 6.425,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;muted&quot;,
+        &quot;background&quot;: &quot;surface&quot;,
+        &quot;ratio&quot;: 5.89,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;muted&quot;,
+        &quot;background&quot;: &quot;raised&quot;,
+        &quot;ratio&quot;: 5.391,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;action&quot;,
+        &quot;background&quot;: &quot;canvas&quot;,
+        &quot;ratio&quot;: 7.248,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;action&quot;,
+        &quot;background&quot;: &quot;surface&quot;,
+        &quot;ratio&quot;: 6.644,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;action&quot;,
+        &quot;background&quot;: &quot;raised&quot;,
+        &quot;ratio&quot;: 6.081,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;success&quot;,
+        &quot;background&quot;: &quot;canvas&quot;,
+        &quot;ratio&quot;: 6.791,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;success&quot;,
+        &quot;background&quot;: &quot;surface&quot;,
+        &quot;ratio&quot;: 6.225,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;success&quot;,
+        &quot;background&quot;: &quot;raised&quot;,
+        &quot;ratio&quot;: 5.697,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;warning&quot;,
+        &quot;background&quot;: &quot;canvas&quot;,
+        &quot;ratio&quot;: 7.692,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;warning&quot;,
+        &quot;background&quot;: &quot;surface&quot;,
+        &quot;ratio&quot;: 7.052,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;warning&quot;,
+        &quot;background&quot;: &quot;raised&quot;,
+        &quot;ratio&quot;: 6.454,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;danger&quot;,
+        &quot;background&quot;: &quot;canvas&quot;,
+        &quot;ratio&quot;: 7.456,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;danger&quot;,
+        &quot;background&quot;: &quot;surface&quot;,
+        &quot;ratio&quot;: 6.835,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;danger&quot;,
+        &quot;background&quot;: &quot;raised&quot;,
+        &quot;ratio&quot;: 6.255,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;info&quot;,
+        &quot;background&quot;: &quot;canvas&quot;,
+        &quot;ratio&quot;: 6.689,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;info&quot;,
+        &quot;background&quot;: &quot;surface&quot;,
+        &quot;ratio&quot;: 6.132,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;info&quot;,
+        &quot;background&quot;: &quot;raised&quot;,
+        &quot;ratio&quot;: 5.612,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;focus&quot;,
+        &quot;background&quot;: &quot;canvas&quot;,
+        &quot;ratio&quot;: 7.248,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;focus&quot;,
+        &quot;background&quot;: &quot;surface&quot;,
+        &quot;ratio&quot;: 6.644,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;focus&quot;,
+        &quot;background&quot;: &quot;raised&quot;,
+        &quot;ratio&quot;: 6.081,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;border&quot;,
+        &quot;background&quot;: &quot;canvas&quot;,
+        &quot;ratio&quot;: 3.862,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;border&quot;,
+        &quot;background&quot;: &quot;surface&quot;,
+        &quot;ratio&quot;: 3.54,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;border&quot;,
+        &quot;background&quot;: &quot;raised&quot;,
+        &quot;ratio&quot;: 3.24,
+        &quot;aa&quot;: true
+      },
+      {
+        &quot;foreground&quot;: &quot;onAction&quot;,
+        &quot;background&quot;: &quot;action&quot;,
+        &quot;ratio&quot;: 7.683,
+        &quot;aa&quot;: true
+      }
+    ]
+  }
+}
+</pre></details>
+<details><summary>Hardware design brief</summary><pre># Keystone hardware and packaging design brief
+
+These drawings communicate visual intent. The manufacturer must establish production dimensions, tooling, tolerances, materials, safety markings, and approved port layouts independently. All dimensions below are concept targets in mm. Measure the printed or etched artwork by its visible bounds.
+
+## Placement and scale
+
+| Item | Placement | Target |
+| --- | --- | --- |
+| Mini PC front | Wordmark at left, aligned optically with the port centers and power button | 40 mm wide, about 11 mm from the left chassis edge on a 120 mm wide face |
+| Mini PC top | Center the symbol on the lid | 22 mm wide on a 120 mm square lid |
+| Mini PC back | Center USB, video, network, and power labels below their corresponding ports | Letter height about 2 mm. Final positions follow the actual I/O layout |
+| Keyboard | Symbol on upper left rail, outside the key field | 7 mm wide on a roughly 330 mm wide keyboard |
+| Mouse | Symbol centered across the palm rest, below the scroll wheel and status light | 10.5 mm wide on a roughly 62 mm wide shell |
+| Monitor | Center the lockup optically in the upper portion of the active boot screen, with the progress line below | Lockup width about 50 percent of the active screen, or 260 mm on a 520 mm wide screen. Set the physical status light near the lower right corner |
+| Badge front | Lockup at upper left. Position the chip below it and place the photo on the right | 85.6 × 54 mm card. Lockup 26 mm wide, about 5 mm from the left and top edges. Chip area 12.5 × 10 mm, at x 5.5 mm and y 17.4 mm. Photo area 25 × 28 mm, at x 55.6 mm and y 15 mm |
+| Badge back | Align lockup and return instructions with the left margin. Keep the badge ID at lower left | 26 mm lockup width and about 5 mm from the top and left edges |
+| Carton front | Lockup upper left, product name lower left | Concept panel 180 × 60 mm. Lockup 67 mm wide, about 12 mm from the left and top edges |
+| Carton side | Symbol upper left, product name lower left, variable label area at right | Concept panel 180 × 60 mm. Symbol 10 mm wide and label zone about 57 × 38 mm |
+| Carton top | Center the symbol and place the joint motif in the lower right | Concept panel 180 × 180 mm. Symbol 50 mm wide |
+| Unboxing insert | Lockup upper left above the rule and three setup steps | Concept card 148 × 104 mm. Lockup 51 mm wide, about 10 mm from the left and top edges |
+
+Keep the diagonal joint free of vents, seams, connectors, text, and labels. Preserve at least six logo design units of clear space. On the badge, use the photo boundary as a crop and keep the face centered. Final chip and antenna geometry comes from the card supplier.
+
+## Colors and finishes
+
+Pantone-style color descriptions are visual cues for swatch selection. Hex values are exact digital references. Evaluate matched physical samples under both daylight and typical office lighting.
+
+| Color | Description | Hex | Application |
+| --- | --- | --- | --- |
+| Graphite | Deep warm black with a brown undertone | `#241C16` | Chassis, mouse shell, keyboard frame, carton field |
+| Dark neutral 4 | Soot brown with a warm gray cast | `#37312B` | Device top panels and surface breaks |
+| Paper | Warm ivory | `#FBF8F2` | Boot lockup letters, carton label field, insert and badge back |
+| Sand | Warm pale beige | `#DFCDB7` | Etch appearance target and badge chip area illustration |
+| Amber | Soft golden orange | `#FFC06A` | Status LED, dark field symbol, boot progress |
+| Rust | Deep burnt orange | `#8A3C0E` | Symbol and labels on paper |
+
+- Specify a matte appearance for chassis, mouse shell, and keyboard frame. Use low-sheen keycaps and carton stock. Use a matte badge overlay through the photo region.
+- Use a single-color laser etch for chassis and peripheral marks. Aim for the sand appearance while preserving the open joint. Check a sample at actual size for edge buildup, contrast, and legibility.
+- Use a diffused amber status LED. Match the perceived glow to `#FFC06A` by eye on the assembled device, at normal viewing distance.
+- Request material proofs for the dark carton field, amber mark, and warm paper. Apply the artwork to the supplier&#x27;s approved dieline and reserve its required label and production marking zones.
+</pre></details>
+<details><summary>Motion</summary><pre># Motion
+
+Use `cubic-bezier(.2,.65,.3,1)` for Keystone transitions. The values below match `tokens.json`.
+
+| Duration | Use |
+| --- | --- |
+| 0 ms | Focus, selections, validation feedback and reduced-motion state changes. |
+| 90 ms | Hover and pressed changes to fill, border or shadow. |
+| 150 ms | Menus and popovers entering or leaving. Fade and move at most 4 px. |
+| 240 ms | Dialogs and panels entering or leaving. Fade and move at most 8 px. |
+
+Animate opacity and transform on overlays. Keep text, navigation anchors and focus indicators fixed. When an overlay opens, move focus to its appropriate target immediately. Restore focus to the trigger when it closes. Update status text when the state changes.
+
+With `prefers-reduced-motion: reduce`, use 0 ms, remove travel and stop decorative loops. Show loading as a readable status and use determinate progress when a measurable value exists.
+</pre></details>
+<details><summary>Voice and tone</summary><pre># Voice and tone
+
+Start with the action or outcome. Use sentence case, short sentences and familiar nouns. Name the person or role that can act when ownership matters. In French UI, address the reader as *vous*, prefer natural French verbs, and keep the button and command names consistent with the French interface.
+
+| Moment | English | Français |
+| --- | --- | --- |
+| Onboarding | Create your workspace. | Créez votre espace de travail. |
+| Success | Your domain is ready to connect. | Votre domaine est prêt à être connecté. |
+| Blocked action | Assign an owner before you deploy. | Désignez un responsable avant le déploiement. |
+| Recoverable error | We couldn&#x27;t save the invoice. Try again. | L’enregistrement de la facture a échoué. Réessayez. |
+| Empty state | No members yet. Invite your first teammate. | Aucun membre pour le moment. Invitez une personne à rejoindre l’équipe. |
+| Keyboard help | Press Ctrl + K to find a task. | Appuyez sur Ctrl + K pour trouver une tâche. |
+| Billing confirmation | Send this invoice to the customer? | Envoyer cette facture au client ? |
+
+Use the same verb in a confirmation and its button. Give errors a next step the reader can take. Use local date, currency and number formatting in each language.
+</pre></details>
+<details><summary>Accessibility</summary><pre># Accessibility
+
+Use the semantic pairs in `tokens.json`. For WCAG 2.2 AA, normal text needs at least 4.5:1, large text at least 3:1, and meaningful control boundaries and state indicators at least 3:1 against adjacent colors. Large text starts at 24 CSS px regular or about 18.67 CSS px bold. Pair status color with a label or distinct symbol. [WCAG 2.2](https://www.w3.org/TR/WCAG22/).
+
+| Surface | Text | Filled action | Focus |
+| --- | --- | --- | --- |
+| Light | Graphite `#241C16` or muted `#68584A` | White `#FFFFFF` on rust `#8A3C0E` (7.68:1) | Rust `#8A3C0E` |
+| Dark | Warm ink `#FAF4EA` or muted `#C3B7A9` | Deep brown `#291B10` on amber `#FFC06A` (10.33:1) | Amber `#FFC06A` |
+
+Use a 2 CSS px `:focus-visible` outline with a 2 CSS px offset. Keep the entire outline visible and add a contrasting separator or change its color where the adjacent surface matches it. Preserve a visible system outline in forced-colors mode. Make every action operable by keyboard and keep focused controls clear of sticky overlays.
+
+Use 14 px for normal body text, 13 px for labels and 12 px for captions. Product glyphs render at 16 or 20 px in navigation and 24 px in feature views. Use at least 24 x 24 CSS px for actionable targets as a kit baseline and aim for 44 x 44 CSS px on touch layouts. Give icon-only controls accessible names and hide decorative glyphs from assistive technology when the adjacent text supplies the label.
+
+Keep the primary lockup at 116 CSS px wide, the stacked lockup at 120 CSS px, and the standalone symbol at 16 CSS px or larger. Use the pixel-aligned small symbol at 16 to 20 px.
+</pre></details>
+<details><summary>App icon export guidance</summary><pre># App icons and favicon
+
+| Asset | Export and use |
+| --- | --- |
+| [macos.svg](macos.svg) | 1024 px rounded-square artwork for the desktop kit and previews. Use the square graphite field and centered amber symbol as separate layers when assembling a system-masked macOS icon. |
+| [windows.svg](windows.svg) | Square 256 px tile master. Export square PNGs for the sizes declared by the app manifest. For a desktop ICO, include 16, 32, 48 and 256 px images. |
+| [ios.svg](ios.svg) | Opaque 1024 px square master. Let the system apply the corner mask. For layered export, use the graphite as the background and the centered amber paths as the foreground. |
+| [android-foreground.svg](android-foreground.svg) | Transparent 108 dp foreground. The visible joint sits within the centered 66 dp safe zone. |
+| [android-background.svg](android-background.svg) | Full-bleed opaque 108 dp background. Use the same bounds when converting both SVG layers to Android resources. |
+| [android-monochrome.svg](android-monochrome.svg) | Optional silhouette layer for themed Android launchers. The launcher supplies the tint. |
+| [favicon.svg](favicon.svg) | Use the 16-unit SVG as the browser-tab master. For legacy ICO, include 16, 32 and 48 px frames. Export 16 and 32 px PNGs for browser fallbacks, 180 px from the iOS master for the touch icon, and 192 and 512 px from the square master if the web app manifest needs raster icons. |
+
+Use sRGB. Review the diagonal joint at 100% on dark and light system surfaces. Rasterize each fallback directly from SVG at its target size. The 16 px favicon uses integer coordinates, so keep the viewBox aligned with the export canvas.
+
+[Apple app icon guidance](https://developer.apple.com/design/human-interface-guidelines/app-icons/) and [Android adaptive icon guidance](https://developer.android.com/develop/ui/compose/system/icon_design_adaptive).
+</pre></details>
+<details><summary>Product icon names</summary><pre>﻿# Keystone product icons
+
+Use these 36 icons on a 24 × 24 grid with a 1.5-unit stroke, square caps and bevel joins. Inline the SVG to inherit the theme text color through `currentColor`. Use 16 or 20 px in navigation and 24 px in feature overviews. Keep persistent labels in navigation. When a visible label names the control, mark the inline icon `aria-hidden=&quot;true&quot;` and remove its standalone image role.
+
+- [ai](ai.svg)
+- [analytics](analytics.svg)
+- [assistant](assistant.svg)
+- [audit-log](audit-log.svg)
+- [badge](badge.svg)
+- [billing](billing.svg)
+- [calendar](calendar.svg)
+- [chat](chat.svg)
+- [cloud](cloud.svg)
+- [cloud-desktop](cloud-desktop.svg)
+- [crm](crm.svg)
+- [databases](databases.svg)
+- [deploy](deploy.svg)
+- [directory](directory.svg)
+- [docs](docs.svg)
+- [domains](domains.svg)
+- [email](email.svg)
+- [email-inbox](email-inbox.svg)
+- [hr](hr.svg)
+- [incorporation](incorporation.svg)
+- [invoices](invoices.svg)
+- [local-ai](local-ai.svg)
+- [mac-developer-machine](mac-developer-machine.svg)
+- [members](members.svg)
+- [notifications](notifications.svg)
+- [payroll](payroll.svg)
+- [positions](positions.svg)
+- [roles](roles.svg)
+- [search](search.svg)
+- [security](security.svg)
+- [servers](servers.svg)
+- [settings](settings.svg)
+- [storage](storage.svg)
+- [tasks](tasks.svg)
+- [workspace](workspace.svg)
+- [workstation](workstation.svg)
+</pre></details>
+</section></main></div></body></html>

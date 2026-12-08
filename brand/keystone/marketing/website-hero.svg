@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840px" height="640px" viewBox="0 0 840 640" role="img" aria-label="Interlocking workspace, cloud and AI panels">
+  <title>Interlocking workspace, cloud and AI panels</title>
+  <ellipse cx="420" cy="531" rx="346" ry="43" fill="#241C16" opacity=".14"/>
+  <path d="m78 418 319-146 363 94-318 155z" fill="#DFCDB7" stroke="#241C16" stroke-width="2"/>
+  <path d="m78 418 364 103v27L78 445z" fill="#8A7B6C" stroke="#241C16" stroke-width="2"/>
+  <path d="m442 521 318-155v27L442 548z" fill="#463A2F" stroke="#241C16" stroke-width="2"/>
+  <path d="m104 378 293-137 332 86-293 143z" fill="#F3EEE4" stroke="#241C16" stroke-width="2"/>
+  <path d="m104 378 332 92v22l-332-91z" fill="#DFCDB7" stroke="#241C16" stroke-width="2"/>
+  <path d="m436 470 293-143v23L436 492z" fill="#68584A" stroke="#241C16" stroke-width="2"/>
+  <path d="m223 367 174-82 181 47-175 86z" fill="#FFC06A"/>
+  <path d="m271 342 136-65 218 57" fill="none" stroke="#8A3C0E" stroke-width="2" stroke-dasharray="8 6"/>
+  <g transform="translate(122 278) skewY(14)">
+    <path d="M0-105h164l14 14V24H0z" fill="#FBF8F2" stroke="#241C16" stroke-width="2"/>
+    <path d="M0-105h164l14 14v18H0z" fill="#DFCDB7" stroke="#241C16" stroke-width="2"/>
+    <path d="M15-88h6m8 0h6m8 0h6M55-73v97" fill="none" stroke="#68584A" stroke-width="2"/>
+    <path d="M15-57h26m-26 14h26m-26 14h26M69-52h91m-91 11h72m-72 15h82" fill="none" stroke="#8A7B6C" stroke-width="2"/>
+    <path d="M71-11h38v17H71z" fill="#8A3C0E"/>
+  </g>
+  <g transform="translate(341 301) skewY(14)">
+    <path d="M0-185h152l16 16V26H0z" fill="#241C16" stroke="#241C16" stroke-width="2"/>
+    <path d="M13-171h134l8 9V10H13z" fill="#37312B" stroke="#63584E" stroke-width="2"/>
+    <g transform="translate(37 -124) scale(4)" fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g>
+    <path d="M63-9h42" stroke="#8A7B6C" stroke-width="3"/>
+  </g>
+  <g transform="translate(553 274) skewY(14)">
+    <path d="M0-116h141l13 13V37H0z" fill="#FBF8F2" stroke="#241C16" stroke-width="2"/>
+    <path d="M14-33h124v22H14zm0 31h124v22H14z" fill="#EBE4D8" stroke="#8A7B6C" stroke-width="2"/>
+    <path d="M29-23h49M29 8h49" stroke="#68584A" stroke-width="2"/>
+    <path d="M119-23h6M119 8h6" stroke="#8A3C0E" stroke-width="3"/>
+    <path d="M49-58h55c17 0 20-25 0-28-4-16-29-21-40-6-13-4-23 4-24 15-15 5-10 19 9 19z" fill="#DFCDB7" stroke="#241C16" stroke-linejoin="bevel" stroke-width="2"/>
+  </g>
+</svg>

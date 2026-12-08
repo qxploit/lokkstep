@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 540" role="img" aria-label="Lokkstep mouse top view">
+  <title>Lokkstep mouse top view</title>
+  <path d="M210 43c-82 0-128 57-128 133v183c0 86 54 137 128 137s128-51 128-137V176c0-76-46-133-128-133z" fill="#241C16" stroke="#171513" stroke-width="3"/>
+  <path d="M210 50c-73 0-121 49-121 126v59l121 23 121-23v-59c0-77-48-126-121-126z" fill="#37312B" stroke="#534940" stroke-width="2"/>
+  <path d="M210 50v208" stroke="#171513" stroke-width="4"/>
+  <rect x="194" y="98" width="32" height="77" rx="16" fill="#171513" stroke="#63584E" stroke-width="2"/>
+  <path d="M202 114h16m-16 8h16m-16 8h16m-16 8h16m-16 8h16m-16 8h16" stroke="#928579" stroke-width="2"/>
+  <rect x="205" y="193" width="10" height="20" rx="5" fill="#FFC06A"/>
+  <g transform="translate(184 355) scale(2.17)" fill="#DFCDB7"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g>
+</svg>

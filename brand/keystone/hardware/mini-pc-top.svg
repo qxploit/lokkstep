@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 720" role="img" aria-label="Lokkstep mini PC top elevation">
+  <title>Lokkstep mini PC top elevation</title>
+  <rect x="60" y="60" width="600" height="600" rx="16" fill="#241C16" stroke="#171513" stroke-width="3"/>
+  <rect x="69" y="69" width="582" height="582" rx="13" fill="#37312B" stroke="#534940" stroke-width="2"/>
+  <g transform="translate(294 294) scale(5.5)" fill="#DFCDB7"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g>
+</svg>

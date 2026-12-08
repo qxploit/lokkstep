@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 365" role="img" aria-label="Lokkstep compact keyboard">
+  <title>Lokkstep compact keyboard</title>
+  <rect x="50" y="42" width="800" height="277" rx="15" fill="#241C16" stroke="#171513" stroke-width="3"/>
+  <rect x="60" y="52" width="780" height="257" rx="10" fill="#37312B" stroke="#534940" stroke-width="2"/>
+  <g fill="#211E1B" stroke="#63584E" stroke-width="1.5">
+    <path d="M78 77h42v31H78zm51 0h42v31h-42zm51 0h42v31h-42zm51 0h42v31h-42zm51 0h42v31h-42zm51 0h42v31h-42zm51 0h42v31h-42zm51 0h42v31h-42zm51 0h42v31h-42zm51 0h42v31h-42zm51 0h42v31h-42zm51 0h42v31h-42zm51 0h42v31h-42zm51 0h81v31h-81z"/>
+    <path d="M78 116h62v37H78zm70 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h74v37h-74z"/>
+    <path d="M78 161h76v37H78zm84 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h110v37H712z"/>
+    <path d="M78 206h100v37H78zm108 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h42v37h-42zm50 0h46v37h-46zm54 0h42v37h-42zm50 0h32v37h-32z"/>
+    <path d="M78 251h55v37H78zm63 0h55v37h-55zm63 0h55v37h-55zm63 0h305v37H267zm313 0h55v37h-55zm63 0h55v37h-55zm63 0h33v37h-33zm41 0h33v37h-33zm41 0h34v37h-34z"/>
+  </g>
+  <g fill="#FBF8F2" font-family="IBM Plex Mono, monospace" font-size="13" text-anchor="middle">
+    <text x="99" y="97">Esc</text><text x="109" y="140">Tab</text><text x="116" y="184">Caps</text><text x="128" y="229">Shift</text><text x="767" y="184">Enter</text>
+    <text x="169" y="140">Q</text><text x="219" y="140">W</text><text x="269" y="140">E</text><text x="319" y="140">R</text><text x="369" y="140">T</text><text x="419" y="140">Y</text><text x="469" y="140">U</text><text x="519" y="140">I</text><text x="569" y="140">O</text><text x="619" y="140">P</text>
+    <text x="183" y="184">A</text><text x="233" y="184">S</text><text x="283" y="184">D</text><text x="333" y="184">F</text><text x="383" y="184">G</text><text x="433" y="184">H</text><text x="483" y="184">J</text><text x="533" y="184">K</text><text x="583" y="184">L</text>
+    <text x="207" y="229">Z</text><text x="257" y="229">X</text><text x="307" y="229">C</text><text x="357" y="229">V</text><text x="407" y="229">B</text><text x="457" y="229">N</text><text x="507" y="229">M</text>
+  </g>
+  <g transform="translate(70 48) scale(0.85)" fill="#DFCDB7"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g>
+  <circle cx="810" cy="61" r="3" fill="#FFC06A"/>
+</svg>

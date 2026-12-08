@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 650" role="img" aria-label="Lokkstep monitor with boot screen">
+  <title>Lokkstep monitor with boot screen</title>
+  <path d="M421 504h78l17 90H404z" fill="#37312B" stroke="#171513" stroke-width="3"/>
+  <path d="M347 593h226l33 15v13H314v-13z" fill="#241C16" stroke="#171513" stroke-width="3"/>
+  <rect x="55" y="44" width="810" height="468" rx="15" fill="#241C16" stroke="#171513" stroke-width="3"/>
+  <rect x="65" y="54" width="790" height="444" rx="8" fill="#171513" stroke="#534940" stroke-width="2"/>
+  <g transform="translate(251 235) scale(2.5)"><g transform="translate(2 4)"><g fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#FBF8F2" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g></g>
+  <path d="M430 355h60" stroke="#534940" stroke-width="3"/>
+  <path d="M430 355h23" stroke="#FFC06A" stroke-width="3"/>
+  <circle cx="842" cy="505" r="2.5" fill="#FFC06A"/>
+</svg>

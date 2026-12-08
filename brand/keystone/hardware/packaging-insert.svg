@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 520" role="img" aria-label="Lokkstep mini PC unboxing insert with setup steps">
+  <title>Lokkstep mini PC unboxing insert with setup steps</title>
+  <rect width="740" height="520" fill="#FBF8F2"/>
+  <path d="M518 520 740 298v48L566 520zm66 0 156-156v15L599 520z" fill="#EBE4D8"/>
+  <g transform="translate(45 41) scale(1.6)"><g transform="translate(2 4)"><g fill="#8A3C0E"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#241C16" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g></g>
+  <path d="M50 117h640" stroke="#8A7B6C" stroke-width="2"/>
+  <g fill="#241C16" font-family="IBM Plex Sans, sans-serif">
+    <text x="50" y="199" font-size="55" font-weight="600">Set up your Mini PC</text>
+    <text x="104" y="280" font-size="28">Connect your display, keyboard, and mouse.</text>
+    <text x="104" y="345" font-size="28">Connect the supplied power adapter.</text>
+    <text x="104" y="410" font-size="28">Press power and follow the onscreen steps.</text>
+  </g>
+  <g fill="#8A3C0E" font-family="IBM Plex Mono, monospace" font-size="24">
+    <text x="50" y="280">01</text><text x="50" y="345">02</text><text x="50" y="410">03</text>
+  </g>
+</svg>

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- 2026-12-08: Keystone brand kit in `brand/keystone/`: logo system (primary, stacked, symbol, monochrome, small sizes, clear-space diagram), app icons for macOS, Windows, iOS, Android and favicon, 36 product icons on a 24 px grid, illustrations, hardware and packaging illustrations (mini PC four views, keyboard, mouse, monitor with boot screen, badge front and back, box and insert) with a hardware branding brief, marketing templates (social formats, website hero, email header and signature, slides, business card, letterhead), motion, bilingual voice and tone, and accessibility guides, plus an offline light and dark preview.
 - 2026-12-08: Public website `web/` content: home (product pillars, idea-to-company journey, calls to action), pricing (Free, Pro, Business, Max per seat with monthly/yearly toggle, unbuilt modules marked "Coming soon"), features and about pages, shared header and footer, metadata, sitemap and robots, dark theme with a light theme from the system preference.
 - 2026-12-08: Three more brand directions in `brand/directions/` (Keystone, True North, Momentum) with SVG logos, palettes with WCAG AA tables, open-licensed type pairings, guides and previews, plus `brand/README.md` comparing them.
 - 2026-12-08: `brand/DECISION.md`: Keystone from `brand/codex/01-keystone/` is the chosen Lokkstep identity; other directions are archived for history.

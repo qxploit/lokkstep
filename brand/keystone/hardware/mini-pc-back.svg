@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 290" role="img" aria-label="Lokkstep mini PC rear elevation with illustrative port layout">
+  <title>Lokkstep mini PC rear elevation with illustrative port layout</title>
+  <rect x="60" y="45" width="600" height="195" rx="16" fill="#37312B" stroke="#171513" stroke-width="3"/>
+  <rect x="68" y="53" width="584" height="179" rx="12" fill="#241C16" stroke="#534940" stroke-width="2"/>
+  <path d="M95 79h530m-530 13h530m-530 13h530" stroke="#171513" stroke-width="6"/>
+  <g fill="#171513" stroke="#928579" stroke-width="2">
+    <circle cx="112" cy="153" r="12"/>
+    <path d="M164 142h67v13l-8 9h-51l-8-9z"/>
+    <path d="M253 142h67v13l-8 9h-51l-8-9z"/>
+    <rect x="347" y="142" width="44" height="22" rx="2"/>
+    <rect x="407" y="142" width="44" height="22" rx="2"/>
+    <path d="M479 137h58v28h-13v9h-32v-9h-13z"/>
+    <rect x="565" y="144" width="49" height="18" rx="9"/>
+  </g>
+  <path d="M355 152h28m32 0h28m-149 0h14m-126 0h26m293 0h14" stroke="#63584E" stroke-width="2"/>
+  <g font-family="IBM Plex Mono, monospace" font-size="13" text-anchor="middle" fill="#FBF8F2">
+    <text x="112" y="203">DC IN</text><text x="197" y="203">HDMI 1</text><text x="286" y="203">HDMI 2</text>
+    <text x="399" y="203">USB-A</text><text x="508" y="203">LAN</text><text x="589" y="203">USB-C</text>
+  </g>
+</svg>
