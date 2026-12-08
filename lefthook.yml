@@ -26,3 +26,12 @@ pre-commit:
       glob: "*.rs"
       run: rustfmt {staged_files}
       stage_fixed: true
+
+# Every commit is pushed to GitHub right away, so the remote always has
+# everything. Runs after the commit is created (it never blocks a commit): if
+# the push fails (offline, no remote yet) the commit stays local and the next
+# successful push sends it.
+post-commit:
+  jobs:
+    - name: push
+      run: 'git push --quiet origin HEAD || echo "push failed, the commit is kept locally and goes out with the next push"'

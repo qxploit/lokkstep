@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- 2026-12-08: Public GitHub repository https://github.com/qxploit/lokkstep (full history pushed after a clean gitleaks scan of all commits), and a lefthook `post-commit` job that pushes every commit to `origin` automatically.
 - 2026-12-08: Website 3D components in `web/components/three-d/`: `KeystoneField` (raw WebGL2 animated point terrain with amber crests and pointer parallax, pauses off screen, still frame for reduced motion, no 3D library) and `TiltCard` (CSS 3D tilt toward the pointer with a light sheen, disabled for reduced motion and touch), plus an unlisted `/lab/3d` test page.
 - 2026-12-08: Transparent adaptive favicon `brand/keystone/app-icons/favicon-transparent.svg` (rust on light tabs, amber on dark tabs, no background tile), used as `/favicon.svg` by the website, the auth front and the app.
 - 2026-12-08: `packages/tokens` (`@lokkstep/tokens`): design tokens generated from `brand/keystone/tokens.json` into `dist/tokens.css` (`--lk-*` variables, dark by default, light via `data-theme="light"` or the system preference, reduced motion), `dist/tailwind.css` (Tailwind CSS 4 `@theme inline` mapping: `bg-canvas`, `text-muted`, `bg-action`, `rounded-medium`, `shadow-raised`...) and `dist/tokens.json`; `bun run build` regenerates them.
