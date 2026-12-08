@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" role="img" aria-label="Lokkstep favicon">
+  <title>Lokkstep favicon</title>
+  <!-- Transparent background: browser tabs and bookmarks show only the
+       keystone mark. Rust on light tab strips, amber on dark ones, so the
+       mark keeps enough contrast in both browser themes. -->
+  <style>
+    path { fill: #8A3C0E; }
+    @media (prefers-color-scheme: dark) { path { fill: #FFC06A; } }
+  </style>
+  <path d="M2 6 6 2h7L9 6H8L6 8v1l-4 4z M14 10l-4 4H3l4-4h1l2-2V7l4-4z"/>
+</svg>
