@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- 2026-12-08: Architecture documentation: `docs/architecture/README.md` (system diagram, ports, Postgres schema ownership, sign-in, refresh, GraphQL, checkout and webhook flows), eight architecture decision records in `docs/architecture/adr/`, a local development guide, and `CONTRIBUTING.md` (commits and changelog, code style, checks, hooks, migrations, secrets).
 - 2026-12-08: Gateway billing module (`apps/api/src/billing`): Stripe Checkout for per-seat subscriptions and one-time purchases, Customer Portal, Stripe Tax (`automatic_tax`, required billing address saved on the customer, tax ID collection), with stripe 23.2.0 pinned to API version 2026-11-18.endive.
 - 2026-12-08: Gateway endpoints `GET /billing/plans` (active catalog prices by lookup key, cached 60 s), `GET /billing/me`, `POST /billing/checkout` (`{ lookupKey, seats? }`; subscription or payment mode from the price type; 30-day trial on Pro for a first subscription; 409 when a subscription is already live) and `POST /billing/portal`, documented in OpenAPI.
 - 2026-12-08: `POST /billing/webhooks` (public): checks the Stripe signature on the raw request body; fulfils one-time purchases on `checkout.session.completed` / `checkout.session.async_payment_succeeded` based on `payment_status`; syncs subscriptions by re-reading them from Stripe on `customer.subscription.*`, `invoice.paid` and `invoice.payment_failed`; marks refunded and disputed purchases.
