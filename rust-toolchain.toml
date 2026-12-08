@@ -1,0 +1,5 @@
+# Pins the Rust compiler for everyone working on Lokkstep
+# so local builds, CI and Nx cache keys all use one toolchain.
+[toolchain]
+channel = "1.94.0"
+components = ["rustfmt", "clippy"]

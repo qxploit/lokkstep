@@ -1,0 +1,27 @@
+# Root Cargo workspace: every Rust crate of Lokkstep (services, shared crates,
+# the Tauri desktop shell) is a member here so they share one Cargo.lock and
+# one set of dependency versions.
+[workspace]
+resolver = "2"
+members = ["services/*", "apps/web/tauri/src-tauri"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.94"
+license = "AGPL-3.0-only"
+publish = false
+
+# Shared dependency versions. Member crates write `dep = { workspace = true }`
+# so a version is bumped in exactly one place.
+[workspace.dependencies]
+tokio = { version = "1", features = ["full"] }
+axum = "0.8"
+async-graphql = "7"
+async-graphql-axum = "7"
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "macros", "migrate"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tower-http = { version = "0.6", features = ["cors", "trace"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+anyhow = "1"

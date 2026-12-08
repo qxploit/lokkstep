@@ -1,11 +1,12 @@
 {
-  "name": "@org/source",
+  "name": "@lokkstep/source",
   "version": "0.0.0",
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "scripts": {},
   "private": true,
   "dependencies": {},
   "devDependencies": {
+    "@monodon/rust": "^3.0.0",
     "@nx/js": "24.1.0",
     "@swc-node/register": "1.11.1",
     "@swc/core": "1.15.8",
@@ -17,7 +18,12 @@
     "typescript": "~6.0.3"
   },
   "workspaces": [
+    "apps/*",
     "packages/*"
   ],
-  "packageManager": "npm@10.9.8"
+  "packageManager": "bun@1.4.5",
+  "trustedDependencies": [
+    "@swc/core",
+    "nx"
+  ]
 }

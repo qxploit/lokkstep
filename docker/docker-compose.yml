@@ -1,0 +1,36 @@
+# Local data services for Lokkstep development.
+# Start:  docker compose -f docker/docker-compose.yml up -d
+# Stop:   docker compose -f docker/docker-compose.yml down
+# Data lives in named volumes, so it survives restarts; add `-v` to `down` to wipe it.
+name: lokkstep
+
+services:
+  # Main database. pgvector adds vector search (embeddings for AI features).
+  postgres:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_USER: lokkstep
+      POSTGRES_PASSWORD: lokkstep      # local-only credentials, never reused anywhere
+      POSTGRES_DB: lokkstep
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lokkstep -d lokkstep"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Cache, sessions and queues. redis-stack also ships RedisInsight on :8001.
+  redis:
+    image: redis/redis-stack:latest
+    ports:
+      - "6379:6379"
+      - "8001:8001"
+    volumes:
+      - redis-data:/data
+
+volumes:
+  postgres-data:
+  redis-data:

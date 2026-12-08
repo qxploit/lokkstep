@@ -48,3 +48,11 @@ Thumbs.db
 .nx/polygraph
 .nx/self-healing
 .nx/migrate-runs
+# Rust build output
+/target
+/dist
+
+# Local secrets
+.env
+.env.*
+!.env.example
