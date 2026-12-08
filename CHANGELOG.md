@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- 2026-12-08: Brand directions "Keystone" and "Relay" in `brand/codex/`: SVG logos, symbol, app icon and favicon, 12 product icons, empty-state and onboarding illustrations, social share image, badge card and mini PC front, `tokens.json` (colors with WCAG AA contrast ratios, radii, spacing, shadows, motion, OFL typography), brand guides and offline light and dark previews.
 - 2026-12-08: Gateway AI module (`apps/api/src/ai`) on the Anthropic Claude API with @anthropic-ai/sdk 1.18.0: tiers `default` (claude-opus-5-5, effort medium) and `fast` (claude-sonnet-5-5, effort low), configurable with `AI_MODEL_DEFAULT`, `AI_MODEL_FAST`, `AI_EFFORT_DEFAULT`, `AI_EFFORT_FAST` and `AI_MAX_OUTPUT_TOKENS` (default 16000).
 - 2026-12-08: Gateway `POST /ai/chat` (signed in): streams the reply as Server-Sent Events (`thinking`, `delta`, then `done` with input/output/cache tokens, stop reason, cost estimate and updated quota, or `error`); aborts the upstream request when the client disconnects; prompt caching on the fixed server system prompt and on the conversation; server-side refusal fallback (`server-side-fallback-2026-07-01`, `fallbacks: "default"`).
 - 2026-12-08: Gateway `GET /ai/usage`: this month's tokens, quota, remaining tokens, request count and estimated cost for the user's plan.

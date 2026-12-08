@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="Lokkstep favicon">
+  <title>Lokkstep favicon</title>
+  <rect width="16" height="16" rx="4" fill="#081A20"/>
+  <path d="M3.5 6V5.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v.2M12.5 10v.5a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-.2" fill="none" stroke="#EDF9F6" stroke-linecap="round" stroke-width="1.75"/>
+  <circle cx="8" cy="8" r="1.1" fill="#80F2CB"/>
+</svg>

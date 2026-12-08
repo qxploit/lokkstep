@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<link rel="icon" href="data:,">
+<title>Lokkstep / Keystone</title>
+<style>
+:root{--sans:"IBM Plex Sans";--round:6px}
+
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:15px/1.55 system-ui,sans-serif;background:#141719;color:#fafafa}
+figure{margin:0}a{color:inherit}svg{display:block;width:100%;height:auto}button,input{font:inherit}button{cursor:pointer}h1,h2,h3,p{margin:0}h2{font-size:clamp(25px,4vw,42px);line-height:1.12;letter-spacing:-.045em}h3{line-height:1.3}
+.top,.wrap{width:min(1180px,calc(100% - 48px));margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0}.top nav{display:flex;gap:18px;flex-wrap:wrap}.top a{text-underline-offset:4px}
+.theme{background:var(--canvas);color:var(--ink);font-family:var(--sans),system-ui,sans-serif;padding:56px 0 68px;scroll-margin-top:0}.theme + .theme{border-top:6px solid var(--action)}
+.mono,figcaption,kbd,.eyebrow{font-family:"IBM Plex Mono",monospace}.eyebrow,figcaption{font-size:12px;letter-spacing:.04em;color:var(--muted)}.hero{margin:14px 0 48px;display:grid;grid-template-columns:1.06fr .94fr;align-items:center;gap:28px;padding:clamp(22px,4vw,55px);border:1px solid var(--line);border-radius:var(--round);background:var(--surface);overflow:hidden}
+.hero-logo{width:145px;margin-bottom:30px}.hero h2{font-size:clamp(35px,5.9vw,82px);max-width:11ch;line-height:.99}.hero p{margin:18px 0 24px;color:var(--muted);max-width:46ch}.hero-art svg{width:100%}.cta{display:inline-block;color:var(--on);background:var(--action);border-radius:var(--round);padding:9px 15px;font-weight:700;text-decoration:none}
+.keystone .hero{border-radius:12px}\n.relay .hero{grid-template-columns:.9fr 1.1fr;border-radius:calc(var(--round) * 2)}.relay .hero-art{grid-column:1;grid-row:1}.relay .hero-copy{grid-column:2;grid-row:1}.relay .hero h2{max-width:10ch}
+.section-title{margin:0 0 14px}.app{display:grid;grid-template-columns:minmax(110px,190px) minmax(0,1fr) minmax(225px,300px);border:1px solid var(--line);border-radius:var(--round);background:var(--surface);overflow:hidden}.app > *{padding:20px}.side{background:var(--raised)}.side strong{display:block;margin-bottom:20px}.side ul,.commands{margin:0;padding:0;list-style:none}.side li{display:flex;align-items:center;gap:9px;padding:6px 8px;font-size:13px}.side li svg{width:17px;flex:none}.side .active{color:var(--action);font-weight:700;border:1px solid var(--line);border-radius:var(--round)}
+.task-header{display:flex;justify-content:space-between;align-items:center;gap:10px}.shortcut,kbd{padding:2px 5px;border-radius:4px;background:var(--raised);border:1px solid var(--line);color:var(--ink);font-size:11px;white-space:nowrap}.rows{margin:16px 0 0;padding:0;list-style:none}.rows li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}.rows label{display:flex;align-items:center;gap:6px}.rows input{accent-color:var(--action)}.rows span{color:var(--muted);white-space:nowrap}
+.palette{background:var(--raised);border-left:1px solid var(--line)}.palette:focus-within{outline:2px solid var(--action);outline-offset:-2px}.palette label{display:block;font-weight:700}.palette input{width:100%;margin:8px 0;padding:7px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:4px}.palette input::placeholder{color:var(--muted)}.commands li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:13px}.commands li[hidden]{display:none}:focus-visible{outline:2px solid var(--action,#fff);outline-offset:3px}
+.kit{margin-top:52px}.kit h3{margin:24px 0 10px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(144px,1fr));gap:10px}.grid figure{min-width:0;display:grid;align-content:space-between;gap:12px;padding:13px;background:var(--surface);border:1px solid var(--line);border-radius:var(--round)}.grid .on-dark{background:#142027;color:#fff}.grid .on-light{background:#faf8f2;color:#211d18}.on-dark figcaption,.on-light figcaption{color:inherit}
+.marks .center{display:grid;place-items:center;min-height:72px}.marks .symbol svg,.marks .app-icon svg{width:48px}.marks .favicon svg{width:16px}.icons{grid-template-columns:repeat(auto-fit,minmax(80px,1fr))}.icons figure{justify-items:center;text-align:center}.icons svg{width:24px}.art{grid-template-columns:repeat(2,minmax(0,1fr))}.art .social{grid-column:1/-1}.swatches{display:flex;flex-wrap:wrap;gap:8px}.swatch{display:grid;gap:4px;font-size:11px;color:var(--muted)}.chip{width:52px;height:24px;border:1px solid var(--line);border-radius:4px}
+.type-sample{margin-top:24px}.type-sample p{color:var(--muted)}
+@media(max-width:850px){.app{grid-template-columns:130px minmax(0,1fr)}.palette{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}}@media(max-width:590px){.top,.wrap{width:calc(100% - 24px)}.theme{padding:32px 0}.top{align-items:start}.hero,.keystone .hero{border-radius:12px}\n.relay .hero{grid-template-columns:1fr}.relay .hero-art,.relay .hero-copy{grid-area:auto}.relay .hero-copy{grid-row:1}.app{grid-template-columns:1fr}.side strong{margin-bottom:4px}.side ul{display:flex;flex-wrap:wrap}.art{grid-template-columns:1fr}.rows span{white-space:normal;text-align:right}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.rows .done,.rows li:has(:checked) .due{display:none}.rows li:has(:checked) .done{display:inline}
+.app{box-shadow:var(--shadow)}.palette input{border-color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="top"><h1>Keystone</h1><nav aria-label="Theme navigation"><a href="#light">Light theme</a><a href="#dark">Dark theme</a></nav></header>
+<main>
+<section class="theme keystone" id="light" style="--canvas:#FBF8F2;--surface:#F3EEE4;--raised:#EBE4D8;--ink:#241C16;--muted:#68584A;--action:#8A3C0E;--on:#FFFFFF;--line:#8A7B6C;--shadow:0 2px 5px #241C1620">
+<div class="wrap">
+  <p class="eyebrow">Light theme</p>
+  <header class="hero">
+    <div class="hero-copy">
+      <div class="hero-logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 174 34" role="img" aria-label="Lokkstep for light backgrounds">
+  <title>Lokkstep for light backgrounds</title>
+  <g transform="translate(2 4)"><g fill="#8A3C0E"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#241C16" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g>
+</svg></div>
+      <h2>Build a company that holds together.</h2>
+      <p>Get incorporated, set up your domain, and bring your team into the same workspace. Run the day-to-day from there.</p>
+      <a class="cta" href="#light-app">Explore the workspace</a>
+    </div>
+    <div class="hero-art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="A workstation, a workspace and a cloud linked through a single joint">
+  <title>A workstation, a workspace and a cloud linked through a single joint</title>
+  <path d="M59 176h282m-257 20h232m-207 20h182" stroke="#CCBEAD" fill="none"/><path d="m75 152 122-63 129 34-123 65z" fill="#DFCDB7"/><path d="m75 152 128 36v17L75 169z" fill="#AC7450"/><path d="m203 188 123-65v17l-123 65z" fill="#7D4C32"/><path d="M113 142v-40l29-15 30 8v40l-29 15z" fill="#FFDCAD" stroke="#241C16" stroke-width="2"/><path d="m113 102 30 8 29-15m-29 15v40m7-30 15-8m-15 15 15-8" fill="none" stroke="#241C16" stroke-width="2"/><path d="M182 140V91l31-16 32 9v48l-31 16z" fill="#FFC06A" stroke="#241C16" stroke-width="2"/><path d="m182 91 32 9 31-16m-31 16v48" fill="none" stroke="#241C16" stroke-width="2"/><g transform="translate(189 106) scale(.75) skewY(15)"><g fill="#241C16"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><path d="M254 130V72l28-15 28 8v57l-28 15z" fill="#FFDCAD" stroke="#241C16" stroke-width="2"/><path d="m254 72 28 8 28-15m-28 15v57m8-37c0-3 2-5 5-6 1-3 4-5 6-4 2-1 4 0 4 3 0 2-1 4-3 5l-10 5c-1 0-2-1-2-3z" fill="none" stroke="#241C16" stroke-width="2"/>
+</svg></div>
+  </header>
+  <section id="light-app">
+    <h2 class="section-title">Workspace</h2>
+    <div class="app">
+      <div class="side"><strong>Juniper Studio</strong><ul><li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="WORKSPACE">
+  <title>WORKSPACE</title>
+  <path d="M3 5l2-2h16v16l-2 2H3zM3 9h18M9 9v12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg>Workspace</li><li class="active"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="TASKS">
+  <title>TASKS</title>
+  <path d="M4 5l2-2h14v16l-2 2H4zM8 9l1.5 1.5L12 8m-4 7 1.5 1.5L12 14m3-5h2m-2 6h2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg>Tasks</li><li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="CHAT">
+  <title>CHAT</title>
+  <path d="M3 6l2-2h16v12l-2 2h-8l-5 3v-3H3zM8 10h8m-8 4h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg>Chat</li><li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="DOCS">
+  <title>DOCS</title>
+  <path d="M5 5l2-2h7l5 5v11l-2 2H5zM14 3v5h5M9 13h6m-6 4h6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg>Docs</li><li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="CLOUD">
+  <title>CLOUD</title>
+  <path d="M7 18a4 4 0 0 1 0-8 5 5 0 0 1 9.5-1A4.5 4.5 0 0 1 17 18zm5 0v-6m-2 2 2-2 2 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg>Cloud</li></ul></div>
+      <section aria-labelledby="light-tasks">
+        <div class="task-header"><h3 id="light-tasks">Launch checklist</h3><button class="shortcut" type="button" data-palette="light-command" aria-label="Focus command palette">Ctrl + K</button></div>
+        <ul class="rows">
+          <li><label><input type="checkbox" checked>File incorporation paperwork</label><span><span class="due">Today</span><span class="done">Done</span></span></li>
+          <li><label><input type="checkbox">Connect juniper.studio</label><span><span class="due">Today</span><span class="done">Done</span></span></li>
+          <li><label><input type="checkbox">Invite the finance team</label><span><span class="due">Tomorrow</span><span class="done">Done</span></span></li>
+          <li><label><input type="checkbox">Review the first payroll run</label><span><span class="due">Friday</span><span class="done">Done</span></span></li>
+        </ul>
+      </section>
+      <aside class="palette"><label for="light-command">Command palette</label><input id="light-command" placeholder="Search actions" autocomplete="off" spellcheck="false"><ul class="commands"><li>Create task <kbd>T</kbd></li><li>Open workspace <kbd>W</kbd></li><li>Ask the assistant <kbd>A</kbd></li></ul></aside>
+    </div>
+  </section>
+  <section class="type-sample"><h3>Typography</h3><p>IBM Plex Sans for product and marketing. IBM Plex Mono for shortcuts and identifiers.</p></section>
+  <section class="type-sample"><h3>Surface and text colors</h3><div class="swatches"><div class="swatch"><span class="chip" style="background:#FBF8F2"></span><span>Canvas</span><span>#FBF8F2</span></div><div class="swatch"><span class="chip" style="background:#F3EEE4"></span><span>Surface</span><span>#F3EEE4</span></div><div class="swatch"><span class="chip" style="background:#EBE4D8"></span><span>Raised</span><span>#EBE4D8</span></div><div class="swatch"><span class="chip" style="background:#241C16"></span><span>Text</span><span>#241C16</span></div><div class="swatch"><span class="chip" style="background:#68584A"></span><span>Muted</span><span>#68584A</span></div><div class="swatch"><span class="chip" style="background:#8A3C0E"></span><span>Action</span><span>#8A3C0E</span></div></div></section>
+  
+<section class="type-sample"><h3>Neutral scale</h3><div class="swatches"><div class="swatch"><span class="chip" style="background:#FBF8F2"></span><span>1</span><span>#FBF8F2</span></div><div class="swatch"><span class="chip" style="background:#F3EEE4"></span><span>2</span><span>#F3EEE4</span></div><div class="swatch"><span class="chip" style="background:#EBE4D8"></span><span>3</span><span>#EBE4D8</span></div><div class="swatch"><span class="chip" style="background:#E0D7CA"></span><span>4</span><span>#E0D7CA</span></div><div class="swatch"><span class="chip" style="background:#D2C7B8"></span><span>5</span><span>#D2C7B8</span></div><div class="swatch"><span class="chip" style="background:#BEAFA0"></span><span>6</span><span>#BEAFA0</span></div><div class="swatch"><span class="chip" style="background:#A49787"></span><span>7</span><span>#A49787</span></div><div class="swatch"><span class="chip" style="background:#8A7B6C"></span><span>8</span><span>#8A7B6C</span></div><div class="swatch"><span class="chip" style="background:#766657"></span><span>9</span><span>#766657</span></div><div class="swatch"><span class="chip" style="background:#68584A"></span><span>10</span><span>#68584A</span></div><div class="swatch"><span class="chip" style="background:#463A2F"></span><span>11</span><span>#463A2F</span></div><div class="swatch"><span class="chip" style="background:#241C16"></span><span>12</span><span>#241C16</span></div></div></section><section class="type-sample"><h3>Semantic colors</h3><div class="swatches"><div class="swatch"><span class="chip" style="background:#2C623B"></span><span>Success</span><span>#2C623B</span></div><div class="swatch"><span class="chip" style="background:#764305"></span><span>Warning</span><span>#764305</span></div><div class="swatch"><span class="chip" style="background:#8E332A"></span><span>Danger</span><span>#8E332A</span></div><div class="swatch"><span class="chip" style="background:#285A91"></span><span>Info</span><span>#285A91</span></div></div></section><section class="kit">
+  <h2>Graphic kit</h2>
+  <h3>Logo and small marks</h3>
+  <div class="grid marks"><figure class="logo on-light"><div class="center"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 174 34" role="img" aria-label="Lokkstep">
+  <title>Lokkstep</title>
+  <g transform="translate(2 4)"><g fill="#8A3C0E"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#241C16" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g>
+</svg></div><figcaption>Primary logo</figcaption></figure><figure class="logo-dark on-dark"><div class="center"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 174 34" role="img" aria-label="Lokkstep for dark backgrounds">
+  <title>Lokkstep for dark backgrounds</title>
+  <g transform="translate(2 4)"><g fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#FBF8F2" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g>
+</svg></div><figcaption>Logo for dark surfaces</figcaption></figure><figure class="logo-light on-light"><div class="center"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 174 34" role="img" aria-label="Lokkstep for light backgrounds">
+  <title>Lokkstep for light backgrounds</title>
+  <g transform="translate(2 4)"><g fill="#8A3C0E"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#241C16" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g>
+</svg></div><figcaption>Logo for light surfaces</figcaption></figure><figure class="symbol on-light"><div class="center"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Lokkstep Keystone symbol">
+  <title>Lokkstep Keystone symbol</title>
+  <g fill="#8A3C0E"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g>
+</svg></div><figcaption>Symbol</figcaption></figure><figure class="app-icon "><div class="center"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Lokkstep app icon">
+  <title>Lokkstep app icon</title>
+  <rect width="128" height="128" rx="28" fill="#241C16"/><rect x="7.5" y="7.5" width="113" height="113" rx="22" fill="none" stroke="#5F4939"/><path d="M28 111h72" stroke="#5F4939"/><g transform="translate(20 20) scale(3.6667)"><g fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g>
+</svg></div><figcaption>App icon</figcaption></figure><figure class="favicon "><div class="center"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" role="img" aria-label="Lokkstep favicon">
+  <title>Lokkstep favicon</title>
+  <rect width="16" height="16" rx="3" fill="#241C16"/><g transform="translate(2 2) scale(.5)"><g fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g>
+</svg></div><figcaption>Favicon at 16 px</figcaption></figure></div>
+  <h3>Product icons</h3>
+  <div class="grid icons"><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="WORKSPACE">
+  <title>WORKSPACE</title>
+  <path d="M3 5l2-2h16v16l-2 2H3zM3 9h18M9 9v12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg><figcaption>Workspace</figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="TASKS">
+  <title>TASKS</title>
+  <path d="M4 5l2-2h14v16l-2 2H4zM8 9l1.5 1.5L12 8m-4 7 1.5 1.5L12 14m3-5h2m-2 6h2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg><figcaption>Tasks</figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="CHAT">
+  <title>CHAT</title>
+  <path d="M3 6l2-2h16v12l-2 2h-8l-5 3v-3H3zM8 10h8m-8 4h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg><figcaption>Chat</figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="DOCS">
+  <title>DOCS</title>
+  <path d="M5 5l2-2h7l5 5v11l-2 2H5zM14 3v5h5M9 13h6m-6 4h6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg><figcaption>Docs</figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="EMAIL">
+  <title>EMAIL</title>
+  <path d="M3 7l2-2h16v12l-2 2H3zM3 7l9 7 9-7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg><figcaption>Email</figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="CALENDAR">
+  <title>CALENDAR</title>
+  <path d="M3 7l2-2h16v14l-2 2H3zM3 10h18M8 3v4m8-4v4m-8 7h3m3 0h2m-8 3h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg><figcaption>Calendar</figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="CRM">
+  <title>CRM</title>
+  <path d="M3 6l2-2h16v14l-2 2H3zm5 5a2 2 0 1 0 0-4 2 2 0 0 0 0 4m-2 5v-2l1-1h3l1 1v2m3-7h4m-4 4h4m-4 3h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg><figcaption>CRM</figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="AI">
+  <title>AI</title>
+  <path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5zM18 4v4m-2-2h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg><figcaption>AI</figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="HR">
+  <title>HR</title>
+  <path d="M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5 8v-3l2-2h6l2 2v3m-14 0v-3l2-2m16 5v-3l-2-2M4 8a2 2 0 0 1 2-2m12 0a2 2 0 0 1 2 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg><figcaption>HR</figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="PAYROLL">
+  <title>PAYROLL</title>
+  <path d="M4 5l2-2h14v18H4zm4 3h8m-8 4h8m-8 4h3m4 0h1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg><figcaption>Payroll</figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="CLOUD">
+  <title>CLOUD</title>
+  <path d="M7 18a4 4 0 0 1 0-8 5 5 0 0 1 9.5-1A4.5 4.5 0 0 1 17 18zm5 0v-6m-2 2 2-2 2 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg><figcaption>Cloud</figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="DOMAINS">
+  <title>DOMAINS</title>
+  <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0 0c-2.5-2.2-4-5.4-4-9s1.5-6.8 4-9c2.5 2.2 4 5.4 4 9s-1.5 6.8-4 9ZM3 12h18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg><figcaption>Domains</figcaption></figure></div>
+  <h3>Illustration, social and hardware</h3>
+  <div class="grid art"><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Empty state with an open slot for the first task">
+  <title>Empty state with an open slot for the first task</title>
+  <path d="M50 190h300M74 207h252M98 224h204M98 190l96-96m-46 96 96-96m-46 96 96-96m-46 96 72-72" fill="none" stroke="#C6B9A9"/><path d="M76 118 176 68l138 31-104 53z" fill="#DFCDB7"/><path d="m76 118 134 34v43L76 162z" fill="#AC7450"/><path d="m210 152 104-53v44l-104 52z" fill="#7D4C32"/><path d="m126 122 52-27 92 21-54 27z" fill="#241C16"/><path d="m126 122 52-27v12l-36 19zm52-27 92 21-15 7-77-16z" fill="#663D27"/><path d="M200 29v40m-12-12 12 12 12-12" fill="none" stroke="#8A3C0E" stroke-width="3"/>
+</svg><figcaption>Empty state</figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="A workstation, a workspace and a cloud linked through a single joint">
+  <title>A workstation, a workspace and a cloud linked through a single joint</title>
+  <path d="M59 176h282m-257 20h232m-207 20h182" stroke="#CCBEAD" fill="none"/><path d="m75 152 122-63 129 34-123 65z" fill="#DFCDB7"/><path d="m75 152 128 36v17L75 169z" fill="#AC7450"/><path d="m203 188 123-65v17l-123 65z" fill="#7D4C32"/><path d="M113 142v-40l29-15 30 8v40l-29 15z" fill="#FFDCAD" stroke="#241C16" stroke-width="2"/><path d="m113 102 30 8 29-15m-29 15v40m7-30 15-8m-15 15 15-8" fill="none" stroke="#241C16" stroke-width="2"/><path d="M182 140V91l31-16 32 9v48l-31 16z" fill="#FFC06A" stroke="#241C16" stroke-width="2"/><path d="m182 91 32 9 31-16m-31 16v48" fill="none" stroke="#241C16" stroke-width="2"/><g transform="translate(189 106) scale(.75) skewY(15)"><g fill="#241C16"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><path d="M254 130V72l28-15 28 8v57l-28 15z" fill="#FFDCAD" stroke="#241C16" stroke-width="2"/><path d="m254 72 28 8 28-15m-28 15v57m8-37c0-3 2-5 5-6 1-3 4-5 6-4 2-1 4 0 4 3 0 2-1 4-3 5l-10 5c-1 0-2-1-2-3z" fill="none" stroke="#241C16" stroke-width="2"/>
+</svg><figcaption>Onboarding</figcaption></figure><figure class="social"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="Lokkstep. Start a company. Run it here." width="1200" height="630">
+  <title>Lokkstep. Start a company. Run it here.</title>
+  <rect width="1200" height="630" fill="#171513"/><path d="M715 630V0m76 630V0m76 630V0m76 630V0m76 630V0m76 630V0m76 630V0M688 80h512m-512 76h512m-512 76h512m-512 76h512m-512 76h512m-512 76h512m-512 76h512" fill="none" stroke="#382D25"/><path d="M664 630 1200 94v78L742 630z" fill="#33251C"/><path d="M756 630 1200 186v22L778 630z" fill="#69503A"/><g transform="translate(69 68) scale(1.35)"><g transform="translate(2 4)"><g fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#FBF8F2" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g></g><path d="M70 151h515" stroke="#6A5140"/><text x="70" y="287" fill="#FBF8F2" font-family="IBM Plex Sans, sans-serif" font-weight="700" font-size="68"><tspan x="70">Start a company.</tspan><tspan x="70" dy="77">Run it here.</tspan></text><text x="72" y="425" fill="#D1C5B8" font-family="IBM Plex Sans, sans-serif" font-size="25">Workspace, AI and cloud in one place.</text><g transform="translate(739 150) scale(15)"><g fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><path d="M70 547h515" stroke="#6A5140"/><text x="72" y="579" fill="#FFC06A" font-family="IBM Plex Mono, monospace" font-size="17" letter-spacing="2">LOKKSTEP</text>
+</svg><figcaption>Social share image</figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 856 540" role="img" aria-label="Lokkstep access badge front for Riley Chen" width="85.6mm" height="54mm">
+  <title>Lokkstep access badge front for Riley Chen</title>
+  <defs><clipPath id="art-29-card"><rect width="856" height="540" rx="34"/></clipPath></defs><g clip-path="url(#art-29-card)"><path d="M0 0h856v540H0z" fill="#211E1B"/><path d="m395 540 461-461v67L462 540zm88 0 373-373v22L505 540z" fill="#4D392A"/><g transform="translate(46 45) scale(1.45)"><g transform="translate(2 4)"><g fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#FBF8F2" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g></g><path d="M48 131h760m-760 314h760" stroke="#80664F" stroke-width="2"/><g transform="translate(586 238) scale(7)"><g fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><text x="48" y="334" fill="#FBF8F2" font-family="IBM Plex Sans, sans-serif" font-size="57" font-weight="600">Riley Chen</text><text x="51" y="381" fill="#CCBCAA" font-family="IBM Plex Sans, sans-serif" font-size="26">Operations</text><text x="51" y="490" fill="#FFC06A" font-family="IBM Plex Mono, monospace" font-size="19" letter-spacing="2">WORKSTATION ACCESS</text></g>
+</svg><figcaption>Badge card front</figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 380" role="img" aria-label="Lokkstep mini PC front face with ports and power button">
+  <title>Lokkstep mini PC front face with ports and power button</title>
+  <defs><linearGradient id="art-30-chassis" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#534B43"/><stop offset="1" stop-color="#231F1C"/></linearGradient></defs><ellipse cx="400" cy="304" rx="317" ry="26" fill="#DED0BF"/><path d="m80 138 66-44h508l66 44z" fill="#6F6358" stroke="#29231E" stroke-width="2"/><rect x="79" y="135" width="642" height="160" rx="20" fill="url(#art-30-chassis)" stroke="#171513" stroke-width="3"/><rect x="89" y="149" width="622" height="131" rx="13" fill="#25211D" stroke="#665A50"/><g transform="translate(118 195) scale(1.28)"><g transform="translate(2 4)"><g fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#FBF8F2" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g></g><path d="M398 181h60m-60 12h60m-60 12h60m-60 12h60m-60 12h60m-60 12h60" stroke="#120F0E" stroke-width="4"/><rect x="493" y="208" width="35" height="12" rx="6" fill="#12100F" stroke="#85786A" stroke-width="2"/><rect x="547" y="205" width="43" height="18" rx="2" fill="#12100F" stroke="#85786A" stroke-width="2"/><path d="M553 215h31" stroke="#665A4F" stroke-width="3"/><circle cx="613" cy="214" r="6" fill="#12100F" stroke="#85786A" stroke-width="2"/><circle cx="669" cy="214" r="15" fill="#302921" stroke="#83715D" stroke-width="2"/><path d="M669 207v7m-4-5a6 6 0 1 0 8 0" fill="none" stroke="#FFC06A" stroke-width="2"/><circle cx="642" cy="214" r="2" fill="#FFC06A"/>
+</svg><figcaption>Mini PC front face</figcaption></figure></div>
+</section>
+</div>
+</section>
+<section class="theme keystone" id="dark" style="--canvas:#171513;--surface:#211E1B;--raised:#2B2723;--ink:#FAF4EA;--muted:#C3B7A9;--action:#FFC06A;--on:#291B10;--line:#928579;--shadow:0 2px 5px #00000050">
+<div class="wrap">
+  <p class="eyebrow">Dark theme</p>
+  <header class="hero">
+    <div class="hero-copy">
+      <div class="hero-logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 174 34" role="img" aria-label="Lokkstep for dark backgrounds">
+  <title>Lokkstep for dark backgrounds</title>
+  <g transform="translate(2 4)"><g fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#FBF8F2" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g>
+</svg></div>
+      <h2>Build a company that holds together.</h2>
+      <p>Get incorporated, set up your domain, and bring your team into the same workspace. Run the day-to-day from there.</p>
+      <a class="cta" href="#dark-app">Explore the workspace</a>
+    </div>
+    <div class="hero-art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="A workstation, a workspace and a cloud linked through a single joint">
+  <title>A workstation, a workspace and a cloud linked through a single joint</title>
+  <path d="M59 176h282m-257 20h232m-207 20h182" stroke="#CCBEAD" fill="none"/><path d="m75 152 122-63 129 34-123 65z" fill="#DFCDB7"/><path d="m75 152 128 36v17L75 169z" fill="#AC7450"/><path d="m203 188 123-65v17l-123 65z" fill="#7D4C32"/><path d="M113 142v-40l29-15 30 8v40l-29 15z" fill="#FFDCAD" stroke="#241C16" stroke-width="2"/><path d="m113 102 30 8 29-15m-29 15v40m7-30 15-8m-15 15 15-8" fill="none" stroke="#241C16" stroke-width="2"/><path d="M182 140V91l31-16 32 9v48l-31 16z" fill="#FFC06A" stroke="#241C16" stroke-width="2"/><path d="m182 91 32 9 31-16m-31 16v48" fill="none" stroke="#241C16" stroke-width="2"/><g transform="translate(189 106) scale(.75) skewY(15)"><g fill="#241C16"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><path d="M254 130V72l28-15 28 8v57l-28 15z" fill="#FFDCAD" stroke="#241C16" stroke-width="2"/><path d="m254 72 28 8 28-15m-28 15v57m8-37c0-3 2-5 5-6 1-3 4-5 6-4 2-1 4 0 4 3 0 2-1 4-3 5l-10 5c-1 0-2-1-2-3z" fill="none" stroke="#241C16" stroke-width="2"/>
+</svg></div>
+  </header>
+  <section id="dark-app">
+    <h2 class="section-title">Workspace</h2>
+    <div class="app">
+      <div class="side"><strong>Juniper Studio</strong><ul><li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="WORKSPACE">
+  <title>WORKSPACE</title>
+  <path d="M3 5l2-2h16v16l-2 2H3zM3 9h18M9 9v12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg>Workspace</li><li class="active"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="TASKS">
+  <title>TASKS</title>
+  <path d="M4 5l2-2h14v16l-2 2H4zM8 9l1.5 1.5L12 8m-4 7 1.5 1.5L12 14m3-5h2m-2 6h2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg>Tasks</li><li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="CHAT">
+  <title>CHAT</title>
+  <path d="M3 6l2-2h16v12l-2 2h-8l-5 3v-3H3zM8 10h8m-8 4h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg>Chat</li><li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="DOCS">
+  <title>DOCS</title>
+  <path d="M5 5l2-2h7l5 5v11l-2 2H5zM14 3v5h5M9 13h6m-6 4h6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg>Docs</li><li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="CLOUD">
+  <title>CLOUD</title>
+  <path d="M7 18a4 4 0 0 1 0-8 5 5 0 0 1 9.5-1A4.5 4.5 0 0 1 17 18zm5 0v-6m-2 2 2-2 2 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg>Cloud</li></ul></div>
+      <section aria-labelledby="dark-tasks">
+        <div class="task-header"><h3 id="dark-tasks">Launch checklist</h3><button class="shortcut" type="button" data-palette="dark-command" aria-label="Focus command palette">Ctrl + K</button></div>
+        <ul class="rows">
+          <li><label><input type="checkbox" checked>File incorporation paperwork</label><span><span class="due">Today</span><span class="done">Done</span></span></li>
+          <li><label><input type="checkbox">Connect juniper.studio</label><span><span class="due">Today</span><span class="done">Done</span></span></li>
+          <li><label><input type="checkbox">Invite the finance team</label><span><span class="due">Tomorrow</span><span class="done">Done</span></span></li>
+          <li><label><input type="checkbox">Review the first payroll run</label><span><span class="due">Friday</span><span class="done">Done</span></span></li>
+        </ul>
+      </section>
+      <aside class="palette"><label for="dark-command">Command palette</label><input id="dark-command" placeholder="Search actions" autocomplete="off" spellcheck="false"><ul class="commands"><li>Create task <kbd>T</kbd></li><li>Open workspace <kbd>W</kbd></li><li>Ask the assistant <kbd>A</kbd></li></ul></aside>
+    </div>
+  </section>
+  <section class="type-sample"><h3>Typography</h3><p>IBM Plex Sans for product and marketing. IBM Plex Mono for shortcuts and identifiers.</p></section>
+  <section class="type-sample"><h3>Surface and text colors</h3><div class="swatches"><div class="swatch"><span class="chip" style="background:#171513"></span><span>Canvas</span><span>#171513</span></div><div class="swatch"><span class="chip" style="background:#211E1B"></span><span>Surface</span><span>#211E1B</span></div><div class="swatch"><span class="chip" style="background:#2B2723"></span><span>Raised</span><span>#2B2723</span></div><div class="swatch"><span class="chip" style="background:#FAF4EA"></span><span>Text</span><span>#FAF4EA</span></div><div class="swatch"><span class="chip" style="background:#C3B7A9"></span><span>Muted</span><span>#C3B7A9</span></div><div class="swatch"><span class="chip" style="background:#FFC06A"></span><span>Action</span><span>#FFC06A</span></div></div></section>
+  
+<section class="type-sample"><h3>Neutral scale</h3><div class="swatches"><div class="swatch"><span class="chip" style="background:#171513"></span><span>1</span><span>#171513</span></div><div class="swatch"><span class="chip" style="background:#211E1B"></span><span>2</span><span>#211E1B</span></div><div class="swatch"><span class="chip" style="background:#2B2723"></span><span>3</span><span>#2B2723</span></div><div class="swatch"><span class="chip" style="background:#37312B"></span><span>4</span><span>#37312B</span></div><div class="swatch"><span class="chip" style="background:#443B34"></span><span>5</span><span>#443B34</span></div><div class="swatch"><span class="chip" style="background:#534940"></span><span>6</span><span>#534940</span></div><div class="swatch"><span class="chip" style="background:#63584E"></span><span>7</span><span>#63584E</span></div><div class="swatch"><span class="chip" style="background:#786D62"></span><span>8</span><span>#786D62</span></div><div class="swatch"><span class="chip" style="background:#928579"></span><span>9</span><span>#928579</span></div><div class="swatch"><span class="chip" style="background:#AD9F91"></span><span>10</span><span>#AD9F91</span></div><div class="swatch"><span class="chip" style="background:#C3B7A9"></span><span>11</span><span>#C3B7A9</span></div><div class="swatch"><span class="chip" style="background:#FAF4EA"></span><span>12</span><span>#FAF4EA</span></div></div></section><section class="type-sample"><h3>Semantic colors</h3><div class="swatches"><div class="swatch"><span class="chip" style="background:#A4D49E"></span><span>Success</span><span>#A4D49E</span></div><div class="swatch"><span class="chip" style="background:#FFCA7B"></span><span>Warning</span><span>#FFCA7B</span></div><div class="swatch"><span class="chip" style="background:#FFA99A"></span><span>Danger</span><span>#FFA99A</span></div><div class="swatch"><span class="chip" style="background:#ADCDF3"></span><span>Info</span><span>#ADCDF3</span></div></div></section><section class="kit">
+  <h2>Graphic kit</h2>
+  <h3>Logo and small marks</h3>
+  <div class="grid marks"><figure class="logo on-light"><div class="center"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 174 34" role="img" aria-label="Lokkstep">
+  <title>Lokkstep</title>
+  <g transform="translate(2 4)"><g fill="#8A3C0E"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#241C16" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g>
+</svg></div><figcaption>Primary logo</figcaption></figure><figure class="logo-dark on-dark"><div class="center"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 174 34" role="img" aria-label="Lokkstep for dark backgrounds">
+  <title>Lokkstep for dark backgrounds</title>
+  <g transform="translate(2 4)"><g fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#FBF8F2" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g>
+</svg></div><figcaption>Logo for dark surfaces</figcaption></figure><figure class="logo-light on-light"><div class="center"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 174 34" role="img" aria-label="Lokkstep for light backgrounds">
+  <title>Lokkstep for light backgrounds</title>
+  <g transform="translate(2 4)"><g fill="#8A3C0E"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#241C16" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g>
+</svg></div><figcaption>Logo for light surfaces</figcaption></figure><figure class="symbol on-light"><div class="center"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Lokkstep Keystone symbol">
+  <title>Lokkstep Keystone symbol</title>
+  <g fill="#8A3C0E"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g>
+</svg></div><figcaption>Symbol</figcaption></figure><figure class="app-icon "><div class="center"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Lokkstep app icon">
+  <title>Lokkstep app icon</title>
+  <rect width="128" height="128" rx="28" fill="#241C16"/><rect x="7.5" y="7.5" width="113" height="113" rx="22" fill="none" stroke="#5F4939"/><path d="M28 111h72" stroke="#5F4939"/><g transform="translate(20 20) scale(3.6667)"><g fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g>
+</svg></div><figcaption>App icon</figcaption></figure><figure class="favicon "><div class="center"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" role="img" aria-label="Lokkstep favicon">
+  <title>Lokkstep favicon</title>
+  <rect width="16" height="16" rx="3" fill="#241C16"/><g transform="translate(2 2) scale(.5)"><g fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g>
+</svg></div><figcaption>Favicon at 16 px</figcaption></figure></div>
+  <h3>Product icons</h3>
+  <div class="grid icons"><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="WORKSPACE">
+  <title>WORKSPACE</title>
+  <path d="M3 5l2-2h16v16l-2 2H3zM3 9h18M9 9v12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg><figcaption>Workspace</figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="TASKS">
+  <title>TASKS</title>
+  <path d="M4 5l2-2h14v16l-2 2H4zM8 9l1.5 1.5L12 8m-4 7 1.5 1.5L12 14m3-5h2m-2 6h2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg><figcaption>Tasks</figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="CHAT">
+  <title>CHAT</title>
+  <path d="M3 6l2-2h16v12l-2 2h-8l-5 3v-3H3zM8 10h8m-8 4h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg><figcaption>Chat</figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="DOCS">
+  <title>DOCS</title>
+  <path d="M5 5l2-2h7l5 5v11l-2 2H5zM14 3v5h5M9 13h6m-6 4h6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg><figcaption>Docs</figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="EMAIL">
+  <title>EMAIL</title>
+  <path d="M3 7l2-2h16v12l-2 2H3zM3 7l9 7 9-7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg><figcaption>Email</figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="CALENDAR">
+  <title>CALENDAR</title>
+  <path d="M3 7l2-2h16v14l-2 2H3zM3 10h18M8 3v4m8-4v4m-8 7h3m3 0h2m-8 3h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg><figcaption>Calendar</figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="CRM">
+  <title>CRM</title>
+  <path d="M3 6l2-2h16v14l-2 2H3zm5 5a2 2 0 1 0 0-4 2 2 0 0 0 0 4m-2 5v-2l1-1h3l1 1v2m3-7h4m-4 4h4m-4 3h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg><figcaption>CRM</figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="AI">
+  <title>AI</title>
+  <path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5zM18 4v4m-2-2h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg><figcaption>AI</figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="HR">
+  <title>HR</title>
+  <path d="M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5 8v-3l2-2h6l2 2v3m-14 0v-3l2-2m16 5v-3l-2-2M4 8a2 2 0 0 1 2-2m12 0a2 2 0 0 1 2 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg><figcaption>HR</figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="PAYROLL">
+  <title>PAYROLL</title>
+  <path d="M4 5l2-2h14v18H4zm4 3h8m-8 4h8m-8 4h3m4 0h1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg><figcaption>Payroll</figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="CLOUD">
+  <title>CLOUD</title>
+  <path d="M7 18a4 4 0 0 1 0-8 5 5 0 0 1 9.5-1A4.5 4.5 0 0 1 17 18zm5 0v-6m-2 2 2-2 2 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg><figcaption>Cloud</figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="DOMAINS">
+  <title>DOMAINS</title>
+  <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0 0c-2.5-2.2-4-5.4-4-9s1.5-6.8 4-9c2.5 2.2 4 5.4 4 9s-1.5 6.8-4 9ZM3 12h18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg><figcaption>Domains</figcaption></figure></div>
+  <h3>Illustration, social and hardware</h3>
+  <div class="grid art"><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Empty state with an open slot for the first task">
+  <title>Empty state with an open slot for the first task</title>
+  <path d="M50 190h300M74 207h252M98 224h204M98 190l96-96m-46 96 96-96m-46 96 96-96m-46 96 72-72" fill="none" stroke="#C6B9A9"/><path d="M76 118 176 68l138 31-104 53z" fill="#DFCDB7"/><path d="m76 118 134 34v43L76 162z" fill="#AC7450"/><path d="m210 152 104-53v44l-104 52z" fill="#7D4C32"/><path d="m126 122 52-27 92 21-54 27z" fill="#241C16"/><path d="m126 122 52-27v12l-36 19zm52-27 92 21-15 7-77-16z" fill="#663D27"/><path d="M200 29v40m-12-12 12 12 12-12" fill="none" stroke="#8A3C0E" stroke-width="3"/>
+</svg><figcaption>Empty state</figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="A workstation, a workspace and a cloud linked through a single joint">
+  <title>A workstation, a workspace and a cloud linked through a single joint</title>
+  <path d="M59 176h282m-257 20h232m-207 20h182" stroke="#CCBEAD" fill="none"/><path d="m75 152 122-63 129 34-123 65z" fill="#DFCDB7"/><path d="m75 152 128 36v17L75 169z" fill="#AC7450"/><path d="m203 188 123-65v17l-123 65z" fill="#7D4C32"/><path d="M113 142v-40l29-15 30 8v40l-29 15z" fill="#FFDCAD" stroke="#241C16" stroke-width="2"/><path d="m113 102 30 8 29-15m-29 15v40m7-30 15-8m-15 15 15-8" fill="none" stroke="#241C16" stroke-width="2"/><path d="M182 140V91l31-16 32 9v48l-31 16z" fill="#FFC06A" stroke="#241C16" stroke-width="2"/><path d="m182 91 32 9 31-16m-31 16v48" fill="none" stroke="#241C16" stroke-width="2"/><g transform="translate(189 106) scale(.75) skewY(15)"><g fill="#241C16"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><path d="M254 130V72l28-15 28 8v57l-28 15z" fill="#FFDCAD" stroke="#241C16" stroke-width="2"/><path d="m254 72 28 8 28-15m-28 15v57m8-37c0-3 2-5 5-6 1-3 4-5 6-4 2-1 4 0 4 3 0 2-1 4-3 5l-10 5c-1 0-2-1-2-3z" fill="none" stroke="#241C16" stroke-width="2"/>
+</svg><figcaption>Onboarding</figcaption></figure><figure class="social"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="Lokkstep. Start a company. Run it here." width="1200" height="630">
+  <title>Lokkstep. Start a company. Run it here.</title>
+  <rect width="1200" height="630" fill="#171513"/><path d="M715 630V0m76 630V0m76 630V0m76 630V0m76 630V0m76 630V0m76 630V0M688 80h512m-512 76h512m-512 76h512m-512 76h512m-512 76h512m-512 76h512m-512 76h512" fill="none" stroke="#382D25"/><path d="M664 630 1200 94v78L742 630z" fill="#33251C"/><path d="M756 630 1200 186v22L778 630z" fill="#69503A"/><g transform="translate(69 68) scale(1.35)"><g transform="translate(2 4)"><g fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#FBF8F2" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g></g><path d="M70 151h515" stroke="#6A5140"/><text x="70" y="287" fill="#FBF8F2" font-family="IBM Plex Sans, sans-serif" font-weight="700" font-size="68"><tspan x="70">Start a company.</tspan><tspan x="70" dy="77">Run it here.</tspan></text><text x="72" y="425" fill="#D1C5B8" font-family="IBM Plex Sans, sans-serif" font-size="25">Workspace, AI and cloud in one place.</text><g transform="translate(739 150) scale(15)"><g fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><path d="M70 547h515" stroke="#6A5140"/><text x="72" y="579" fill="#FFC06A" font-family="IBM Plex Mono, monospace" font-size="17" letter-spacing="2">LOKKSTEP</text>
+</svg><figcaption>Social share image</figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 856 540" role="img" aria-label="Lokkstep access badge front for Riley Chen" width="85.6mm" height="54mm">
+  <title>Lokkstep access badge front for Riley Chen</title>
+  <defs><clipPath id="art-59-card"><rect width="856" height="540" rx="34"/></clipPath></defs><g clip-path="url(#art-59-card)"><path d="M0 0h856v540H0z" fill="#211E1B"/><path d="m395 540 461-461v67L462 540zm88 0 373-373v22L505 540z" fill="#4D392A"/><g transform="translate(46 45) scale(1.45)"><g transform="translate(2 4)"><g fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#FBF8F2" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g></g><path d="M48 131h760m-760 314h760" stroke="#80664F" stroke-width="2"/><g transform="translate(586 238) scale(7)"><g fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><text x="48" y="334" fill="#FBF8F2" font-family="IBM Plex Sans, sans-serif" font-size="57" font-weight="600">Riley Chen</text><text x="51" y="381" fill="#CCBCAA" font-family="IBM Plex Sans, sans-serif" font-size="26">Operations</text><text x="51" y="490" fill="#FFC06A" font-family="IBM Plex Mono, monospace" font-size="19" letter-spacing="2">WORKSTATION ACCESS</text></g>
+</svg><figcaption>Badge card front</figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 380" role="img" aria-label="Lokkstep mini PC front face with ports and power button">
+  <title>Lokkstep mini PC front face with ports and power button</title>
+  <defs><linearGradient id="art-60-chassis" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#534B43"/><stop offset="1" stop-color="#231F1C"/></linearGradient></defs><ellipse cx="400" cy="304" rx="317" ry="26" fill="#DED0BF"/><path d="m80 138 66-44h508l66 44z" fill="#6F6358" stroke="#29231E" stroke-width="2"/><rect x="79" y="135" width="642" height="160" rx="20" fill="url(#art-60-chassis)" stroke="#171513" stroke-width="3"/><rect x="89" y="149" width="622" height="131" rx="13" fill="#25211D" stroke="#665A50"/><g transform="translate(118 195) scale(1.28)"><g transform="translate(2 4)"><g fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#FBF8F2" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g></g><path d="M398 181h60m-60 12h60m-60 12h60m-60 12h60m-60 12h60m-60 12h60" stroke="#120F0E" stroke-width="4"/><rect x="493" y="208" width="35" height="12" rx="6" fill="#12100F" stroke="#85786A" stroke-width="2"/><rect x="547" y="205" width="43" height="18" rx="2" fill="#12100F" stroke="#85786A" stroke-width="2"/><path d="M553 215h31" stroke="#665A4F" stroke-width="3"/><circle cx="613" cy="214" r="6" fill="#12100F" stroke="#85786A" stroke-width="2"/><circle cx="669" cy="214" r="15" fill="#302921" stroke="#83715D" stroke-width="2"/><path d="M669 207v7m-4-5a6 6 0 1 0 8 0" fill="none" stroke="#FFC06A" stroke-width="2"/><circle cx="642" cy="214" r="2" fill="#FFC06A"/>
+</svg><figcaption>Mini PC front face</figcaption></figure></div>
+</section>
+</div>
+</section>
+</main>
+<script>
+document.querySelectorAll('.palette input').forEach(input => {
+  const commands = input.parentElement.querySelectorAll('.commands li');
+  input.addEventListener('input', () => {
+    const query = input.value.trim().toLowerCase();
+    commands.forEach(command => { command.hidden = !command.textContent.toLowerCase().includes(query); });
+  });
+});
+document.querySelectorAll('[data-palette]').forEach(button => {
+  button.addEventListener('click', () => document.getElementById(button.dataset.palette).focus());
+});
+document.addEventListener('keydown', event => {
+  if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k') return;
+  event.preventDefault();
+  const activeTheme = document.activeElement.closest('.theme');
+  const nearestTheme = [...document.querySelectorAll('.theme')].find(theme => theme.getBoundingClientRect().bottom > 0);
+  (activeTheme || nearestTheme)?.querySelector('.palette input').focus();
+});</script>
+</body>
+</html>

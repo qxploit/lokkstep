@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Tasks">
+  <title>Tasks</title>
+  <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="m6.5 10 1.5 1.5L11 8.5m3 2h3.5m-10 5h3m3.5 0h3.5"/>
+  </g>
+</svg>

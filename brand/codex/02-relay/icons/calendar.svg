@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Calendar">
+  <title>Calendar</title>
+  <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4.5M16 3v4.5M3.5 10h17m-12 4h2m3 0h2m-7 3h2"/>
+  </g>
+</svg>

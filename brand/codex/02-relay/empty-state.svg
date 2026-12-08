@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 320" role="img" aria-label="An open route waiting for a task">
+  <title>An open route waiting for a task</title>
+  <rect width="520" height="320" rx="36" fill="#E7F1EE"/>
+  <path d="M56 161h59a34 34 0 0 0 34-34V89a29 29 0 0 1 29-29h118" fill="none" stroke="#C7DDD7" stroke-width="2" stroke-linecap="round"/>
+  <path d="M464 159h-58a34 34 0 0 0-34 34v37a29 29 0 0 1-29 29H225" fill="none" stroke="#C7DDD7" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="56" cy="161" r="5" fill="#08654E"/>
+  <circle cx="464" cy="159" r="5" fill="#08654E"/>
+  <rect x="158" y="85" width="204" height="150" rx="37" fill="#D7E8E3"/>
+  <rect x="158" y="77" width="204" height="150" rx="37" fill="#F9FCFB" stroke="#BBD4CD" stroke-width="2"/>
+  <path d="M198 146h21l11 15h60l11-15h21v27a18 18 0 0 1-18 18h-88a18 18 0 0 1-18-18v-27Zm0 0 18-29h88l18 29" fill="none" stroke="#08654E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="260" cy="139" r="5" fill="#08654E"/>
+  <path d="M120 213v16m-8-8h16m275-133v16m-8-8h16" stroke="#08654E" stroke-width="2" stroke-linecap="round"/>
+</svg>

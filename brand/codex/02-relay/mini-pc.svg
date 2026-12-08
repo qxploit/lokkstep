@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" role="img" aria-label="Lokkstep mini PC front face">
+  <title>Lokkstep mini PC front face</title>
+  <defs>
+    <linearGradient id="relay-chassis" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#23424A"/><stop offset="1" stop-color="#081A20"/>
+    </linearGradient>
+  </defs>
+  <rect width="760" height="420" rx="32" fill="#E7F1EE"/>
+  <rect x="108" y="276" width="544" height="19" rx="9" fill="#BCCFCB"/>
+  <rect x="124" y="263" width="69" height="14" rx="4" fill="#081A20"/>
+  <rect x="567" y="263" width="69" height="14" rx="4" fill="#081A20"/>
+  <rect x="85" y="122" width="590" height="149" rx="25" fill="url(#relay-chassis)" stroke="#081A20" stroke-width="2"/>
+  <rect x="96" y="133" width="568" height="127" rx="18" fill="none" stroke="#34616A" stroke-width="2"/>
+  <path d="M103 160h554" stroke="#34616A" stroke-width="1.5"/>
+  <g transform="translate(117 183) scale(0.84)">  <g transform="translate(2 6)">  <path d="M5.5 12V10a4 4 0 0 1 4-4h7a4 4 0 0 1 4 4v1M26.5 20v2a4 4 0 0 1-4 4h-7a4 4 0 0 1-4-4v-1" fill="none" stroke="#EDF9F6" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="16" cy="16" r="2.7" fill="#80F2CB"/></g>
+  <g transform="translate(43 0)">  <path d="M2 8v24h14 M21 23.5c0-5.5 3-8.6 7.5-8.6s7.5 3.1 7.5 8.6-3 8.7-7.5 8.7-7.5-3.2-7.5-8.7Z M43 8v24m0-7.5L54 15m-7 6 8 11 M62 8v24m0-7.5L73 15m-7 6 8 11 M91 17.4c-1.4-1.7-3.2-2.5-5.5-2.5-3.1 0-5.3 1.6-5.3 4 0 6 11.7 3 11.7 9 0 2.8-2.6 4.3-6 4.3-2.6 0-4.8-.9-6.6-2.7 M100 10v16.7c0 3.7 1.9 5.5 5 5.5 1 0 2-.2 3-.7M96.5 15.4H108 M114 23h14c0-4.9-2.5-8.1-6.7-8.1-4.4 0-7.8 3.5-7.8 8.5 0 5.4 3.6 8.8 8.2 8.8 2.6 0 4.6-.8 6-2.3 M135 15.3V39m0-15.5c0-5.4 3.1-8.6 7.3-8.6 4.3 0 7.3 3.2 7.3 8.6s-3 8.7-7.3 8.7c-4.2 0-7.3-3.3-7.3-8.7Z" fill="none" stroke="#EDF9F6" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+  <rect x="353" y="192" width="44" height="16" rx="3" fill="#081A20" stroke="#34616A" stroke-width="2"/>
+  <path d="M362 200h26" stroke="#A7C4C2" stroke-width="2" stroke-linecap="round"/>
+  <rect x="411" y="194" width="28" height="12" rx="6" fill="#081A20" stroke="#34616A" stroke-width="2"/>
+  <circle cx="458" cy="200" r="6" fill="#081A20" stroke="#34616A" stroke-width="2"/>
+  <path d="M507 191h68m-68 8h68m-68 8h68" stroke="#34616A" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="625" cy="200" r="15" fill="#081A20" stroke="#34616A" stroke-width="2"/>
+  <path d="M625 192v7m-4.5-4a6 6 0 1 0 9 0" fill="none" stroke="#80F2CB" stroke-width="1.8" stroke-linecap="round"/>
+</svg>
