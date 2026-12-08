@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- 2026-12-08: `apps/auth/AGENTS.md`, the coding-agent notes that `next dev` generates for Next.js 16 (kept in git so the tree stays clean when the dev server runs).
 - 2026-12-08: Gateway auth: `SessionAuthGuard` accepts the access token from the `lokkstep_session` cookie or an `Authorization: Bearer` header and verifies it with jose 6.3.1 against FusionAuth's JWKS (cached 10 minutes, RS256 only), checking issuer, audience (client id) and expiry; 401 JSON when the token is missing or invalid, 503 when the server is not configured or FusionAuth's keys cannot be loaded.
 - 2026-12-08: Gateway `GET /me` (protected) returning `{ id, email, roles }`, documented in OpenAPI with cookie and bearer auth.
 - 2026-12-08: Gateway env settings `FUSIONAUTH_URL`, `FUSIONAUTH_ISSUER` (defaults to `FUSIONAUTH_URL`) and `FUSIONAUTH_CLIENT_ID`, with Vitest tests for the guard (valid cookie, valid bearer, missing, expired, wrong audience, unknown signing key, malformed).
