@@ -80,9 +80,12 @@ services:
 
   # FusionAuth: OAuth2 / OIDC login for Lokkstep. Admin UI at http://localhost:9011/admin
   # On the very first start (empty database) it runs docker/fusionauth/kickstart.json,
-  # which creates the API key, the "Lokkstep" application and a local admin user.
+  # which sets the tenant issuer to http://localhost:9011, generates the RS256
+  # signing key for access and id tokens (public keys at
+  # http://localhost:9011/.well-known/jwks.json, used by the gateway), creates
+  # the API key, the "Lokkstep" application and a local admin user.
   # Kickstart never runs again once the database has data; to re-run it, remove
-  # the fusionauth-db-data volume.
+  # the fusionauth-db-data and fusionauth-config volumes (local dev data only).
   fusionauth:
     image: fusionauth/fusionauth-app:1.72.0
     profiles: ["auth", "all"]

@@ -5,7 +5,9 @@
     "adminPassword": "#{ENV.FUSIONAUTH_ADMIN_PASSWORD}",
     "lokkstepApplicationId": "#{ENV.FUSIONAUTH_CLIENT_ID}",
     "lokkstepClientSecret": "#{ENV.FUSIONAUTH_CLIENT_SECRET}",
-    "adminUserId": "00000000-0000-0000-0000-000000000001"
+    "adminUserId": "00000000-0000-0000-0000-000000000001",
+    "lokkstepSigningKeyId": "9b3c1f7e-4d2a-4c86-a5e1-6f0d2b8c7a01",
+    "fusionAuthIssuer": "http://localhost:9011"
   },
   "apiKeys": [
     {
@@ -15,24 +17,68 @@
   ],
   "requests": [
     {
+      "method": "PATCH",
+      "url": "/api/tenant/#{FUSIONAUTH_TENANT_ID}",
+      "body": {
+        "tenant": {
+          "issuer": "#{fusionAuthIssuer}"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/api/key/generate/#{lokkstepSigningKeyId}",
+      "body": {
+        "key": {
+          "algorithm": "RS256",
+          "name": "Lokkstep access and id token signing key (RS256)",
+          "length": "2048"
+        }
+      }
+    },
+    {
       "method": "POST",
       "url": "/api/application/#{lokkstepApplicationId}",
       "body": {
         "application": {
           "name": "Lokkstep",
           "roles": [
-            { "name": "admin", "description": "Lokkstep administrator" },
-            { "name": "user", "description": "Regular Lokkstep user", "isDefault": true }
+            {
+              "name": "admin",
+              "description": "Lokkstep administrator"
+            },
+            {
+              "name": "user",
+              "description": "Regular Lokkstep user",
+              "isDefault": true
+            }
           ],
           "oauthConfiguration": {
             "clientSecret": "#{lokkstepClientSecret}",
-            "authorizedRedirectURLs": ["http://localhost:3002/callback", "http://localhost:5173/auth/callback"],
-            "authorizedOriginURLs": ["http://localhost:3002", "http://localhost:5173"],
+            "authorizedRedirectURLs": [
+              "http://localhost:3002/callback",
+              "http://localhost:5173/auth/callback"
+            ],
+            "authorizedOriginURLs": [
+              "http://localhost:3002",
+              "http://localhost:5173"
+            ],
             "logoutURL": "http://localhost:3002/",
-            "enabledGrants": ["authorization_code", "refresh_token"],
+            "enabledGrants": [
+              "authorization_code",
+              "refresh_token"
+            ],
             "generateRefreshTokens": true,
             "proofKeyForCodeExchangePolicy": "Required",
-            "requireRegistration": true
+            "requireRegistration": true,
+            "scopeHandlingPolicy": "Compatibility"
+          },
+          "jwtConfiguration": {
+            "enabled": true,
+            "accessTokenKeyId": "#{lokkstepSigningKeyId}",
+            "idTokenKeyId": "#{lokkstepSigningKeyId}",
+            "timeToLiveInSeconds": 900,
+            "refreshTokenTimeToLiveInMinutes": 43200
           }
         }
       }
@@ -49,7 +95,9 @@
         },
         "registration": {
           "applicationId": "#{FUSIONAUTH_APPLICATION_ID}",
-          "roles": ["admin"]
+          "roles": [
+            "admin"
+          ]
         },
         "skipRegistrationVerification": true
       }
@@ -60,7 +108,10 @@
       "body": {
         "registration": {
           "applicationId": "#{lokkstepApplicationId}",
-          "roles": ["admin", "user"]
+          "roles": [
+            "admin",
+            "user"
+          ]
         },
         "skipRegistrationVerification": true
       }

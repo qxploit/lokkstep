@@ -26,13 +26,22 @@ async function bootstrap(): Promise<void> {
     }),
   )
 
-  // Desktop (Tauri) and web clients call from other origins. An explicit
-  // list is used when CORS_ORIGINS is set; otherwise any origin is allowed,
-  // which is only acceptable for local development.
-  app.enableCors({
-    origin: config.corsOrigins.length > 0 ? config.corsOrigins : true,
-    credentials: true,
-  })
+  // Desktop (Tauri) and web clients call from other origins. The web app
+  // sends the httpOnly session cookie (fetch with credentials: 'include'),
+  // which browsers only allow when the answer names the exact origin and
+  // sets Access-Control-Allow-Credentials. So credentials are enabled only
+  // for the explicit CORS_ORIGINS list. Without a list any origin may call,
+  // but without cookies: reflecting every origin together with credentials
+  // would let any website act as the signed-in user.
+  if (config.corsOrigins.length > 0) {
+    app.enableCors({ origin: config.corsOrigins, credentials: true })
+  } else {
+    Logger.warn(
+      'CORS_ORIGINS is empty: any origin may call the gateway, but browsers will not send the session cookie. Set it for the web app.',
+      'Bootstrap',
+    )
+    app.enableCors({ origin: true, credentials: false })
+  }
 
   // OpenAPI document generated from the controllers, served at /docs
   // (JSON at /docs-json).

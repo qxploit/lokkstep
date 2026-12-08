@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- 2026-12-08: Gateway auth: `SessionAuthGuard` accepts the access token from the `lokkstep_session` cookie or an `Authorization: Bearer` header and verifies it with jose 6.3.1 against FusionAuth's JWKS (cached 10 minutes, RS256 only), checking issuer, audience (client id) and expiry; 401 JSON when the token is missing or invalid, 503 when the server is not configured or FusionAuth's keys cannot be loaded.
+- 2026-12-08: Gateway `GET /me` (protected) returning `{ id, email, roles }`, documented in OpenAPI with cookie and bearer auth.
+- 2026-12-08: Gateway env settings `FUSIONAUTH_URL`, `FUSIONAUTH_ISSUER` (defaults to `FUSIONAUTH_URL`) and `FUSIONAUTH_CLIENT_ID`, with Vitest tests for the guard (valid cookie, valid bearer, missing, expired, wrong audience, unknown signing key, malformed).
+- 2026-12-08: Auth front `POST /refresh`: rotates the access token with the refresh_token grant and rewrites the session cookie; answers CORS with credentials only for allowlisted app origins and refuses other origins.
+- 2026-12-08: Auth front `/signin?return_to=<url>`, checked against `AUTH_ALLOWED_RETURN_ORIGINS`, kept in a short-lived httpOnly cookie and checked again in /callback before redirecting, so it cannot be used as an open redirect.
+- 2026-12-08: Auth front stores the refresh token in a separate host-only httpOnly cookie (`lokkstep_refresh`) that is never shared with the app or the gateway.
+- 2026-12-08: Auth front `AUTH_COOKIE_DOMAIN` setting to share the session cookie with sibling subdomains in production (e.g. `.lokkstep.com`); unset locally.
+- 2026-12-08: App session gate: on load the app calls the gateway's `GET /me` with credentials (TanStack Query) and shows a loading state; on 401 it tries `POST /refresh` once, then redirects to `/signin?return_to=<current url>`.
+- 2026-12-08: App sidebar shows the signed-in user's email and a "Sign out" button that posts a form to the auth front's `/signout`.
+- 2026-12-08: `VITE_GATEWAY_URL` (default http://localhost:3000) and `VITE_AUTH_URL` (default http://localhost:3002) in the root `.env.example`.
 - 2026-12-08: Auth front logs the OAuth error code, description and reason (never tokens) when FusionAuth refuses a sign-in.
 - 2026-12-08: Root dev dependencies @biomejs/biome 2.6.10 and lefthook 2.3.2, with scripts `lint`, `lint:fix`, `format`, `ci:biome`, `deny`, `secrets` and `prepare` (installs the git hooks).
 - 2026-12-08: Optional local services in docker/docker-compose.yml behind compose profiles (auth, events, search, aws, mail, observability, secrets, all); the default `docker compose up -d` still starts only postgres and redis.
@@ -69,6 +79,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- 2026-12-08: FusionAuth kickstart sets the default tenant issuer to http://localhost:9011, generates an RSA 2048 RS256 signing key and uses it for the Lokkstep application's access and id tokens (JWT enabled, access tokens 15 minutes, refresh tokens 30 days), so services verify tokens through http://localhost:9011/.well-known/jwks.json.
+- 2026-12-08: The Lokkstep FusionAuth application uses the `Compatibility` scope handling policy so access tokens carry the user's email for `GET /me`.
+- 2026-12-08: Auth front /callback now also stores the refresh token and returns to the validated `return_to` URL; /signout clears both the session and refresh cookies.
+- 2026-12-08: `apps/api/.env.example` sets `CORS_ORIGINS=http://localhost:5173` and documents the FusionAuth verification settings.
+- 2026-12-08: docker/README.md and docker-compose comments describe the new kickstart steps and how to reset only the FusionAuth containers and volumes.
 - 2026-12-08: The Lokkstep application moved from `apps/web` to `apps/app` and its package was renamed from `@lokkstep/web` to `@lokkstep/app`, so it is no longer confused with the `web/` marketing site; Cargo workspace, Biome, CI and .gitattributes paths updated.
 - 2026-12-08: The pre-commit hook now runs the project's own Biome instead of downloading it on each commit.
 - 2026-12-08: .env.example now lists placeholder settings for FusionAuth, Kafka, OpenSearch, LocalStack/AWS, SMTP, OpenTelemetry and OpenBao.
@@ -93,6 +108,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 2026-12-08: Auth front build: restored React `className` attributes that the Solid lint rules had rewritten to `class`; Solid rules now apply only to apps/web, React and Next.js rules to web/ and apps/auth.
 - 2026-12-08: Web entry point fails with a clear error when `<div id="root">` is missing instead of using a non-null assertion.
 - 2026-12-08: Biome formatting applied to remaining web files (imports order, CSS, tsconfig).
+
+### Security
+
+- 2026-12-08: Gateway CORS sends credentials only to the explicit `CORS_ORIGINS` list; with an empty list any origin may call but without cookies, instead of reflecting every origin with credentials allowed.
+- 2026-12-08: Session tokens are verified by signature (RS256 via JWKS), issuer, audience and expiry before any protected gateway route runs.
 
 ### Removed
 

@@ -78,23 +78,27 @@ export type TokenResponse = {
   token_type: string
 }
 
+/** Thrown when FusionAuth refuses a token request (bad code, revoked refresh token...). */
+export class TokenRequestRefusedError extends Error {
+  constructor(
+    readonly grantType: string,
+    readonly httpStatus: number,
+  ) {
+    super(`FusionAuth refused the ${grantType} token request with HTTP ${httpStatus}`)
+    this.name = 'TokenRequestRefusedError'
+  }
+}
+
 /**
- * Exchanges an authorization code for tokens by POSTing to FusionAuth's
- * /oauth2/token endpoint (form-encoded, as the OAuth spec requires). Runs on
- * the server only, so the client secret (if any) never reaches the browser.
+ * POSTs a grant to FusionAuth's /oauth2/token endpoint (form-encoded, as the
+ * OAuth spec requires) and returns the tokens. Runs on the server only, so
+ * the client secret (if any) never reaches the browser.
  */
-export async function exchangeCodeForTokens(
+async function requestTokens(
   config: FusionAuthConfig,
-  code: string,
-  codeVerifier: string,
+  grant: Record<string, string> & { grant_type: string },
 ): Promise<TokenResponse> {
-  const body = new URLSearchParams({
-    grant_type: 'authorization_code',
-    client_id: config.clientId,
-    code,
-    code_verifier: codeVerifier,
-    redirect_uri: config.redirectUri,
-  })
+  const body = new URLSearchParams({ ...grant, client_id: config.clientId })
   if (config.clientSecret) body.set('client_secret', config.clientSecret)
 
   const response = await fetch(new URL('/oauth2/token', config.baseUrl), {
@@ -102,17 +106,41 @@ export async function exchangeCodeForTokens(
     headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
     body,
     cache: 'no-store',
-    // Fail fast instead of hanging the callback when FusionAuth is down.
+    // Fail fast instead of hanging the request when FusionAuth is down.
     signal: AbortSignal.timeout(10_000),
   })
-  if (!response.ok) {
-    throw new Error(`FusionAuth token exchange failed with HTTP ${response.status}`)
-  }
+  if (!response.ok) throw new TokenRequestRefusedError(grant.grant_type, response.status)
   const tokens = (await response.json()) as Partial<TokenResponse>
   if (typeof tokens.access_token !== 'string') {
     throw new Error('FusionAuth token response has no access_token')
   }
   return tokens as TokenResponse
+}
+
+/** Exchanges the authorization code from /callback (plus the PKCE verifier) for tokens. */
+export function exchangeCodeForTokens(
+  config: FusionAuthConfig,
+  code: string,
+  codeVerifier: string,
+): Promise<TokenResponse> {
+  return requestTokens(config, {
+    grant_type: 'authorization_code',
+    code,
+    code_verifier: codeVerifier,
+    redirect_uri: config.redirectUri,
+  })
+}
+
+/**
+ * Trades a refresh token for a new access token (refresh_token grant).
+ * FusionAuth may also return a new refresh token, depending on the
+ * application's refresh token usage policy; callers must store it if so.
+ */
+export function refreshAccessToken(
+  config: FusionAuthConfig,
+  refreshToken: string,
+): Promise<TokenResponse> {
+  return requestTokens(config, { grant_type: 'refresh_token', refresh_token: refreshToken })
 }
 
 /**

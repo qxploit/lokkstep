@@ -86,16 +86,24 @@ docker compose --env-file .env -f docker/docker-compose.yml --profile auth up -d
   so auth data never mixes with app data.
 - On the first start with an empty database, FusionAuth runs
   `docker/fusionauth/kickstart.json`, which creates:
+  - the default tenant issuer `http://localhost:9011` (the `iss` claim of every token);
+  - an RSA 2048 signing key (RS256, id `9b3c1f7e-4d2a-4c86-a5e1-6f0d2b8c7a01`) used for
+    access and id tokens, so other services verify tokens with the public keys at
+    http://localhost:9011/.well-known/jwks.json and never need a shared secret;
   - an unrestricted API key, value from `FUSIONAUTH_API_KEY`;
   - an application named **Lokkstep** (id = `FUSIONAUTH_CLIENT_ID`, secret =
     `FUSIONAUTH_CLIENT_SECRET`) with roles `admin` and `user`, authorization code +
-    refresh token grants, PKCE required, and the redirect URL
+    refresh token grants, PKCE required, scope handling policy `Compatibility` (so
+    access tokens carry the user's `email`, read by the gateway's `GET /me`; the
+    `Strict` default puts only `sub` in them), access tokens valid 15 minutes and
+    refresh tokens 30 days, redirect URLs `http://localhost:3002/callback` and
     `http://localhost:5173/auth/callback`;
   - a local admin user (`FUSIONAUTH_ADMIN_EMAIL` / `FUSIONAUTH_ADMIN_PASSWORD`)
     registered to the FusionAuth admin UI and to the Lokkstep app as `admin`.
-- Kickstart only runs once. To run it again after changing it:
-  `docker compose -f docker/docker-compose.yml --profile auth down` then
-  `docker volume rm lokkstep_fusionauth-db-data lokkstep_fusionauth-config`.
+- Kickstart only runs once. To run it again after changing it (removes only the
+  FusionAuth containers and data; postgres and redis keep running):
+  `docker compose -f docker/docker-compose.yml --profile auth rm -s -f fusionauth fusionauth-db`
+  then `docker volume rm lokkstep_fusionauth-db-data lokkstep_fusionauth-config`.
 - Data: volumes `fusionauth-db-data`, `fusionauth-config`.
 
 ### Kafka (profile `events`)

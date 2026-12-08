@@ -1,11 +1,13 @@
 // Root component of Lokkstep: mounts the app-wide providers, then the router.
 //   urql Provider          -> GraphQL client for every component
 //   QueryClientProvider    -> TanStack Query cache for non-GraphQL data
+//   SessionGate            -> only signed-in users get past this point
 //   Router (root=AppShell) -> sidebar layout around the current page
 import { Route, Router } from '@solidjs/router'
 import { QueryClientProvider } from '@tanstack/solid-query'
 import { Provider as GraphqlProvider } from '@urql/solid'
 import { lazy } from 'solid-js'
+import { SessionGate } from './components/auth/SessionGate'
 import { AppShell } from './components/layout/AppShell'
 import { graphqlClient } from './graphql/client'
 import { queryClient } from './lib/query-client'
@@ -19,12 +21,14 @@ export default function App() {
   return (
     <GraphqlProvider value={graphqlClient}>
       <QueryClientProvider client={queryClient}>
-        <Router root={AppShell}>
-          <Route path="/" component={HomePage} />
-          <Route path="/settings" component={SettingsPage} />
-          {/* Catch-all: any path not matched above. */}
-          <Route path="*404" component={NotFoundPage} />
-        </Router>
+        <SessionGate>
+          <Router root={AppShell}>
+            <Route path="/" component={HomePage} />
+            <Route path="/settings" component={SettingsPage} />
+            {/* Catch-all: any path not matched above. */}
+            <Route path="*404" component={NotFoundPage} />
+          </Router>
+        </SessionGate>
       </QueryClientProvider>
     </GraphqlProvider>
   )
