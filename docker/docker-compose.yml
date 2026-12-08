@@ -1,10 +1,35 @@
-# Local data services for Lokkstep development.
-# Start:  docker compose -f docker/docker-compose.yml up -d
-# Stop:   docker compose -f docker/docker-compose.yml down
+# Local services for Lokkstep development.
+#
+# Default (no profile): only postgres + redis start.
+#   docker compose -f docker/docker-compose.yml up -d
+#
+# Optional services sit behind compose profiles, so they only start when asked:
+#   auth           FusionAuth + its own Postgres          (9011)
+#   events         Kafka, KRaft single node               (9092)
+#   search         OpenSearch + ICU plugin                (9200, 9600)
+#   aws            LocalStack: S3 SQS SNS SES DynamoDB KMS (4566)
+#   mail           Mailpit SMTP + web UI                  (1025, 8025)
+#   observability  Grafana LGTM, OTLP in, Grafana out     (4317, 4318, 3001)
+#   secrets        OpenBao in dev mode                    (8200)
+#   all            every service above
+# Example:
+#   docker compose -f docker/docker-compose.yml --profile auth --profile mail up -d
+#
+# Stop everything (profiled services included):
+#   docker compose -f docker/docker-compose.yml --profile all down
 # Data lives in named volumes, so it survives restarts; add `-v` to `down` to wipe it.
+#
+# Secrets: every ${VAR:-default} below has a local-only placeholder default, so the
+# file works with no .env at all. To override, pass the repo root .env:
+#   docker compose --env-file .env -f docker/docker-compose.yml up -d
+# All credentials here are for this machine only and are never reused anywhere.
 name: lokkstep
 
 services:
+  # ---------------------------------------------------------------------------
+  # Default services (always started)
+  # ---------------------------------------------------------------------------
+
   # Main database. pgvector adds vector search (embeddings for AI features).
   postgres:
     image: pgvector/pgvector:pg18
@@ -31,6 +56,255 @@ services:
     volumes:
       - redis-data:/data
 
+  # ---------------------------------------------------------------------------
+  # Profile "auth": FusionAuth identity server
+  # ---------------------------------------------------------------------------
+
+  # FusionAuth's own database. Kept separate from the app database on purpose:
+  # auth data has its own lifecycle and can be wiped without touching app data.
+  # Not published to the host; only fusionauth reaches it on the compose network.
+  fusionauth-db:
+    image: postgres:16.16-alpine
+    profiles: ["auth", "all"]
+    environment:
+      POSTGRES_USER: fusionauth_root
+      POSTGRES_PASSWORD: fusionauth_root   # local-only superuser, used once to create the schema
+      POSTGRES_DB: postgres
+    volumes:
+      - fusionauth-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fusionauth_root"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # FusionAuth: OAuth2 / OIDC login for Lokkstep. Admin UI at http://localhost:9011/admin
+  # On the very first start (empty database) it runs docker/fusionauth/kickstart.json,
+  # which creates the API key, the "Lokkstep" application and a local admin user.
+  # Kickstart never runs again once the database has data; to re-run it, remove
+  # the fusionauth-db-data volume.
+  fusionauth:
+    image: fusionauth/fusionauth-app:1.72.0
+    profiles: ["auth", "all"]
+    depends_on:
+      fusionauth-db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:postgresql://fusionauth-db:5432/fusionauth
+      DATABASE_ROOT_USERNAME: fusionauth_root
+      DATABASE_ROOT_PASSWORD: fusionauth_root
+      DATABASE_USERNAME: fusionauth
+      DATABASE_PASSWORD: fusionauth          # local-only
+      # Use the database for user search instead of a separate search engine (lighter on RAM).
+      SEARCH_TYPE: database
+      FUSIONAUTH_APP_MEMORY: 512M
+      FUSIONAUTH_APP_RUNTIME_MODE: development
+      FUSIONAUTH_APP_URL: http://fusionauth:9011
+      FUSIONAUTH_APP_KICKSTART_FILE: /usr/local/fusionauth/kickstart/kickstart.json
+      # Values read by kickstart.json through #{ENV.NAME}. Placeholders, local only.
+      FUSIONAUTH_API_KEY: ${FUSIONAUTH_API_KEY:-lokkstep-local-dev-api-key-not-a-secret-0001}
+      FUSIONAUTH_ADMIN_EMAIL: ${FUSIONAUTH_ADMIN_EMAIL:-admin@lokkstep.local}
+      FUSIONAUTH_ADMIN_PASSWORD: ${FUSIONAUTH_ADMIN_PASSWORD:-change-me-local-only}
+      FUSIONAUTH_CLIENT_ID: ${FUSIONAUTH_CLIENT_ID:-6a1f0c3e-2b7d-4e59-9c1a-10c4b5d7e001}
+      FUSIONAUTH_CLIENT_SECRET: ${FUSIONAUTH_CLIENT_SECRET:-lokkstep-local-dev-client-secret}
+    ports:
+      - "9011:9011"
+    volumes:
+      - fusionauth-config:/usr/local/fusionauth/config
+      - ./fusionauth/kickstart.json:/usr/local/fusionauth/kickstart/kickstart.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl --silent --fail http://localhost:9011/api/status -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  # ---------------------------------------------------------------------------
+  # Profile "events": Kafka
+  # ---------------------------------------------------------------------------
+
+  # Kafka in KRaft mode: one node is both broker and controller, no ZooKeeper.
+  # From the host:          localhost:9092
+  # From other containers:  kafka:29092
+  kafka:
+    image: apache/kafka:4.4.0
+    profiles: ["events", "all"]
+    environment:
+      # Fixed cluster id so the data volume stays valid across container re-creates.
+      CLUSTER_ID: lokkstep-local-kafka01
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      # HOST is for tools on Windows, DOCKER for services inside compose.
+      KAFKA_LISTENERS: HOST://:9092,DOCKER://:29092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: HOST://localhost:9092,DOCKER://kafka:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: HOST:PLAINTEXT,DOCKER:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: DOCKER
+      # Single node: every internal topic can only have one replica.
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_SHARE_COORDINATOR_STATE_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_SHARE_COORDINATOR_STATE_TOPIC_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 1
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      # Keep the JVM small on a 16 GB dev machine.
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+    ports:
+      - "9092:9092"
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+      start_period: 15s
+
+  # ---------------------------------------------------------------------------
+  # Profile "search": OpenSearch
+  # ---------------------------------------------------------------------------
+
+  # OpenSearch single node, built from docker/opensearch/Dockerfile to add analysis-icu.
+  # REST API on 9200. 9600 is the performance analyzer port; it is published, but
+  # the analyzer agent is not running in this image by default.
+  # The security plugin is DISABLED: plain http, no login. Local development only.
+  opensearch:
+    build:
+      context: ./opensearch
+    image: lokkstep/opensearch-icu:3.10.1
+    profiles: ["search", "all"]
+    environment:
+      discovery.type: single-node
+      cluster.name: lokkstep-local
+      node.name: opensearch
+      # Modest heap: the dev PC has 16 GB shared by every service.
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+      DISABLE_SECURITY_PLUGIN: "true"
+      # No demo TLS certs or admin password needed when security is off.
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    ports:
+      - "9200:9200"
+      - "9600:9600"
+    volumes:
+      - opensearch-data:/usr/share/opensearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl --silent --fail 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s' -o /dev/null"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+
+  # ---------------------------------------------------------------------------
+  # Profile "aws": LocalStack
+  # ---------------------------------------------------------------------------
+
+  # LocalStack emulates AWS on one port (4566). Use any region and the dummy
+  # credentials test/test. Health: http://localhost:4566/_localstack/health
+  localstack:
+    image: localstack/localstack:2026.11.2
+    profiles: ["aws", "all"]
+    environment:
+      # Only start the AWS services Lokkstep uses (faster, less RAM).
+      SERVICES: s3,sqs,sns,ses,dynamodb,kms
+      # Keep created buckets/queues/tables across restarts (stored in the volume).
+      PERSISTENCE: "1"
+      # REQUIRED: current LocalStack images exit (code 55) without an auth token
+      # from a LocalStack account. Put it in your untracked .env and start with
+      # --env-file .env. Never commit a real token.
+      LOCALSTACK_AUTH_TOKEN: ${LOCALSTACK_AUTH_TOKEN:-}
+    ports:
+      - "4566:4566"
+    volumes:
+      - localstack-data:/var/lib/localstack
+    healthcheck:
+      test: ["CMD-SHELL", "curl --silent --fail http://localhost:4566/_localstack/health -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 15s
+
+  # ---------------------------------------------------------------------------
+  # Profile "mail": Mailpit
+  # ---------------------------------------------------------------------------
+
+  # Mailpit catches every email the app sends: SMTP on 1025, web inbox on
+  # http://localhost:8025. Nothing ever leaves this machine.
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    profiles: ["mail", "all"]
+    environment:
+      MP_DATABASE: /data/mailpit.db          # keep the inbox across restarts
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"           # accept any SMTP login (local only)
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"       # allow login without TLS (local only)
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    volumes:
+      - mailpit-data:/data
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ---------------------------------------------------------------------------
+  # Profile "observability": Grafana LGTM (Loki, Grafana, Tempo, Mimir/Prometheus)
+  # ---------------------------------------------------------------------------
+
+  # One container that receives OpenTelemetry data (traces, logs, metrics) and
+  # shows it in Grafana. Send OTLP to localhost:4317 (gRPC) or :4318 (HTTP).
+  # Grafana UI: http://localhost:3001 (container port 3000, moved to 3001 so it
+  # does not clash with dev servers on 3000). Default login admin/admin.
+  otel-lgtm:
+    image: grafana/otel-lgtm:0.42.0
+    profiles: ["observability", "all"]
+    ports:
+      - "3001:3000"
+      - "4317:4317"
+      - "4318:4318"
+    volumes:
+      - otel-lgtm-data:/data
+
+  # ---------------------------------------------------------------------------
+  # Profile "secrets": OpenBao
+  # ---------------------------------------------------------------------------
+
+  # OpenBao (open source Vault-compatible secrets manager) in DEV mode:
+  # already unsealed, in-memory storage, root token from BAO_TOKEN.
+  # Everything is lost on restart, which is fine for local development.
+  # API + UI: http://localhost:8200
+  openbao:
+    image: openbao/openbao:2.7.3
+    profiles: ["secrets", "all"]
+    command: ["server", "-dev", "-dev-listen-address=0.0.0.0:8200"]
+    environment:
+      BAO_DEV_ROOT_TOKEN_ID: ${BAO_TOKEN:-lokkstep-local-root-token}
+      # Lets the healthcheck's `bao` CLI talk to the local server over http.
+      BAO_ADDR: http://127.0.0.1:8200
+    cap_add:
+      - IPC_LOCK      # lets OpenBao lock memory so secrets are not swapped to disk
+    ports:
+      - "8200:8200"
+    healthcheck:
+      test: ["CMD", "bao", "status"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
 volumes:
   postgres-data:
   redis-data:
+  fusionauth-db-data:
+  fusionauth-config:
+  kafka-data:
+  opensearch-data:
+  localstack-data:
+  mailpit-data:
+  otel-lgtm-data:

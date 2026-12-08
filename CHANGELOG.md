@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- 2026-12-08: Optional local services in docker/docker-compose.yml behind compose profiles (auth, events, search, aws, mail, observability, secrets, all); the default `docker compose up -d` still starts only postgres and redis.
+- 2026-12-08: FusionAuth 1.72.0 (profile auth, port 9011) with its own Postgres 16.16 database and a kickstart file that creates the API key, the "Lokkstep" OAuth application (redirects http://localhost:3002/callback for the auth front and http://localhost:5173/auth/callback, PKCE) and a local admin user from environment variables.
+- 2026-12-08: Kafka 4.4.0 in KRaft single-node mode (profile events, port 9092 for the host, kafka:29092 inside compose).
+- 2026-12-08: OpenSearch 3.10.1 single node with the analysis-icu plugin, security disabled for local use, 512 MB heap (profile search, ports 9200/9600).
+- 2026-12-08: LocalStack 2026.11.2 for S3, SQS, SNS, SES, DynamoDB and KMS (profile aws, port 4566; requires a LocalStack auth token, not verified yet).
+- 2026-12-08: Mailpit 1.34.1 email catcher (profile mail, SMTP 1025, web UI 8025).
+- 2026-12-08: Grafana LGTM 0.42.0 for OpenTelemetry traces, logs and metrics (profile observability, OTLP 4317/4318, Grafana on 3001).
+- 2026-12-08: OpenBao 2.7.3 secrets manager in dev mode (profile secrets, port 8200).
+- 2026-12-08: docker/README.md describing every local service, its profile, ports and start/stop commands.
 - 2026-12-08: Public marketing website `web/` (`@lokkstep/website`): Next.js 16.5.1 App Router, React 19.3.1, Tailwind CSS 4.3.5, minimal home page, dev/start on port 3003.
 - 2026-12-08: API gateway `apps/api` (`@lokkstep/api`): NestJS 12.6.3 (ESM) for desktop and mobile clients in front of the Rust core, env config (`PORT` default 3000, `CORE_API_URL` default http://localhost:8080, `CORS_ORIGINS`), global validation pipe, CORS, OpenAPI docs at `/docs`.
 - 2026-12-08: Gateway health endpoints: `GET /health` (gateway status) and `GET /health/core` (probes the Rust API `/ready`, answers 503 with a report when the core is down or unreachable), with Vitest unit tests.
@@ -58,6 +67,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- 2026-12-08: .env.example now lists placeholder settings for FusionAuth, Kafka, OpenSearch, LocalStack/AWS, SMTP, OpenTelemetry and OpenBao.
 - 2026-12-08: Biome accepts NestJS parameter decorators and no longer forces `import type` in apps/api, where dependency injection needs runtime class references.
 - 2026-12-08: Root `package.json` workspaces now include `web`; `bun.lock` updated with the Next.js, NestJS, Tailwind CSS and Vitest dependencies.
 - 2026-12-08: Replaced the generated Nx Cloud/npm CI workflow with the Bun + Rust workflow above.

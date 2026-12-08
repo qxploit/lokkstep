@@ -1,0 +1,69 @@
+{
+  "variables": {
+    "apiKey": "#{ENV.FUSIONAUTH_API_KEY}",
+    "adminEmail": "#{ENV.FUSIONAUTH_ADMIN_EMAIL}",
+    "adminPassword": "#{ENV.FUSIONAUTH_ADMIN_PASSWORD}",
+    "lokkstepApplicationId": "#{ENV.FUSIONAUTH_CLIENT_ID}",
+    "lokkstepClientSecret": "#{ENV.FUSIONAUTH_CLIENT_SECRET}",
+    "adminUserId": "00000000-0000-0000-0000-000000000001"
+  },
+  "apiKeys": [
+    {
+      "key": "#{apiKey}",
+      "description": "Lokkstep local development API key (unrestricted, local only)"
+    }
+  ],
+  "requests": [
+    {
+      "method": "POST",
+      "url": "/api/application/#{lokkstepApplicationId}",
+      "body": {
+        "application": {
+          "name": "Lokkstep",
+          "roles": [
+            { "name": "admin", "description": "Lokkstep administrator" },
+            { "name": "user", "description": "Regular Lokkstep user", "isDefault": true }
+          ],
+          "oauthConfiguration": {
+            "clientSecret": "#{lokkstepClientSecret}",
+            "authorizedRedirectURLs": ["http://localhost:3002/callback", "http://localhost:5173/auth/callback"],
+            "authorizedOriginURLs": ["http://localhost:5173"],
+            "logoutURL": "http://localhost:5173/",
+            "enabledGrants": ["authorization_code", "refresh_token"],
+            "generateRefreshTokens": true,
+            "proofKeyForCodeExchangePolicy": "Required",
+            "requireRegistration": true
+          }
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/api/user/registration/#{adminUserId}",
+      "body": {
+        "user": {
+          "email": "#{adminEmail}",
+          "password": "#{adminPassword}",
+          "firstName": "Local",
+          "lastName": "Admin"
+        },
+        "registration": {
+          "applicationId": "#{FUSIONAUTH_APPLICATION_ID}",
+          "roles": ["admin"]
+        },
+        "skipRegistrationVerification": true
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/api/user/registration/#{adminUserId}",
+      "body": {
+        "registration": {
+          "applicationId": "#{lokkstepApplicationId}",
+          "roles": ["admin", "user"]
+        },
+        "skipRegistrationVerification": true
+      }
+    }
+  ]
+}
