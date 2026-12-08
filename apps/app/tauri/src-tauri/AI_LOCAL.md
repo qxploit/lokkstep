@@ -198,3 +198,25 @@ template stored in the GGUF (ChatML when the file has none).
   local HTTP server, checksum mismatch, cancellation, UTF-8 streaming.
 - Real generation (ignored by default):
   `LOKKSTEP_TEST_GGUF=<path to .gguf> cargo test -p lokkstep-desktop --release --test ai_local_generation -- --ignored --nocapture`
+
+## Building the Vulkan backend on Windows
+
+Verified on 2026-12-08 (GTX 1650 4 GB, Vulkan SDK 1.4.363 in `E:\Tools\VulkanSDK`).
+
+The default Visual Studio CMake generator fails while building llama.cpp's
+Vulkan shader generator: its nested build folders exceed the Windows 260
+character path limit, even with a short `CARGO_TARGET_DIR`. Build with Ninja
+from an MSVC developer environment instead:
+
+```bat
+call "<VS Build Tools>\VC\Auxiliary\Build\vcvars64.bat"
+set CMAKE_GENERATOR=Ninja
+set CARGO_TARGET_DIR=E:\lkt
+set VULKAN_SDK=<Vulkan SDK folder>
+cargo build -p lokkstep-desktop --release --features ai-vulkan
+```
+
+Measured with Qwen2.5 0.5B Q4_K_M (25 layers offloaded): 43.7 tokens/s on
+Vulkan versus 64.6 tokens/s on the CPU (i5-11400F with AVX-512). For such a
+small model the CPU wins; the GPU is expected to pay off with larger models
+that do not fit the CPU's cache, which is still to be measured.
