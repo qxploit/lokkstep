@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- 2026-12-08: API typed configuration from environment (PORT, DATABASE_URL, REDIS_URL, RUST_LOG, OTEL_EXPORTER_OTLP_ENDPOINT) with clear startup errors that never print connection strings.
+- 2026-12-08: API `AppError` type mapping to HTTP JSON errors and GraphQL errors with a stable `code` extension; internal causes are logged, not exposed.
+- 2026-12-08: Database migrations with sqlx, applied at startup; first migration enables pgvector and creates the `app_meta` table.
+- 2026-12-08: Optional Redis connection (redis 1.8, auto-reconnecting connection manager) from REDIS_URL, checked by `/ready` and the GraphQL `health` query.
+- 2026-12-08: OpenTelemetry tracing over OTLP/HTTP when OTEL_EXPORTER_OTLP_ENDPOINT is set (opentelemetry 0.33, tracing-opentelemetry 0.34); plain logs otherwise.
+- 2026-12-08: `export-schema` binary writing the GraphQL SDL to `services/api/schema.graphql` for web codegen, with a `--check` mode and a test that fails when the file is outdated.
+- 2026-12-08: API tests for config parsing, error mapping, `/health`, `/ready` and the GraphQL health query, run in memory without a database.
 - 2026-12-08: Web app routing with @solidjs/router 0.16.3: app shell layout (sidebar + main area), Home, Settings placeholder and 404 pages, lazily loaded.
 - 2026-12-08: GraphQL client in the web app: urql (@urql/core 6.0.4, @urql/solid 1.0.1) over HTTP, with graphql-ws 6.5.0 subscriptions wired and ready.
 - 2026-12-08: Typed GraphQL codegen (@graphql-codegen/cli 8.0.0, client preset 7.0.1) generating typed documents into apps/web/src/graphql/generated; `bun run codegen` script.
@@ -38,6 +45,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- 2026-12-08: API split into a library plus binaries; graceful shutdown on Ctrl+C/SIGTERM; `/ready` now reports database and Redis status separately.
+- 2026-12-08: GraphQL root query type renamed from `QueryRoot` to `Query`, and `health` gained a `redis` field.
 - 2026-12-08: Web home page reads API health through the typed GraphQL query instead of a raw fetch, with a "Check again" action.
 - 2026-12-08: Web app solid-js upgraded from 1.9.7 to 1.9.20 (required by Kobalte 0.13.15).
 - 2026-12-08: Package manager switched from npm to Bun 1.4.5 (`bun.lock` replaces `package-lock.json`).

@@ -1,0 +1,36 @@
+"""
+Result of the `health` query.
+"""
+type Health {
+	"""
+	Always "ok" when the API answers.
+	"""
+	status: String!
+	"""
+	"ok", "not configured" or the database error message.
+	"""
+	database: String!
+	"""
+	"ok", "not configured" or the Redis error message.
+	"""
+	redis: String!
+}
+
+type Query {
+	"""
+	Reports whether the API and its dependencies are healthy.
+	"""
+	health: Health!
+}
+
+"""
+Directs the executor to include this field or fragment only when the `if` argument is true.
+"""
+directive @include(if: Boolean!) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+"""
+Directs the executor to skip this field or fragment when the `if` argument is true.
+"""
+directive @skip(if: Boolean!) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+schema {
+	query: Query
+}

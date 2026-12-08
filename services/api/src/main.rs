@@ -2,93 +2,96 @@
 //!
 //! Starts one HTTP server that exposes:
 //! - `GET  /health`  liveness probe, always 200 while the process runs;
-//! - `GET  /ready`   readiness probe, 200 only when Postgres answers;
+//! - `GET  /ready`   readiness probe, 200 only when Postgres (and Redis, if
+//!   configured) answer;
 //! - `POST /graphql` the GraphQL API (and `GET /graphql` serves the GraphiQL UI).
 //!
-//! Configuration comes from environment variables so the same binary runs
-//! locally, in CI and on AWS:
-//! - `PORT`          port to listen on (default 8080);
-//! - `DATABASE_URL`  Postgres connection string (optional for now: without it
-//!                   the service still starts and `/ready` reports "no database").
+//! Settings come from environment variables, see [`lokkstep_api::config`].
+//! Startup order: config -> logs/traces -> database + migrations -> Redis -> serve.
 
-mod graphql;
+use std::net::SocketAddr;
 
-use std::{net::SocketAddr, time::Duration};
+use anyhow::Context;
+use lokkstep_api::{AppState, cache, config::Config, db, routes, telemetry};
 
-use axum::{Json, Router, extract::State, http::StatusCode, routing::get};
-use serde_json::{Value, json};
-use sqlx::postgres::{PgPool, PgPoolOptions};
-use tower_http::{cors::CorsLayer, trace::TraceLayer};
-use tracing_subscriber::EnvFilter;
+fn main() -> anyhow::Result<()> {
+    // Config errors are printed by anyhow before any logger exists.
+    let config = Config::from_env().context("invalid configuration")?;
 
-/// Shared state handed to every request handler.
-#[derive(Clone)]
-pub struct AppState {
-    /// Postgres pool, `None` when `DATABASE_URL` is not set.
-    pub db: Option<PgPool>,
+    // Telemetry is set up before the Tokio runtime on purpose: the OTLP
+    // exporter's blocking HTTP client must not be built inside async code.
+    // `_telemetry` lives until the end of `main`, then flushes pending spans.
+    let _telemetry = telemetry::init(&config)?;
+    tracing::info!(?config, "starting lokkstep-api");
+
+    tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+        .context("could not start the Tokio runtime")?
+        .block_on(serve(config))
 }
 
-#[tokio::main]
-async fn main() -> anyhow::Result<()> {
-    // Logs: level comes from RUST_LOG (e.g. `RUST_LOG=debug`), default "info".
-    tracing_subscriber::fmt()
-        .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()))
-        .init();
-
-    // Connect lazily: the pool opens connections on first use, so the API can
-    // boot even if Postgres is still starting (common with docker compose).
-    let db = match std::env::var("DATABASE_URL") {
-        Ok(url) => Some(
-            PgPoolOptions::new()
-                .max_connections(10)
-                .acquire_timeout(Duration::from_secs(3))
-                .connect_lazy(&url)?,
-        ),
-        Err(_) => {
+/// Connects to the dependencies, applies migrations and runs the HTTP server
+/// until Ctrl+C / SIGTERM.
+async fn serve(config: Config) -> anyhow::Result<()> {
+    let db = match &config.database_url {
+        Some(url) => {
+            let pool = db::connect_lazy(url)?;
+            db::run_migrations(&pool).await?;
+            Some(pool)
+        }
+        None => {
             tracing::warn!("DATABASE_URL not set: starting without a database");
             None
         }
     };
 
-    let state = AppState { db };
-    let schema = graphql::build_schema(state.clone());
+    let redis = match &config.redis_url {
+        Some(url) => Some(cache::connect_lazy(url)?),
+        None => {
+            tracing::warn!("REDIS_URL not set: starting without Redis");
+            None
+        }
+    };
 
-    let app = Router::new()
-        .route("/health", get(health))
-        .route("/ready", get(ready))
-        .merge(graphql::router(schema))
-        .with_state(state)
-        // CORS is wide open for local development; it gets restricted to the
-        // real web/desktop origins before anything is deployed.
-        .layer(CorsLayer::permissive())
-        .layer(TraceLayer::new_for_http());
+    let app = routes::app(AppState { db, redis });
 
-    let port: u16 = std::env::var("PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(8080);
-    let addr = SocketAddr::from(([0, 0, 0, 0], port));
-    tracing::info!("lokkstep-api listening on http://localhost:{port}");
+    let addr = SocketAddr::from(([0, 0, 0, 0], config.port));
+    let listener = tokio::net::TcpListener::bind(addr).await.with_context(|| {
+        format!(
+            "could not listen on port {} (is it already in use?)",
+            config.port
+        )
+    })?;
+    tracing::info!("lokkstep-api listening on http://localhost:{}", config.port);
 
-    let listener = tokio::net::TcpListener::bind(addr).await?;
-    axum::serve(listener, app).await?;
+    axum::serve(listener, app)
+        .with_graceful_shutdown(shutdown_signal())
+        .await?;
+    tracing::info!("lokkstep-api stopped");
     Ok(())
 }
 
-/// Liveness: answers as long as the process is up. Load balancers use it to
-/// decide whether to restart the container.
-async fn health() -> Json<Value> {
-    Json(json!({ "status": "ok", "service": "lokkstep-api" }))
-}
+/// Resolves on Ctrl+C, or on SIGTERM on Unix (what Docker and ECS send), so
+/// in-flight requests finish before the process exits.
+async fn shutdown_signal() {
+    let ctrl_c = async {
+        let _ = tokio::signal::ctrl_c().await;
+    };
 
-/// Readiness: answers 200 only when the database is reachable, so traffic is
-/// not routed to an instance that cannot serve real requests yet.
-async fn ready(State(state): State<AppState>) -> (StatusCode, Json<Value>) {
-    match &state.db {
-        None => (StatusCode::SERVICE_UNAVAILABLE, Json(json!({ "ready": false, "database": "not configured" }))),
-        Some(pool) => match sqlx::query("SELECT 1").execute(pool).await {
-            Ok(_) => (StatusCode::OK, Json(json!({ "ready": true, "database": "ok" }))),
-            Err(err) => (
-                StatusCode::SERVICE_UNAVAILABLE,
-                Json(json!({ "ready": false, "database": err.to_string() })),
-            ),
-        },
+    #[cfg(unix)]
+    let terminate = async {
+        if let Ok(mut signal) =
+            tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
+        {
+            signal.recv().await;
+        }
+    };
+    #[cfg(not(unix))]
+    let terminate = std::future::pending::<()>();
+
+    tokio::select! {
+        () = ctrl_c => {},
+        () = terminate => {},
     }
 }

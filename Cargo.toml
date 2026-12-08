@@ -25,3 +25,19 @@ tower-http = { version = "0.6", features = ["cors", "trace"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 anyhow = "1"
+# Typed errors with `#[derive(Error)]`, used for AppError and ConfigError.
+thiserror = "2"
+# Redis client: `tokio-comp` runs it on Tokio, `connection-manager` gives a
+# cloneable handle that reconnects by itself after a network failure.
+redis = { version = "1.8", default-features = false, features = ["tokio-comp", "connection-manager"] }
+# OpenTelemetry: these four crates must move together. tracing-opentelemetry
+# 0.34 is built against opentelemetry 0.33, so bump them as one set.
+# The OTLP exporter speaks HTTP/protobuf (port 4318) through a blocking client
+# that runs on the batch processor's own thread.
+opentelemetry = "0.33"
+opentelemetry_sdk = { version = "0.33", features = ["trace"] }
+opentelemetry-otlp = { version = "0.33", default-features = false, features = ["trace", "http-proto", "reqwest-blocking-client"] }
+tracing-opentelemetry = "0.34"
+# Test-only: drives an axum Router in memory without opening a socket.
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"

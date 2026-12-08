@@ -1,0 +1,5 @@
+# sqlx stores a checksum of each migration file; LF everywhere keeps that
+# checksum identical between Windows and Linux checkouts.
+migrations/*.sql text eol=lf
+# Generated GraphQL SDL, compared byte for byte by the schema test.
+schema.graphql text eol=lf
