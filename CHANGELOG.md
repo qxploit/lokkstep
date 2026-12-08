@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- 2026-12-08: Web app routing with @solidjs/router 0.16.3: app shell layout (sidebar + main area), Home, Settings placeholder and 404 pages, lazily loaded.
+- 2026-12-08: GraphQL client in the web app: urql (@urql/core 6.0.4, @urql/solid 1.0.1) over HTTP, with graphql-ws 6.5.0 subscriptions wired and ready.
+- 2026-12-08: Typed GraphQL codegen (@graphql-codegen/cli 8.0.0, client preset 7.0.1) generating typed documents into apps/web/src/graphql/generated; `bun run codegen` script.
+- 2026-12-08: TanStack Query for Solid (@tanstack/solid-query 5.108.7) with an app-wide QueryClientProvider for non-GraphQL data.
+- 2026-12-08: UI primitives: @kobalte/core 0.13.15 and a Tailwind-styled Button component (primary, secondary, ghost) in the dark theme.
+- 2026-12-08: effect 4.2.1 added to the web app dependencies (not used yet).
 - 2026-12-08: Rust toolchain pinned to 1.94.0 with rustfmt and clippy (`rust-toolchain.toml`).
 - 2026-12-08: Root Cargo workspace (edition 2024) with shared dependency versions: tokio, axum 0.8, async-graphql 7, sqlx 0.8 (Postgres, rustls), serde, tower-http, tracing.
 - 2026-12-08: Nx Rust support through the `@monodon/rust` plugin.
@@ -32,6 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- 2026-12-08: Web home page reads API health through the typed GraphQL query instead of a raw fetch, with a "Check again" action.
+- 2026-12-08: Web app solid-js upgraded from 1.9.7 to 1.9.20 (required by Kobalte 0.13.15).
 - 2026-12-08: Package manager switched from npm to Bun 1.4.5 (`bun.lock` replaces `package-lock.json`).
 - 2026-12-08: Root package renamed from `@org/source` to `@lokkstep/source`.
 - 2026-12-08: Workspaces set to `apps/*` and `packages/*`.
