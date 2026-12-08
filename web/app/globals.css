@@ -1,22 +1,56 @@
 /* Global styles for the website. Tailwind CSS 4 is loaded with a single
-   import; design tokens live in the @theme block so utilities such as
-   bg-surface or text-muted are generated from them. */
+   import; design tokens are plain CSS variables so the light theme can swap
+   them through prefers-color-scheme without shipping any JavaScript. */
 @import "tailwindcss";
 
-@theme {
-  --color-surface: #0b0d10;
-  --color-ink: #f2f4f7;
-  --color-muted: #9aa3ae;
-  --color-accent: #7cc4a4;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-}
-
-html {
+/* Dark theme is the default. */
+:root {
+  --surface: #0b0d10;
+  --raised: #14181d;
+  --line: #262c34;
+  --ink: #f2f4f7;
+  --muted: #9aa3ae;
+  --accent: #7cc4a4;
+  /* Text color placed on top of accent backgrounds. */
+  --accent-ink: #06231a;
   color-scheme: dark;
 }
 
+/* Light theme, chosen automatically by the operating system setting. */
+@media (prefers-color-scheme: light) {
+  :root {
+    --surface: #f8f9fa;
+    --raised: #ffffff;
+    --line: #dde2e8;
+    --ink: #14181d;
+    --muted: #58616c;
+    --accent: #1e7a54;
+    --accent-ink: #ffffff;
+    color-scheme: light;
+  }
+}
+
+/* `inline` makes utilities such as bg-surface compile to var(--surface), so
+   they follow the media query above at runtime. */
+@theme inline {
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
 body {
-  background-color: var(--color-surface);
-  color: var(--color-ink);
+  background-color: var(--surface);
+  color: var(--ink);
   font-family: var(--font-sans);
+}
+
+/* A visible focus ring for keyboard users on every interactive element. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }

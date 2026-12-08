@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lokkstep: 02 True North, Brand Preview</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+    background: #F3F0E8;
+    color: #152420;
+    line-height: 1.5;
+  }
+  .font-display { font-family: "Sora", "Segoe UI", system-ui, sans-serif; }
+  .font-mono { font-family: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace; }
+
+  .page { max-width: 1080px; margin: 0 auto; padding: 48px 32px 96px; }
+  .doc-title { font-size: 28px; line-height: 36px; font-weight: 600; }
+  .doc-sub { color: #4A5F57; font-size: 14px; margin-top: 8px; }
+
+  .block { border-radius: 16px; margin-top: 40px; overflow: hidden; }
+  .block-label {
+    font-size: 12px; line-height: 16px; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 12px 24px;
+  }
+  .block-label.dark-label { background: #0F1E19; color: #8FA89D; }
+  .block-label.light-label { background: #FFFFFF; color: #4A5F57; border: 1px solid #F3F0E8; border-bottom: none; }
+  .block-body-dark { background: #0A1512; padding: 40px 24px; }
+  .block-body-light { background: #FAF8F2; padding: 40px 24px; border: 1px solid #F3F0E8; border-top: none; }
+
+  h2.section-title { font-size: 20px; line-height: 28px; font-weight: 600; margin-bottom: 16px; }
+  .dark-text { color: #E4F1EA; }
+  .dark-sub { color: #8FA89D; }
+
+  /* Logo lockups */
+  .lockup-row { display: flex; gap: 24px; flex-wrap: wrap; align-items: center; }
+  .lockup-cell { padding: 32px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex: 1; min-width: 280px; }
+  .lockup-cell.on-dark { background: #0A1512; border: 1px solid #1B352D; }
+  .lockup-cell.on-light { background: #FFFFFF; border: 1px solid #F3F0E8; }
+
+  /* Palette */
+  .swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+  .swatch { border-radius: 10px; overflow: hidden; border: 1px solid #F3F0E8; background: #FFFFFF; }
+  .swatch .chip { height: 64px; }
+  .swatch .meta { padding: 8px 10px; font-size: 12px; }
+  .swatch .name { font-weight: 600; color: #152420; }
+  .swatch .hex { color: #4A5F57; font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace; font-size: 12px; }
+
+  /* Type scale */
+  .type-row { padding: 16px 0; border-bottom: 1px solid #F3F0E8; }
+  .type-row:last-child { border-bottom: none; }
+  .type-token { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; color: #4A5F57; margin-bottom: 6px; }
+
+  /* App mock */
+  .app-window {
+    background: #0A1512; border: 1px solid #1B352D; border-radius: 14px;
+    overflow: hidden; position: relative;
+  }
+  .app-titlebar {
+    display: flex; align-items: center; gap: 8px;
+    background: #0F1E19; padding: 10px 16px; border-bottom: 1px solid #1B352D;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .app-title { margin-left: 8px; font-size: 12px; color: #8FA89D; }
+  .app-body { display: flex; min-height: 420px; }
+  .sidebar {
+    width: 200px; background: #122420; border-right: 1px solid #1B352D;
+    padding: 16px 12px; flex-shrink: 0;
+  }
+  .sidebar-brand { display: flex; align-items: center; gap: 8px; padding: 4px 8px 16px; font-family: "Sora", "Segoe UI", system-ui, sans-serif; font-weight: 600; color: #E4F1EA; font-size: 14px; }
+  .nav-label { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; color: #4E7263; padding: 8px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; padding: 7px 8px;
+    border-radius: 8px; font-size: 14px; color: #B9CCC3;
+  }
+  .nav-item svg { flex-shrink: 0; }
+  .nav-item.active { background: #1B352D; color: #E4F1EA; }
+  .nav-item.active svg .ic { stroke: #5CE8B5; }
+  .nav-kbd { margin-left: auto; font-size: 12px; color: #4E7263; font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace; }
+
+  .main-pane { flex: 1; padding: 24px; }
+  .main-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
+  .main-title { font-family: "Sora", "Segoe UI", system-ui, sans-serif; font-size: 20px; line-height: 28px; font-weight: 600; color: #E4F1EA; }
+  .main-count { font-size: 13px; color: #8FA89D; }
+  .task {
+    display: flex; align-items: center; gap: 12px;
+    background: #142822; border: 1px solid #1B352D; border-radius: 10px;
+    padding: 12px 14px; margin-bottom: 8px;
+  }
+  .task:hover { border-color: #24443A; }
+  .checkbox {
+    width: 18px; height: 18px; border-radius: 6px; flex-shrink: 0;
+    border: 1.5px solid #315749; background: transparent;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .checkbox.done { background: #0C6B53; border-color: #0C6B53; }
+  .task-name { font-size: 14px; color: #E4F1EA; }
+  .task-name.done { color: #4E7263; text-decoration: line-through; }
+  .task-meta { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .tag {
+    font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 3px 8px; border-radius: 6px;
+  }
+  .tag-high { background: rgba(240,132,132,0.12); color: #F08484; }
+  .tag-med { background: rgba(237,190,90,0.12); color: #EDBE5A; }
+  .tag-low { background: rgba(127,184,240,0.12); color: #7FB8F0; }
+  .task-due { font-size: 13px; color: #8FA89D; }
+
+  /* Command palette */
+  .palette-overlay {
+    position: absolute; inset: 0; background: rgba(10,21,18,0.6);
+    display: flex; align-items: flex-start; justify-content: center; padding-top: 72px;
+  }
+  .palette {
+    width: 420px; max-width: 90%; background: #0F1E19;
+    border: 1px solid #24443A; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+  }
+  .palette-input {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 16px; border-bottom: 1px solid #1B352D;
+    color: #4E7263; font-size: 14px;
+  }
+  .palette-input .focus-hint { margin-left: auto; font-size: 12px; color: #5CE8B5; font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace; }
+  .palette-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 16px; font-size: 14px; color: #B9CCC3;
+  }
+  .palette-row.selected { background: #1B352D; color: #E4F1EA; }
+  .palette-row .hint { margin-left: auto; font-size: 12px; color: #4E7263; font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace; }
+  .palette-row.selected .hint { color: #8FA89D; }
+
+  /* Marketing hero */
+  .hero { text-align: center; padding: 48px 24px; }
+  .hero-eyebrow {
+    display: inline-block; font-size: 12px; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.04em;
+    color: #0A5C46; background: #F3F0E8; border: 1px solid #E4F1EA;
+    padding: 6px 12px; border-radius: 999px; margin-bottom: 20px;
+  }
+  .hero-headline {
+    font-family: "Sora", "Segoe UI", system-ui, sans-serif;
+    font-size: 48px; line-height: 56px; font-weight: 600; color: #152420;
+    max-width: 640px; margin: 0 auto 16px;
+  }
+  .hero-sub { font-size: 16px; line-height: 26px; color: #4A5F57; max-width: 480px; margin: 0 auto 28px; }
+  .hero-cta {
+    display: inline-block; background: #0C6B53; color: #FFFFFF;
+    font-size: 14px; font-weight: 600; padding: 12px 24px; border-radius: 10px;
+    text-decoration: none;
+  }
+  .hero-cta:hover { background: #0A5C46; }
+  .hero-secondary { margin-left: 12px; color: #0A5C46; font-size: 14px; font-weight: 600; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1 class="doc-title font-display">Lokkstep: 02 True North</h1>
+  <p class="doc-sub">Brand preview. Pine greens, mint accent, warm cream. All colors are the exact palette hex values.</p>
+
+  <!-- LOGO LOCKUPS -->
+  <div class="block">
+    <div class="block-label dark-label">Logo lockups, dark and light backgrounds</div>
+    <div class="block-body-dark">
+      <div class="lockup-row">
+        <div class="lockup-cell on-dark">
+          <svg viewBox="0 0 272 64" width="240" height="56" role="img" aria-label="Lokkstep logo for dark backgrounds">
+            <rect x="1" y="1" width="62" height="62" rx="13" fill="#142822" stroke="#315749" stroke-width="2"/>
+            <path d="M32 12 L37.5 26.5 L50 32 L37.5 37.5 L32 46 L26.5 37.5 L14 32 L26.5 26.5 Z" fill="#5CE8B5"/>
+            <rect x="42" y="46" width="10" height="6" rx="3" fill="#5CE8B5"/>
+            <text x="82" y="43" font-family="Sora, Inter, Arial, sans-serif" font-size="34" font-weight="600" fill="#E4F1EA">Lokkstep</text>
+          </svg>
+        </div>
+        <div class="lockup-cell on-light">
+          <svg viewBox="0 0 272 64" width="240" height="56" role="img" aria-label="Lokkstep logo for light backgrounds">
+            <rect x="0" y="0" width="64" height="64" rx="14" fill="#0C6B53"/>
+            <path d="M32 12 L37.5 26.5 L50 32 L37.5 37.5 L32 46 L26.5 37.5 L14 32 L26.5 26.5 Z" fill="#5CE8B5"/>
+            <rect x="42" y="46" width="10" height="6" rx="3" fill="#5CE8B5"/>
+            <text x="82" y="43" font-family="Sora, Inter, Arial, sans-serif" font-size="34" font-weight="600" fill="#152420">Lokkstep</text>
+          </svg>
+        </div>
+        <div class="lockup-cell on-dark">
+          <svg viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Lokkstep symbol">
+            <rect x="0" y="0" width="64" height="64" rx="14" fill="#0C6B53"/>
+            <path d="M32 12 L37.5 26.5 L50 32 L37.5 37.5 L32 46 L26.5 37.5 L14 32 L26.5 26.5 Z" fill="#5CE8B5"/>
+            <rect x="42" y="46" width="10" height="6" rx="3" fill="#5CE8B5"/>
+          </svg>
+          <svg viewBox="0 0 64 64" width="32" height="32" role="img" aria-label="Lokkstep symbol at 32px" style="margin-left:16px;">
+            <rect x="0" y="0" width="64" height="64" rx="14" fill="#0C6B53"/>
+            <path d="M32 12 L37.5 26.5 L50 32 L37.5 37.5 L32 46 L26.5 37.5 L14 32 L26.5 26.5 Z" fill="#5CE8B5"/>
+            <rect x="42" y="46" width="10" height="6" rx="3" fill="#5CE8B5"/>
+          </svg>
+          <svg viewBox="0 0 64 64" width="16" height="16" role="img" aria-label="Lokkstep symbol at 16px" style="margin-left:16px;">
+            <rect x="0" y="0" width="64" height="64" rx="14" fill="#0C6B53"/>
+            <path d="M32 12 L37.5 26.5 L50 32 L37.5 37.5 L32 46 L26.5 37.5 L14 32 L26.5 26.5 Z" fill="#5CE8B5"/>
+            <rect x="42" y="46" width="10" height="6" rx="3" fill="#5CE8B5"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PALETTE -->
+  <div class="block">
+    <div class="block-label light-label">Palette</div>
+    <div class="block-body-light">
+      <h2 class="section-title font-display">Pine scale (dark theme)</h2>
+      <div class="swatch-grid">
+        <div class="swatch"><div class="chip" style="background:#0A1512;"></div><div class="meta"><div class="name">Pine 950</div><div class="hex">#0A1512</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#0F1E19;"></div><div class="meta"><div class="name">Pine 900</div><div class="hex">#0F1E19</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#122420;"></div><div class="meta"><div class="name">Pine 850</div><div class="hex">#122420</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#142822;"></div><div class="meta"><div class="name">Pine 800</div><div class="hex">#142822</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#1B352D;"></div><div class="meta"><div class="name">Pine 700</div><div class="hex">#1B352D</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#24443A;"></div><div class="meta"><div class="name">Pine 600</div><div class="hex">#24443A</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#315749;"></div><div class="meta"><div class="name">Pine 500</div><div class="hex">#315749</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#4E7263;"></div><div class="meta"><div class="name">Pine 400</div><div class="hex">#4E7263</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#8FA89D;"></div><div class="meta"><div class="name">Pine 300</div><div class="hex">#8FA89D</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#B9CCC3;"></div><div class="meta"><div class="name">Pine 200</div><div class="hex">#B9CCC3</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#E4F1EA;"></div><div class="meta"><div class="name">Pine 100</div><div class="hex">#E4F1EA</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#F2F8F5;"></div><div class="meta"><div class="name">Pine 50</div><div class="hex">#F2F8F5</div></div></div>
+      </div>
+
+      <h2 class="section-title font-display" style="margin-top:32px;">Brand, light theme, and semantic</h2>
+      <div class="swatch-grid">
+        <div class="swatch"><div class="chip" style="background:#5CE8B5;"></div><div class="meta"><div class="name">Mint accent</div><div class="hex">#5CE8B5</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#12896B;"></div><div class="meta"><div class="name">Pine 500 brand</div><div class="hex">#12896B</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#0C6B53;"></div><div class="meta"><div class="name">Pine 600 brand</div><div class="hex">#0C6B53</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#0A5C46;"></div><div class="meta"><div class="name">Pine 700 brand</div><div class="hex">#0A5C46</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#FAF8F2; border-bottom:1px solid #F3F0E8;"></div><div class="meta"><div class="name">Cream</div><div class="hex">#FAF8F2</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#F3F0E8;"></div><div class="meta"><div class="name">Surface alt</div><div class="hex">#F3F0E8</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#152420;"></div><div class="meta"><div class="name">Text primary</div><div class="hex">#152420</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#4A5F57;"></div><div class="meta"><div class="name">Text secondary</div><div class="hex">#4A5F57</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#EDBE5A;"></div><div class="meta"><div class="name">Warning dark</div><div class="hex">#EDBE5A</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#986808;"></div><div class="meta"><div class="name">Warning light</div><div class="hex">#986808</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#F08484;"></div><div class="meta"><div class="name">Danger dark</div><div class="hex">#F08484</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#C43D3D;"></div><div class="meta"><div class="name">Danger light</div><div class="hex">#C43D3D</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#7FB8F0;"></div><div class="meta"><div class="name">Info dark</div><div class="hex">#7FB8F0</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#2563EB;"></div><div class="meta"><div class="name">Info light</div><div class="hex">#2563EB</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TYPE SCALE -->
+  <div class="block">
+    <div class="block-label light-label">Type scale</div>
+    <div class="block-body-light">
+      <div class="type-row">
+        <div class="type-token">Marketing hero: 64/72 Sora 600</div>
+        <div class="font-display" style="font-size:64px; line-height:72px; font-weight:600;">Know your next step.</div>
+      </div>
+      <div class="type-row">
+        <div class="type-token">Page title: 28/36 Sora 600</div>
+        <div class="font-display" style="font-size:28px; line-height:36px; font-weight:600;">Company overview</div>
+      </div>
+      <div class="type-row">
+        <div class="type-token">Section: 20/28 Sora 600</div>
+        <div class="font-display" style="font-size:20px; line-height:28px; font-weight:600;">This week at Northwind Studio</div>
+      </div>
+      <div class="type-row">
+        <div class="type-token">UI body: 14/20 IBM Plex Sans 400</div>
+        <div style="font-size:14px; line-height:20px;">Draft the onboarding flow for new hires and share it with the team.</div>
+      </div>
+      <div class="type-row">
+        <div class="type-token">UI small: 13/18 IBM Plex Sans 400</div>
+        <div style="font-size:13px; line-height:18px; color:#4A5F57;">Updated 2 hours ago by Ana</div>
+      </div>
+      <div class="type-row">
+        <div class="type-token">Label: 12/16 IBM Plex Sans 500, uppercase, 0.04em</div>
+        <div style="font-size:12px; line-height:16px; font-weight:500; text-transform:uppercase; letter-spacing:0.04em;">In progress</div>
+      </div>
+      <div class="type-row">
+        <div class="type-token">Mono: 13/20 IBM Plex Mono 400</div>
+        <div class="font-mono" style="font-size:13px; line-height:20px;">lokkstep deploy --env production</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DARK SECTION: APP MOCK -->
+  <div class="block">
+    <div class="block-label dark-label">Dark section: app screen mock</div>
+    <div class="block-body-dark">
+      <div class="app-window">
+        <div class="app-titlebar">
+          <span class="dot" style="background:#F08484;"></span>
+          <span class="dot" style="background:#EDBE5A;"></span>
+          <span class="dot" style="background:#5CE8B5;"></span>
+          <span class="app-title">Lokkstep: Northwind Studio</span>
+        </div>
+        <div class="app-body">
+          <aside class="sidebar">
+            <div class="sidebar-brand">
+              <svg viewBox="0 0 64 64" width="20" height="20" aria-hidden="true">
+                <rect x="0" y="0" width="64" height="64" rx="14" fill="#0C6B53"/>
+                <path d="M32 12 L37.5 26.5 L50 32 L37.5 37.5 L32 46 L26.5 37.5 L14 32 L26.5 26.5 Z" fill="#5CE8B5"/>
+                <rect x="42" y="46" width="10" height="6" rx="3" fill="#5CE8B5"/>
+              </svg>
+              Lokkstep
+            </div>
+            <div class="nav-label">Workspace</div>
+            <div class="nav-item active">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect class="ic" x="2" y="2" width="12" height="12" rx="3" stroke="#B9CCC3" stroke-width="1.5"/><path class="ic" d="M5 8.5 L7 10.5 L11 5.5" stroke="#B9CCC3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Tasks <span class="nav-kbd">G T</span>
+            </div>
+            <div class="nav-item">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path class="ic" d="M2 4 a2 2 0 0 1 2 -2 h8 a2 2 0 0 1 2 2 v6 a2 2 0 0 1 -2 2 H6 l-4 3 Z" stroke="#B9CCC3" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              Chat <span class="nav-kbd">G C</span>
+            </div>
+            <div class="nav-item">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path class="ic" d="M4 2 h5 l3 3 v9 h-8 Z" stroke="#B9CCC3" stroke-width="1.5" stroke-linejoin="round"/><path class="ic" d="M6 8 h4 M6 11 h4" stroke="#B9CCC3" stroke-width="1.5" stroke-linecap="round"/></svg>
+              Docs <span class="nav-kbd">G D</span>
+            </div>
+            <div class="nav-item">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect class="ic" x="2" y="3" width="12" height="10" rx="2" stroke="#B9CCC3" stroke-width="1.5"/><path class="ic" d="M2.5 4.5 L8 9 L13.5 4.5" stroke="#B9CCC3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Email <span class="nav-kbd">G E</span>
+            </div>
+            <div class="nav-item">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect class="ic" x="2" y="3" width="12" height="11" rx="2" stroke="#B9CCC3" stroke-width="1.5"/><path class="ic" d="M2 6.5 h12 M5.5 2 v2.5 M10.5 2 v2.5" stroke="#B9CCC3" stroke-width="1.5" stroke-linecap="round"/></svg>
+              Calendar <span class="nav-kbd">G L</span>
+            </div>
+            <div class="nav-item">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle class="ic" cx="8" cy="5.5" r="2.5" stroke="#B9CCC3" stroke-width="1.5"/><path class="ic" d="M3 13.5 a5 5 0 0 1 10 0" stroke="#B9CCC3" stroke-width="1.5" stroke-linecap="round"/></svg>
+              CRM <span class="nav-kbd">G R</span>
+            </div>
+          </aside>
+          <main class="main-pane">
+            <div class="main-head">
+              <div class="main-title">Tasks</div>
+              <div class="main-count">4 open, 1 done</div>
+            </div>
+            <div class="task">
+              <span class="checkbox"></span>
+              <span class="task-name">File incorporation documents</span>
+              <span class="task-meta"><span class="tag tag-high">High</span><span class="task-due">Today</span></span>
+            </div>
+            <div class="task">
+              <span class="checkbox"></span>
+              <span class="task-name">Set up payroll for first two hires</span>
+              <span class="task-meta"><span class="tag tag-high">High</span><span class="task-due">Tomorrow</span></span>
+            </div>
+            <div class="task">
+              <span class="checkbox"></span>
+              <span class="task-name">Draft welcome email for waitlist</span>
+              <span class="task-meta"><span class="tag tag-med">Medium</span><span class="task-due">Friday</span></span>
+            </div>
+            <div class="task">
+              <span class="checkbox"></span>
+              <span class="task-name">Review domain and DNS settings</span>
+              <span class="task-meta"><span class="tag tag-low">Low</span><span class="task-due">Next week</span></span>
+            </div>
+            <div class="task">
+              <span class="checkbox done">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M2 5.5 L4 7.5 L8 2.5" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <span class="task-name done">Pick a company name</span>
+              <span class="task-meta"><span class="task-due">Done</span></span>
+            </div>
+          </main>
+        </div>
+        <div class="palette-overlay">
+          <div class="palette">
+            <div class="palette-input">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="6" cy="6" r="4" stroke="#4E7263" stroke-width="1.5"/><path d="M9.5 9.5 L12.5 12.5" stroke="#4E7263" stroke-width="1.5" stroke-linecap="round"/></svg>
+              Type a command or search
+              <span class="focus-hint">Ctrl K</span>
+            </div>
+            <div class="palette-row selected">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1.5 L8.2 5.8 L12.5 7 L8.2 8.2 L7 12.5 L5.8 8.2 L1.5 7 L5.8 5.8 Z" stroke="#5CE8B5" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              Create new task <span class="hint">C</span>
+            </div>
+            <div class="palette-row">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1.5 L8.2 5.8 L12.5 7 L8.2 8.2 L7 12.5 L5.8 8.2 L1.5 7 L5.8 5.8 Z" stroke="#8FA89D" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              Ask AI: summarize this week <span class="hint">A</span>
+            </div>
+            <div class="palette-row">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1.5 L8.2 5.8 L12.5 7 L8.2 8.2 L7 12.5 L5.8 8.2 L1.5 7 L5.8 5.8 Z" stroke="#8FA89D" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              Invite teammate <span class="hint">I</span>
+            </div>
+            <div class="palette-row">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1.5 L8.2 5.8 L12.5 7 L8.2 8.2 L7 12.5 L5.8 8.2 L1.5 7 L5.8 5.8 Z" stroke="#8FA89D" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              Open payroll settings <span class="hint">P</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHT SECTION: MARKETING HERO -->
+  <div class="block">
+    <div class="block-label light-label">Light section: marketing hero</div>
+    <div class="block-body-light">
+      <div class="hero">
+        <span class="hero-eyebrow">Workspace, AI, and company tools in one</span>
+        <h2 class="hero-headline">Know your next step. Take it with Lokkstep.</h2>
+        <p class="hero-sub">Tasks, chat, docs, email, calendar, CRM, payroll, and cloud hosting, together in one calm place built for new companies.</p>
+        <a class="hero-cta" href="#">Find your footing</a>
+        <a class="hero-secondary" href="#">See how it works</a>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

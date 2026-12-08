@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Lokkstep symbol">
+  <rect x="0" y="0" width="64" height="64" rx="14" fill="#0C6B53"/>
+  <path d="M32 12 L37.5 26.5 L50 32 L37.5 37.5 L32 46 L26.5 37.5 L14 32 L26.5 26.5 Z" fill="#5CE8B5"/>
+  <rect x="42" y="46" width="10" height="6" rx="3" fill="#5CE8B5"/>
+</svg>

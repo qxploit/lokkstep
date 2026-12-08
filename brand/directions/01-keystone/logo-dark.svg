@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 226 64" role="img" aria-label="Lokkstep logo for dark backgrounds">
+  <rect x="0.5" y="0.5" width="63" height="63" rx="13.5" fill="#0A0E17" stroke="#2A3247"/>
+  <path d="M20 48 V36 A12 12 0 0 1 44 36 V48" fill="none" stroke="#A5A8F5" stroke-width="8" stroke-linecap="round"/>
+  <path d="M26 15 L38 15 L35 29 L29 29 Z" fill="#F2A93B"/>
+  <text x="80" y="42" font-family="Space Grotesk, Inter, Arial, sans-serif" font-size="30" font-weight="600" fill="#E2E6EE">Lokkstep</text>
+</svg>

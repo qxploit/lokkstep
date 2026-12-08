@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- 2026-12-08: Public website `web/` content: home (product pillars, idea-to-company journey, calls to action), pricing (Free, Pro, Business, Max per seat with monthly/yearly toggle, unbuilt modules marked "Coming soon"), features and about pages, shared header and footer, metadata, sitemap and robots, dark theme with a light theme from the system preference.
+- 2026-12-08: Three more brand directions in `brand/directions/` (Keystone, True North, Momentum) with SVG logos, palettes with WCAG AA tables, open-licensed type pairings, guides and previews, plus `brand/README.md` comparing them.
+- 2026-12-08: `brand/DECISION.md`: Keystone from `brand/codex/01-keystone/` is the chosen Lokkstep identity; other directions are archived for history.
 - 2026-12-08: On-device AI runtime in the desktop app (`apps/app/tauri/src-tauri/src/ai_local`): runs GGUF chat models locally through llama.cpp (llama-cpp-2 0.1.161) on the CPU, with cargo features `ai-cpu` (default), `ai-metal`, `ai-cuda`, `ai-vulkan` and `ai-rocm` for Apple, NVIDIA, AMD and other GPUs; impossible feature/target combinations fail at compile time.
 - 2026-12-08: Hardware detection for local AI: GPUs with vendor and dedicated memory (Windows DXGI, macOS sysctl, Linux sysfs + nvidia-smi), total RAM, CPU name and SIMD features (AVX2/AVX-512/NEON), plus a backend recommendation with maximum model sizes, thread count and a rebuild hint when the build lacks the best backend.
 - 2026-12-08: Built-in catalog of eight permissively licensed GGUF chat models (Apache-2.0 / MIT, 0.5 GB to 5 GB), each pinned to a repository commit with its exact size and SHA-256.
