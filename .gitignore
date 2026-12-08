@@ -59,3 +59,6 @@ Thumbs.db
 
 # Browser automation snapshots and logs
 .playwright-mcp/
+
+# Generated design tokens are committed so apps need no build step.
+!packages/tokens/dist/

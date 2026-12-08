@@ -1,0 +1,16 @@
+{
+  "name": "@lokkstep/tokens",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "description": "Lokkstep design tokens (Keystone identity) as CSS custom properties and a Tailwind CSS 4 theme.",
+  "type": "module",
+  "exports": {
+    "./tokens.css": "./dist/tokens.css",
+    "./tailwind.css": "./dist/tailwind.css",
+    "./tokens.json": "./dist/tokens.json"
+  },
+  "scripts": {
+    "build": "node build.mjs"
+  }
+}
