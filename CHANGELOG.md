@@ -128,6 +128,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- 2026-12-08: `README.md` written: logo, status (early development), pillars and their status, what works today, stack, repository layout, getting started, documentation links, license and security reporting.
 - 2026-12-08: The desktop crate's `build.rs` declares the app commands so each needs an explicit capability permission; `capabilities/default.json` grants the `ai-local` set to the main window.
 - 2026-12-08: Core GraphQL schema now has Mutation and Subscription roots plus the `DateTime` and `JSON` scalars; `services/api/schema.graphql` regenerated.
 - 2026-12-08: Core HTTPS clients use rustls with the `ring` provider installed at startup instead of pulling aws-lc-rs.
