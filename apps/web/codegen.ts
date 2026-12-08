@@ -4,9 +4,8 @@
 import type { CodegenConfig } from '@graphql-codegen/cli'
 
 const config: CodegenConfig = {
-  // Hand-written schema for now; switch to '../../services/api/schema.graphql'
-  // once the API exports it.
-  schema: 'src/graphql/schema.graphql',
+  // Schema exported by the Rust API (`cargo run -p lokkstep-api --bin export-schema`).
+  schema: '../../services/api/schema.graphql',
   // Only scan our own source, never the generated output.
   documents: ['src/**/*.{ts,tsx}', '!src/graphql/generated/**'],
   ignoreNoDocuments: true,

@@ -1,0 +1,28 @@
+# Git hooks for Lokkstep, managed by lefthook (https://lefthook.dev).
+# Why lefthook: one small Go binary, works the same in Git Bash, PowerShell,
+# macOS and Linux, no Python needed. Installed as a dev dependency, then
+# `bun x lefthook install` writes .git/hooks/pre-commit once per clone.
+#
+# Skip in an emergency with `git commit --no-verify` (CI still checks).
+
+pre-commit:
+  parallel: true
+  jobs:
+    # Block commits that contain secrets (API keys, private keys, tokens).
+    # Needs the gitleaks binary on PATH: `winget install Gitleaks.Gitleaks`,
+    # `scoop install gitleaks` or `brew install gitleaks`.
+    - name: gitleaks
+      run: gitleaks git --pre-commit --staged --redact --no-banner
+
+    # Format and lint staged JS/TS/JSON/CSS with Biome, and re-stage the fixes.
+    # --no-errors-on-unmatched: staged files outside biome.jsonc includes are fine.
+    - name: biome
+      glob: "*.{js,jsx,ts,tsx,mjs,cjs,json,jsonc,css}"
+      run: bun x @biomejs/biome@2.6.10 check --write --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+      stage_fixed: true
+
+    # Rust formatting. rustfmt on the staged files only, then re-stage them.
+    - name: rustfmt
+      glob: "*.rs"
+      run: rustfmt {staged_files}
+      stage_fixed: true

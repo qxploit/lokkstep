@@ -1,0 +1,17 @@
+# Rust formatting rules for the whole Cargo workspace (`cargo fmt --all`).
+# Only stable rustfmt options are used, so the pinned toolchain in
+# rust-toolchain.toml formats the same way locally and in CI. No nightly needed.
+
+# Match the workspace edition (Cargo.toml) so rustfmt parses 2024 syntax even
+# when run on a single file outside Cargo.
+edition = "2024"
+# Use the 2024 style rules (sorting, formatting of let-else, etc.).
+style_edition = "2024"
+
+# Always write LF, whatever the OS (see .gitattributes).
+newline_style = "Unix"
+
+# Write `Foo { x }` instead of `Foo { x: x }`.
+use_field_init_shorthand = true
+# Write `expr?` instead of the old `try!(expr)`.
+use_try_shorthand = true

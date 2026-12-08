@@ -1,0 +1,35 @@
+# Secret scanning rules for gitleaks (https://github.com/gitleaks/gitleaks).
+# Used by the pre-commit hook (lefthook.yml) and the `secrets` job in CI.
+title = "Lokkstep gitleaks config"
+
+# Start from the full upstream rule set (AWS, GitHub, Stripe, private keys,
+# generic API keys...) instead of maintaining our own list.
+[extend]
+useDefault = true
+
+# Things that look like secrets but are not.
+[[allowlists]]
+description = "Local development placeholders"
+# Example env files hold only the throwaway local values that match
+# docker/docker-compose.yml. Real values live in .env, which is git-ignored.
+paths = [
+  '''(^|/)\.env\.example$''',
+  '''(^|/)\.env\.[\w-]+\.example$''',
+]
+
+[[allowlists]]
+description = "Local docker credentials, lockfiles and build output"
+# The local Postgres user/password is lokkstep/lokkstep on localhost: public
+# by design (see .env.example), useless outside a developer machine.
+regexes = [
+  '''postgres(ql)?://lokkstep:lokkstep@(localhost|127\.0\.0\.1|postgres|db)(:\d+)?/''',
+]
+# Build output (only seen by `gitleaks dir`; git scans never include it) and
+# lockfiles, which are full of integrity hashes that trip the entropy rules.
+paths = [
+  '''(^|/)target/''',
+  '''(^|/)node_modules/''',
+  '''(^|/)dist/''',
+  '''(^|/)Cargo\.lock$''',
+  '''(^|/)bun\.lock$''',
+]

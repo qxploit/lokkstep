@@ -1,0 +1,63 @@
+# Line endings and file types for Git.
+#
+# Why: contributors work on Windows, macOS and Linux. Without this file Git on
+# Windows (core.autocrlf=true) converts text to CRLF on checkout and prints
+# "LF will be replaced by CRLF" warnings. Rustfmt, Biome and the shell scripts
+# in CI all expect LF, so the repository stores LF and checks out LF everywhere.
+
+# Default: let Git detect text files, store and check them out with LF.
+* text=auto eol=lf
+
+# Windows-only scripts must keep CRLF or cmd.exe / PowerShell 5 misread them.
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+*.ps1   text eol=crlf
+
+# Lockfiles: text with LF, but never try to merge them line by line.
+# Regenerate them (cargo / bun) after a conflict instead.
+Cargo.lock  text eol=lf -merge linguist-generated
+bun.lock    text eol=lf -merge linguist-generated
+
+# Generated Tauri schemas: hide from diffs and GitHub language stats.
+apps/web/tauri/src-tauri/gen/** linguist-generated
+
+# Binary files: no line-ending conversion, no text diff.
+# Images and icons (Tauri ships .ico / .icns app icons).
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.webp  binary
+*.avif  binary
+*.ico   binary
+*.icns  binary
+# Fonts.
+*.woff  binary
+*.woff2 binary
+*.ttf   binary
+*.otf   binary
+*.eot   binary
+# Audio and video.
+*.mp3   binary
+*.ogg   binary
+*.wav   binary
+*.mp4   binary
+*.webm  binary
+# Archives and compiled artifacts.
+*.zip   binary
+*.gz    binary
+*.tgz   binary
+*.7z    binary
+*.exe   binary
+*.dll   binary
+*.so    binary
+*.dylib binary
+*.wasm  binary
+*.pdf   binary
+# Database dumps and SQLite files.
+*.db      binary
+*.sqlite  binary
+*.sqlite3 binary
+
+# SVG is XML text: keep LF and readable diffs.
+*.svg   text eol=lf

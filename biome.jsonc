@@ -1,0 +1,100 @@
+{
+  // Biome: one tool for formatting and linting the TypeScript / TSX / JSON /
+  // CSS of apps/** and packages/**. Chosen over ESLint + Prettier because it
+  // is a single fast binary, needs no plugin tree, and has a Solid domain.
+  // Rust code is handled by rustfmt + clippy, not Biome.
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+
+  // Respect .gitignore so build output (dist, target, node_modules) is skipped.
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true,
+    "defaultBranch": "main"
+  },
+
+  "files": {
+    // Only the JS/TS workspaces plus the root config files are checked.
+    // `!!` removes a folder from every Biome operation (also indexing).
+    "includes": [
+      "apps/**",
+      "packages/**",
+      "*.json",
+      "!!**/dist",
+      "!!**/node_modules",
+      "!!**/target",
+      // Tauri generated schemas and Rust crates are not ours to format here.
+      "!!apps/web/tauri/src-tauri/gen",
+      "!!apps/web/tauri/src-tauri/target",
+      // Code written by GraphQL Codegen: regenerated, never edited by hand.
+      // Single `!` keeps it indexed so imports from it still type-check.
+      "!**/generated",
+      // Lockfiles and Nx internal state.
+      "!**/bun.lock",
+      "!!.nx"
+    ],
+    // Do not fail on file types Biome cannot read (images, .rs, ...).
+    "ignoreUnknown": true
+  },
+
+  // Formatting matches the style already used in the code base:
+  // 2 spaces, single quotes, no semicolons, trailing commas, LF.
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineEnding": "lf",
+    "lineWidth": 100
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "jsxQuoteStyle": "double",
+      "semicolons": "asNeeded",
+      "trailingCommas": "all",
+      "arrowParentheses": "always"
+    }
+  },
+  "css": {
+    // Tailwind 4 uses @theme, @apply, @utility... Without this the CSS parser
+    // reports them as unknown at-rules.
+    "parser": { "tailwindDirectives": true }
+  },
+
+  "linter": {
+    "enabled": true,
+    "rules": {
+      // Biome's recommended set: real bugs and clear code smells only.
+      "preset": "recommended",
+      "suspicious": {
+        // console.log left in UI code is usually a debugging leftover.
+        "noConsole": { "level": "warn", "options": { "allow": ["warn", "error"] } }
+      },
+      "style": {
+        // Prefer `import type` so type-only imports vanish from the bundle.
+        "useImportType": "error",
+        // `const` by default makes reassignment visible.
+        "useConst": "error"
+      }
+    },
+    "domains": {
+      // SolidJS rules (e.g. no destructuring of props, which breaks reactivity).
+      "solid": "recommended"
+    }
+  },
+
+  "overrides": [
+    {
+      // Static SVG files in public/ are served as images (favicon, logos),
+      // not inlined in the DOM, so a <title> adds nothing for screen readers.
+      "includes": ["**/public/**/*.svg"],
+      "linter": { "rules": { "a11y": { "noSvgWithoutTitle": "off" } } }
+    }
+  ],
+
+  // Sort imports on `biome check --write`, so diffs never fight over order.
+  "assist": {
+    "enabled": true,
+    "actions": { "source": { "organizeImports": "on" } }
+  }
+}

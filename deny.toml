@@ -1,0 +1,98 @@
+# cargo-deny policy for the Lokkstep Cargo workspace.
+# Run locally with `cargo deny check` (install: `cargo install cargo-deny --locked`).
+# CI runs the same command in the `rust` job of .github/workflows/ci.yml.
+#
+# Four checks:
+#   advisories - known vulnerabilities / unmaintained crates (RustSec database)
+#   licenses   - every dependency must be compatible with AGPL-3.0-only
+#   bans       - forbidden crates, wildcard versions, duplicate versions
+#   sources    - crates may only come from crates.io
+
+[graph]
+# Only resolve dependencies for the platforms we actually build, so crates that
+# exist only for other targets (e.g. wasm, BSD) do not produce noise.
+# Add the iOS / Android triples here when the mobile builds start.
+targets = [
+  "x86_64-unknown-linux-gnu",
+  "aarch64-unknown-linux-gnu",
+  "x86_64-pc-windows-msvc",
+  "aarch64-pc-windows-msvc",
+  "x86_64-apple-darwin",
+  "aarch64-apple-darwin",
+]
+all-features = false
+no-default-features = false
+
+[output]
+feature-depth = 1
+
+[advisories]
+# Vulnerabilities and yanked crates fail the check by default in cargo-deny.
+# "workspace" = only flag unmaintained crates we depend on directly; transitive
+# ones (often inside Tauri / GTK bindings) are reported upstream, not fixable here.
+unmaintained = "workspace"
+# Each ignored advisory MUST carry a reason and be re-checked regularly:
+# { id = "RUSTSEC-XXXX-YYYY", reason = "why it does not affect us" }
+ignore = []
+
+[licenses]
+# Licenses that can be combined with and distributed under AGPL-3.0-only.
+# Permissive licenses are always fine; MPL-2.0 is file-level copyleft and
+# explicitly GPL-compatible. Deliberately NOT allowed: GPL-2.0-only (not
+# compatible with GPL-3 family), SSPL, BUSL and other source-available licenses.
+allow = [
+  "AGPL-3.0-only",                  # Lokkstep itself
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "MIT",
+  "MIT-0",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "0BSD",
+  "Zlib",
+  "BSL-1.0",                        # Boost
+  "CC0-1.0",
+  "Unlicense",
+  "Unicode-3.0",                    # ICU / unicode-ident data tables
+  "MPL-2.0",                        # file-level copyleft, GPL-compatible
+  "CDLA-Permissive-2.0",            # webpki-roots / Mozilla CA bundle
+]
+# Minimum confidence when cargo-deny detects a license from a LICENSE file.
+confidence-threshold = 0.8
+# Per-crate exceptions for licenses outside the list above. Each needs a reason.
+exceptions = []
+
+[licenses.private]
+# Our own workspace crates have `publish = false`; they are checked by the
+# allowlist above anyway (AGPL-3.0-only), no need to treat them specially.
+ignore = false
+registries = []
+
+[bans]
+# Tauri pulls several versions of the same crate (windows-sys, syn, ...).
+# Duplicates cost build time but are not a bug: warn, do not fail.
+multiple-versions = "warn"
+# `version = "*"` makes builds non-reproducible. Path dependencies between
+# our own crates are fine (allow-wildcard-paths).
+wildcards = "deny"
+allow-wildcard-paths = true
+highlight = "all"
+workspace-default-features = "allow"
+external-default-features = "allow"
+# Crates we never want in the tree. Each entry should say why.
+deny = [
+  # OpenSSL needs system libraries and has a history of CVEs; the workspace
+  # standardises on rustls (see sqlx features in Cargo.toml).
+  { crate = "openssl-sys", reason = "use rustls instead of OpenSSL" },
+]
+skip = []
+skip-tree = []
+
+[sources]
+# Only crates.io. A git or unknown registry dependency must be reviewed and
+# added here explicitly.
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

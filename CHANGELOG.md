@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- 2026-12-08: `.gitattributes` storing all text files with LF line endings (CRLF only for .bat/.cmd/.ps1) and marking binary types, ending "LF will be replaced by CRLF" warnings on Windows.
+- 2026-12-08: `.editorconfig` with shared whitespace rules (2 spaces, 4 for Rust, LF, UTF-8).
+- 2026-12-08: `rustfmt.toml` (edition and style 2024, stable options only) for consistent Rust formatting.
+- 2026-12-08: `deny.toml` cargo-deny policy: RustSec advisories, AGPL-3.0-only compatible license allowlist, crates.io-only sources, no wildcard versions, OpenSSL banned in favour of rustls.
+- 2026-12-08: Biome 2.6.10 formatter and linter config (`biome.jsonc`) for apps/** and packages/**, with Solid rules and Tailwind 4 CSS support.
+- 2026-12-08: `.gitleaks.toml` secret scanning on top of the default gitleaks rules, allowing only local development placeholders.
+- 2026-12-08: lefthook pre-commit hook configuration (`lefthook.yml`) running gitleaks, Biome and rustfmt on staged files.
+- 2026-12-08: GitHub Actions CI with SHA-pinned actions: Rust fmt/clippy/test on the whole workspace including the Tauri desktop crate, cargo-deny, Biome + `nx affected` typecheck/build for the web app on Bun 1.4.5, and a gitleaks history scan.
 - 2026-12-08: API typed configuration from environment (PORT, DATABASE_URL, REDIS_URL, RUST_LOG, OTEL_EXPORTER_OTLP_ENDPOINT) with clear startup errors that never print connection strings.
 - 2026-12-08: API `AppError` type mapping to HTTP JSON errors and GraphQL errors with a stable `code` extension; internal causes are logged, not exposed.
 - 2026-12-08: Database migrations with sqlx, applied at startup; first migration enables pgvector and creates the `app_meta` table.
@@ -45,6 +53,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- 2026-12-08: Replaced the generated Nx Cloud/npm CI workflow with the Bun + Rust workflow above.
+- 2026-12-08: Web GraphQL codegen now reads the schema exported by the Rust API (`services/api/schema.graphql`); the hand-written copy in apps/web was removed.
+- 2026-12-08: Tauri desktop crate formatted with rustfmt (2024 style); all text files renormalized to LF.
 - 2026-12-08: API split into a library plus binaries; graceful shutdown on Ctrl+C/SIGTERM; `/ready` now reports database and Redis status separately.
 - 2026-12-08: GraphQL root query type renamed from `QueryRoot` to `Query`, and `health` gained a `redis` field.
 - 2026-12-08: Web home page reads API health through the typed GraphQL query instead of a raw fetch, with a "Check again" action.
