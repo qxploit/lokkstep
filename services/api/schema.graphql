@@ -1,4 +1,11 @@
 """
+Implement the DateTime<Utc> scalar
+
+The input/output is a string in RFC3339 format.
+"""
+scalar DateTime
+
+"""
 Result of the `health` query.
 """
 type Health {
@@ -16,11 +23,170 @@ type Health {
 	redis: String!
 }
 
+"""
+A scalar that can represent any JSON value.
+"""
+scalar JSON
+
+type Mutation {
+	"""
+	Creates a workspace owned by the viewer.
+	Errors: UNAUTHENTICATED, INVALID_WORKSPACE_NAME.
+	"""
+	createWorkspace(name: String!): Workspace!
+	"""
+	Renames a workspace (owners and admins). The slug does not change.
+	Errors: UNAUTHENTICATED, NOT_FOUND, FORBIDDEN, INVALID_WORKSPACE_NAME.
+	"""
+	renameWorkspace(id: ID!, name: String!): Workspace!
+	"""
+	Changes a member's role. Owners and admins manage members; only
+	owners grant or take away the owner role.
+	Errors: UNAUTHENTICATED, NOT_FOUND, FORBIDDEN, LAST_OWNER.
+	"""
+	updateMemberRole(workspaceId: ID!, userId: ID!, role: WorkspaceRole!): WorkspaceMember!
+	"""
+	Removes a member (owners and admins; only owners remove owners). Any
+	member may remove themselves to leave. Returns true on success.
+	Errors: UNAUTHENTICATED, NOT_FOUND, FORBIDDEN, LAST_OWNER.
+	"""
+	removeMember(workspaceId: ID!, userId: ID!): Boolean!
+}
+
 type Query {
 	"""
-	Reports whether the API and its dependencies are healthy.
+	Reports whether the API and its dependencies are healthy. Public.
 	"""
 	health: Health!
+	"""
+	The signed-in user. Fails with UNAUTHENTICATED without a valid token.
+	"""
+	viewer: Viewer!
+	"""
+	A workspace the viewer belongs to. NOT_FOUND when it does not exist
+	or the viewer is not a member (the two are not distinguished).
+	"""
+	workspace(id: ID!): Workspace!
+}
+
+type Subscription {
+	"""
+	Live events of one workspace (members only; NOT_FOUND otherwise).
+	
+	The stream ends with an UNAUTHENTICATED error when the access token
+	expires (reconnect with a fresh token), and right after the event
+	telling the viewer they were removed from the workspace.
+	"""
+	workspaceEvents(workspaceId: ID!): WorkspaceEvent!
+}
+
+"""
+A Lokkstep user as shown to other members.
+"""
+type User {
+	id: ID!
+	email: String
+	displayName: String!
+}
+
+type Viewer {
+	"""
+	FusionAuth user id.
+	"""
+	id: ID!
+	email: String
+	"""
+	Name to show in the interface.
+	"""
+	displayName: String!
+	"""
+	Platform-wide roles from FusionAuth (e.g. `admin`, `user`), not
+	workspace roles.
+	"""
+	roles: [String!]!
+	"""
+	Workspaces the viewer belongs to, with their role in each.
+	"""
+	workspaces: [ViewerWorkspace!]!
+}
+
+"""
+A workspace in the viewer's list, with the viewer's role in it.
+"""
+type ViewerWorkspace {
+	id: ID!
+	name: String!
+	slug: String!
+	"""
+	The viewer's role in this workspace.
+	"""
+	role: WorkspaceRole!
+}
+
+"""
+A workspace: the container every module's data belongs to.
+"""
+type Workspace {
+	id: ID!
+	name: String!
+	"""
+	Unique, URL-safe, unchanged by renames.
+	"""
+	slug: String!
+	createdAt: DateTime!
+	"""
+	Members with their roles: owners first, then admins, then members.
+	"""
+	members: [WorkspaceMember!]!
+}
+
+"""
+Something that happened in a workspace, pushed in real time.
+"""
+type WorkspaceEvent {
+	"""
+	Event id (UUID v7, time-ordered).
+	"""
+	id: ID!
+	workspaceId: ID
+	"""
+	`workspace.created`, `workspace.renamed`, `member.role_updated` or
+	`member.removed`; more kinds come with new modules.
+	"""
+	kind: String!
+	"""
+	Event details (camelCase JSON, shape depends on `kind`).
+	"""
+	payload: JSON!
+	createdAt: DateTime!
+}
+
+"""
+One member of a workspace.
+"""
+type WorkspaceMember {
+	user: User!
+	role: WorkspaceRole!
+	joinedAt: DateTime!
+}
+
+"""
+Built-in ("system") role of a member inside one workspace. Stored as the
+Postgres enum `workspace_role`.
+"""
+enum WorkspaceRole {
+	"""
+	Full control, including over other owners. Every workspace keeps at least one.
+	"""
+	OWNER
+	"""
+	Manages the workspace and its non-owner members.
+	"""
+	ADMIN
+	"""
+	Uses the workspace.
+	"""
+	MEMBER
 }
 
 """
@@ -31,6 +197,12 @@ directive @include(if: Boolean!) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
 Directs the executor to skip this field or fragment when the `if` argument is true.
 """
 directive @skip(if: Boolean!) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+"""
+Provides a scalar specification URL for specifying the behavior of custom scalar types.
+"""
+directive @specifiedBy(url: String!) on SCALAR
 schema {
 	query: Query
+	mutation: Mutation
+	subscription: Subscription
 }

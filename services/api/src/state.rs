@@ -1,18 +1,58 @@
 //! Shared application state and the dependency checks used by `/ready` and
 //! the GraphQL `health` query.
 
+use std::sync::Arc;
+
 use redis::aio::ConnectionManager;
 use serde::Serialize;
 use sqlx::PgPool;
 
-/// Handles shared by every request. Cheap to clone: both clients are
+use crate::{
+    auth::TokenVerifier,
+    events::EventBroker,
+    permissions::{Authorizer, SystemRoleAuthorizer},
+};
+
+/// Handles shared by every request. Cheap to clone: every field is
 /// reference-counted internally.
-#[derive(Clone, Default)]
+#[derive(Clone)]
 pub struct AppState {
     /// Postgres pool, `None` when `DATABASE_URL` is not set.
     pub db: Option<PgPool>,
     /// Redis connection, `None` when `REDIS_URL` is not set.
     pub redis: Option<ConnectionManager>,
+    /// Access token verifier, `None` when `FUSIONAUTH_CLIENT_ID` is not set
+    /// (every signed-in operation then answers UNAUTHENTICATED).
+    pub auth: Option<Arc<TokenVerifier>>,
+    /// Every authorization decision goes through this.
+    pub authorizer: Arc<dyn Authorizer>,
+    /// Publishes domain events to real-time subscribers.
+    pub events: EventBroker,
+    /// Browser origins allowed to call with cookies (`CORS_ORIGINS`). Also
+    /// checked on WebSocket upgrades, which CORS does not cover.
+    pub allowed_origins: Arc<Vec<String>>,
+}
+
+impl AppState {
+    /// State with the given database and everything else at its default:
+    /// no Redis, no token verifier, local-only events, no allowed origins.
+    pub fn with_database(db: Option<PgPool>) -> Self {
+        Self {
+            authorizer: Arc::new(SystemRoleAuthorizer::new(db.clone())),
+            db,
+            redis: None,
+            auth: None,
+            events: EventBroker::default(),
+            allowed_origins: Arc::new(Vec::new()),
+        }
+    }
+}
+
+impl Default for AppState {
+    /// No dependencies at all; what the HTTP tests use.
+    fn default() -> Self {
+        Self::with_database(None)
+    }
 }
 
 /// Result of probing one dependency.

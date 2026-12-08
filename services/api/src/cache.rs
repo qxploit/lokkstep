@@ -12,7 +12,17 @@ use redis::aio::{ConnectionManager, ConnectionManagerConfig};
 /// pool: the API boots even if Redis is still starting, and `/ready` reports
 /// it as down until it answers.
 pub fn connect_lazy(redis_url: &str) -> anyhow::Result<ConnectionManager> {
-    let client = redis::Client::open(redis_url).context("REDIS_URL is not a valid Redis URL")?;
+    connection_manager(&client(redis_url)?)
+}
+
+/// Parses `REDIS_URL` into a client (no connection yet). The event broker
+/// needs the client itself to open its dedicated pub/sub connection.
+pub fn client(redis_url: &str) -> anyhow::Result<redis::Client> {
+    redis::Client::open(redis_url).context("REDIS_URL is not a valid Redis URL")
+}
+
+/// Lazy connection manager over an existing client.
+pub fn connection_manager(client: &redis::Client) -> anyhow::Result<ConnectionManager> {
     let config = ConnectionManagerConfig::new()
         // Short timeouts so a dead Redis makes `/ready` fail fast instead of hanging.
         .set_connection_timeout(Some(Duration::from_secs(3)))

@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- 2026-12-08: Core (`services/api`) verifies FusionAuth access tokens itself (defense in depth): RS256 only, checks issuer, audience (client id), `exp` and `nbf` (5 s leeway), and requires a non-empty `sub`; reads the token from an `Authorization: Bearer` header or the `lokkstep_session` cookie; jsonwebtoken 12.0.0 (pure-Rust crypto).
+- 2026-12-08: Core JWKS cache for FusionAuth's `/.well-known/jwks.json`: refreshes every 10 minutes, reloads on an unknown `kid` at most once every 30 s, merges concurrent reloads, keeps serving cached keys while FusionAuth is down, keeps at most 32 keys.
+- 2026-12-08: Core settings `FUSIONAUTH_URL`, `FUSIONAUTH_ISSUER`, `FUSIONAUTH_CLIENT_ID` (unset: signed-in operations answer UNAUTHENTICATED with a clear message; health still works) and `CORS_ORIGINS` (default http://localhost:5173).
+- 2026-12-08: Core `Viewer` axum extractor and per-request GraphQL auth session (token checked lazily, at most once per request).
+- 2026-12-08: Migration `20261208120000_workspaces_foundation`: `users` (FusionAuth `sub` as id), `workspaces` (unique URL-safe slug), `workspace_members` (role enum owner/admin/member) and the `domain_events` outbox (UUID v7 ids, JSONB payload).
+- 2026-12-08: User upserted on every authenticated request (`last_seen_at` written at most every 5 minutes); on first sign-in a personal workspace is created with the user as owner, in the same transaction.
+- 2026-12-08: Authorization module: a single `Authorizer` interface (`check(viewer, permission, scope)`) used by every resolver, named `resource:action` permissions mapped from the built-in owner/admin/member roles in one place, and a "keep at least one owner" rule enforced under a workspace row lock.
+- 2026-12-08: GraphQL `viewer`, `workspace(id)`, `createWorkspace`, `renameWorkspace`, `updateMemberRole` and `removeMember`, with stable error codes (UNAUTHENTICATED, FORBIDDEN, NOT_FOUND, INVALID_WORKSPACE_NAME, LAST_OWNER).
+- 2026-12-08: GraphQL subscriptions over WebSocket at `/graphql/ws` (graphql-transport-ws and legacy graphql-ws), authenticated by the cookie or a `connection_init` token; `workspaceEvents(workspaceId)` is members only, ends when the token expires and right after the viewer is removed from the workspace.
+- 2026-12-08: Domain events outbox: every mutation writes its event in the same transaction and publishes it after commit through a Redis pub/sub broker (`lokkstep:events:*`), so events reach subscribers on every core instance; base for a future Kafka relay.
+- 2026-12-08: Core tests (63): token verification with a locally generated RSA key and JWKS, permission and role rules, CORS and WebSocket origin checks, DB integration tests against Postgres when `DATABASE_URL` is set (including concurrent owner demotions), and a two-instance Redis fan-out test when `REDIS_URL` is set.
 - 2026-12-08: Brand directions "Keystone" and "Relay" in `brand/codex/`: SVG logos, symbol, app icon and favicon, 12 product icons, empty-state and onboarding illustrations, social share image, badge card and mini PC front, `tokens.json` (colors with WCAG AA contrast ratios, radii, spacing, shadows, motion, OFL typography), brand guides and offline light and dark previews.
 - 2026-12-08: Gateway AI module (`apps/api/src/ai`) on the Anthropic Claude API with @anthropic-ai/sdk 1.18.0: tiers `default` (claude-opus-5-5, effort medium) and `fast` (claude-sonnet-5-5, effort low), configurable with `AI_MODEL_DEFAULT`, `AI_MODEL_FAST`, `AI_EFFORT_DEFAULT`, `AI_EFFORT_FAST` and `AI_MAX_OUTPUT_TOKENS` (default 16000).
 - 2026-12-08: Gateway `POST /ai/chat` (signed in): streams the reply as Server-Sent Events (`thinking`, `delta`, then `done` with input/output/cache tokens, stop reason, cost estimate and updated quota, or `error`); aborts the upstream request when the client disconnects; prompt caching on the fixed server system prompt and on the conversation; server-side refusal fallback (`server-side-fallback-2026-07-01`, `fallbacks: "default"`).
@@ -100,6 +111,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- 2026-12-08: Core GraphQL schema now has Mutation and Subscription roots plus the `DateTime` and `JSON` scalars; `services/api/schema.graphql` regenerated.
+- 2026-12-08: Core HTTPS clients use rustls with the `ring` provider installed at startup instead of pulling aws-lc-rs.
 - 2026-12-08: `BillingModule` exports `BillingDatabase` so the AI module can read the user's plan.
 - 2026-12-08: App session helper `refreshSession` is exported; the assistant refreshes an expired session once before giving up.
 - 2026-12-08: Root and `apps/api` `.env.example` list `ANTHROPIC_API_KEY` (placeholder), the AI model and effort settings, and the placeholder quotas.
@@ -139,6 +152,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- 2026-12-08: Core CORS is an explicit allowlist from `CORS_ORIGINS` with credentials, replacing the permissive CORS; wildcards are rejected at startup.
+- 2026-12-08: Core refuses WebSocket upgrades whose `Origin` is not allowlisted (prevents cross-site WebSocket hijacking with the session cookie).
+- 2026-12-08: Core only accepts the session cookie on GET/HEAD or JSON requests (CSRF guard against cross-site form posts); Bearer tokens are unaffected.
+- 2026-12-08: Non-members asking for a workspace get NOT_FOUND, the same answer as for a missing workspace, so workspace ids cannot be probed.
 - 2026-12-08: Without `ANTHROPIC_API_KEY` (or without `DATABASE_URL` for metering) every `/ai` route answers 503 before authentication and the gateway still boots; the key is passed only explicitly to the SDK and is never logged.
 - 2026-12-08: Clients cannot send `system`-role messages or replace the server system prompt; their optional instructions are appended after it and cannot override it; replies are rendered as plain text in the app.
 - 2026-12-08: Anthropic receives only a SHA-256 hash of the user id in `metadata.user_id`; Claude API errors are mapped to stable codes without exposing credentials.

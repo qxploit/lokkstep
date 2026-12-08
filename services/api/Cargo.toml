@@ -11,7 +11,7 @@ default-run = "lokkstep-api"
 
 [dependencies]
 tokio = { workspace = true }
-axum = { workspace = true }
+axum = { workspace = true, features = ["ws"] }
 async-graphql = { workspace = true }
 async-graphql-axum = { workspace = true }
 sqlx = { workspace = true }
@@ -27,10 +27,19 @@ opentelemetry = { workspace = true }
 opentelemetry_sdk = { workspace = true }
 opentelemetry-otlp = { workspace = true }
 tracing-opentelemetry = { workspace = true }
+uuid = { workspace = true }
+chrono = { workspace = true }
+futures-util = { workspace = true }
+async-stream = { workspace = true }
+jsonwebtoken = { workspace = true }
+reqwest = { workspace = true }
+rustls = { workspace = true }
 
 [dev-dependencies]
 tower = { workspace = true }
 http-body-util = { workspace = true }
+rsa = { workspace = true }
+base64 = { workspace = true }
 
 # Writes the GraphQL SDL to services/api/schema.graphql for the web codegen.
 [[bin]]

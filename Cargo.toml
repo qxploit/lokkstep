@@ -16,9 +16,10 @@ publish = false
 [workspace.dependencies]
 tokio = { version = "1", features = ["full"] }
 axum = "0.8"
-async-graphql = "7"
+# `chrono` maps chrono date-times to the GraphQL `DateTime` scalar.
+async-graphql = { version = "7", features = ["chrono"] }
 async-graphql-axum = "7"
-sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "macros", "migrate"] }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "macros", "migrate", "uuid", "chrono", "json"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tower-http = { version = "0.6", features = ["cors", "trace"] }
@@ -41,3 +42,29 @@ tracing-opentelemetry = "0.34"
 # Test-only: drives an axum Router in memory without opening a socket.
 tower = { version = "0.5", features = ["util"] }
 http-body-util = "0.1"
+# Ids (UUID v7: time-ordered, so new rows land at the end of btree indexes).
+uuid = { version = "1", features = ["v4", "v7", "serde"] }
+# Timestamps read from Postgres `timestamptz` columns and shown in GraphQL.
+chrono = { version = "0.4", default-features = false, features = ["std", "clock", "serde"] }
+# Stream helpers for GraphQL subscriptions and the Redis pub/sub listener.
+futures-util = "0.3"
+async-stream = "0.3"
+# Access token verification (RS256). `rust_crypto` is the pure-Rust backend:
+# no C toolchain needed on Windows, no OpenSSL (banned in deny.toml).
+jsonwebtoken = { version = "12", features = ["rust_crypto"] }
+# HTTP client for FusionAuth's JWKS endpoint. `rustls-no-provider` keeps TLS
+# on rustls with the `ring` crypto provider below (the same provider sqlx
+# already uses), instead of pulling aws-lc-rs and its C build.
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+# Test-only: generates throwaway RSA keys to sign tokens in unit tests.
+rsa = { version = "0.9", features = ["pem", "getrandom"] }
+base64 = "0.22"
+
+# RSA key generation in tests (a throwaway signing key per test run) takes
+# many seconds unoptimised; optimising just these crates makes it near
+# instant without slowing down the rest of the debug build.
+[profile.dev.package.num-bigint-dig]
+opt-level = 3
+[profile.dev.package.rsa]
+opt-level = 3

@@ -25,6 +25,21 @@ pub enum AppError {
     #[error("{0}")]
     BadRequest(String),
 
+    /// Input broke a business rule. `code` is a stable, specific code such as
+    /// `INVALID_WORKSPACE_NAME` or `LAST_OWNER` that clients can branch on;
+    /// `message` explains it in plain words (HTTP 400).
+    #[error("{message}")]
+    Validation { code: &'static str, message: String },
+
+    /// No valid access token: missing, expired, badly signed, or the server
+    /// cannot check tokens at all. The message says which (HTTP 401).
+    #[error("{0}")]
+    Unauthenticated(String),
+
+    /// The caller is signed in but not allowed to do this (HTTP 403).
+    #[error("{0}")]
+    Forbidden(String),
+
     /// A dependency the request needs is not configured or not reachable (HTTP 503).
     #[error("{0}")]
     Unavailable(String),
@@ -47,7 +62,9 @@ impl AppError {
     pub fn status(&self) -> StatusCode {
         match self {
             Self::NotFound(_) => StatusCode::NOT_FOUND,
-            Self::BadRequest(_) => StatusCode::BAD_REQUEST,
+            Self::BadRequest(_) | Self::Validation { .. } => StatusCode::BAD_REQUEST,
+            Self::Unauthenticated(_) => StatusCode::UNAUTHORIZED,
+            Self::Forbidden(_) => StatusCode::FORBIDDEN,
             Self::Unavailable(_) => StatusCode::SERVICE_UNAVAILABLE,
             Self::Database(_) | Self::Redis(_) | Self::Internal(_) => {
                 StatusCode::INTERNAL_SERVER_ERROR
@@ -61,6 +78,9 @@ impl AppError {
         match self {
             Self::NotFound(_) => "NOT_FOUND",
             Self::BadRequest(_) => "BAD_REQUEST",
+            Self::Validation { code, .. } => code,
+            Self::Unauthenticated(_) => "UNAUTHENTICATED",
+            Self::Forbidden(_) => "FORBIDDEN",
             Self::Unavailable(_) => "UNAVAILABLE",
             Self::Database(_) | Self::Redis(_) | Self::Internal(_) => "INTERNAL",
         }
@@ -70,7 +90,12 @@ impl AppError {
     /// by a generic sentence; the real cause is logged by [`Self::log`].
     pub fn public_message(&self) -> String {
         match self {
-            Self::NotFound(msg) | Self::BadRequest(msg) | Self::Unavailable(msg) => msg.clone(),
+            Self::NotFound(msg)
+            | Self::BadRequest(msg)
+            | Self::Validation { message: msg, .. }
+            | Self::Unauthenticated(msg)
+            | Self::Forbidden(msg)
+            | Self::Unavailable(msg) => msg.clone(),
             Self::Database(_) | Self::Redis(_) | Self::Internal(_) => {
                 "internal server error".to_string()
             }
@@ -132,6 +157,34 @@ mod tests {
         let body = body_json(response).await;
         assert_eq!(body["error"]["code"], "INTERNAL");
         assert_eq!(body["error"]["message"], "internal server error");
+    }
+
+    #[tokio::test]
+    async fn auth_errors_map_to_401_and_403() {
+        let response = AppError::Unauthenticated("sign in".into()).into_response();
+        assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
+        assert_eq!(
+            body_json(response).await["error"]["code"],
+            "UNAUTHENTICATED"
+        );
+        let response = AppError::Forbidden("no".into()).into_response();
+        assert_eq!(response.status(), StatusCode::FORBIDDEN);
+        assert_eq!(body_json(response).await["error"]["code"], "FORBIDDEN");
+    }
+
+    #[test]
+    fn validation_errors_keep_their_specific_code() {
+        let error = AppError::Validation {
+            code: "LAST_OWNER",
+            message: "a workspace needs an owner".into(),
+        };
+        assert_eq!(error.status(), StatusCode::BAD_REQUEST);
+        let extended = error.extend();
+        assert_eq!(extended.message, "a workspace needs an owner");
+        assert_eq!(
+            extended.extensions.expect("extensions are set").get("code"),
+            Some(&async_graphql::Value::from("LAST_OWNER"))
+        );
     }
 
     #[test]

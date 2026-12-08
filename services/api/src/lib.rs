@@ -4,14 +4,20 @@
 //! build on these modules, and integration tests in `tests/` drive the same
 //! router through [`routes::app`] without opening a socket.
 
+pub mod accounts;
+pub mod auth;
 pub mod cache;
 pub mod config;
 pub mod db;
 pub mod error;
+pub mod events;
 pub mod graphql;
+pub mod permissions;
 pub mod routes;
 pub mod state;
 pub mod telemetry;
+pub mod tls;
+pub mod workspaces;
 
 pub use error::AppError;
 pub use state::AppState;
