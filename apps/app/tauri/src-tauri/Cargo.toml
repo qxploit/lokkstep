@@ -23,3 +23,48 @@ serde_json = { workspace = true }
 log = "0.4"
 tauri = { version = "2.13.0" }
 tauri-plugin-log = "2"
+# --- On-device AI runtime (src/ai_local, see AI_LOCAL.md) -------------------
+# Streams model downloads to disk. `stream` gives `bytes_stream()`; TLS goes
+# through rustls with the `ring` provider installed at startup (no aws-lc-rs).
+reqwest = { workspace = true, features = ["stream"] }
+rustls = { workspace = true }
+futures-util = { workspace = true }
+tokio = { workspace = true }
+# SHA-256 of downloaded model files.
+sha2 = "0.10"
+thiserror = { workspace = true }
+uuid = { workspace = true }
+# llama.cpp bindings: runs GGUF models on CPU, Metal, CUDA, Vulkan or ROCm.
+# Optional so the shell still builds without a C++ toolchain
+# (`--no-default-features`); the `ai-*` features below turn it on.
+llama-cpp-2 = { version = "=0.1.161", optional = true }
+# Raw constants (GGUF value types) the safe wrapper does not re-export.
+# Same version as llama-cpp-2, so nothing extra is built.
+llama-cpp-sys-2 = { version = "=0.1.161", optional = true }
+
+# Windows hardware detection: DXGI lists GPUs with their dedicated VRAM, and
+# GlobalMemoryStatusEx gives total RAM. Same `windows` version Tauri uses.
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+    "Win32_Graphics_Dxgi",
+    "Win32_System_SystemInformation",
+] }
+
+[dev-dependencies]
+tempfile = "3"
+
+# Inference backends. Exactly one engine (llama.cpp) is linked; these pick the
+# accelerator it is compiled for. Each GPU feature also keeps the CPU path,
+# so a build always runs even when the GPU is missing at runtime.
+#   ai-cpu    : CPU only (default, builds everywhere with CMake + a C++ compiler)
+#   ai-metal  : Apple GPUs (macOS / iOS)
+#   ai-cuda   : NVIDIA GPUs, needs the CUDA toolkit at build time
+#   ai-vulkan : any Vulkan GPU (NVIDIA, AMD, Intel), needs the Vulkan SDK at build time
+#   ai-rocm   : AMD GPUs through ROCm/HIP, needs ROCm at build time
+[features]
+default = ["ai-cpu"]
+ai-cpu = ["dep:llama-cpp-2", "dep:llama-cpp-sys-2"]
+ai-metal = ["ai-cpu", "llama-cpp-2/metal"]
+ai-cuda = ["ai-cpu", "llama-cpp-2/cuda"]
+ai-vulkan = ["ai-cpu", "llama-cpp-2/vulkan"]
+ai-rocm = ["ai-cpu", "llama-cpp-2/rocm"]

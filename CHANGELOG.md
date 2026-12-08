@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- 2026-12-08: On-device AI runtime in the desktop app (`apps/app/tauri/src-tauri/src/ai_local`): runs GGUF chat models locally through llama.cpp (llama-cpp-2 0.1.161) on the CPU, with cargo features `ai-cpu` (default), `ai-metal`, `ai-cuda`, `ai-vulkan` and `ai-rocm` for Apple, NVIDIA, AMD and other GPUs; impossible feature/target combinations fail at compile time.
+- 2026-12-08: Hardware detection for local AI: GPUs with vendor and dedicated memory (Windows DXGI, macOS sysctl, Linux sysfs + nvidia-smi), total RAM, CPU name and SIMD features (AVX2/AVX-512/NEON), plus a backend recommendation with maximum model sizes, thread count and a rebuild hint when the build lacks the best backend.
+- 2026-12-08: Built-in catalog of eight permissively licensed GGUF chat models (Apache-2.0 / MIT, 0.5 GB to 5 GB), each pinned to a repository commit with its exact size and SHA-256.
+- 2026-12-08: Model manager: downloads only on explicit request into the app data dir, resumes partial downloads with HTTP Range, verifies SHA-256 before installing, lists and deletes models.
+- 2026-12-08: Local inference engine on a dedicated thread: one model loaded at a time, GPU layer offload sized from free VRAM, context size from available memory, chat template read from the model, streaming tokens and cancellation.
+- 2026-12-08: Tauri commands `ai_local_hardware`, `ai_local_models`, `ai_local_download_model`, `ai_local_delete_model`, `ai_local_load_model`, `ai_local_unload_model`, `ai_local_chat` and `ai_local_cancel`, and events `ai-local://token`, `ai-local://done`, `ai-local://error` and `ai-local://download-progress`, allowed for the main window through the `ai-local` permission set.
+- 2026-12-08: `apps/app/tauri/src-tauri/AI_LOCAL.md`: engine choice, backend features and build requirements, backend selection rules, model catalog and the TypeScript command/event contract.
+- 2026-12-08: Tests for hardware parsing, backend selection, memory planning, catalog validation, SHA-256, resumed downloads and UTF-8 token streaming, plus an ignored end-to-end generation test (`LOKKSTEP_TEST_GGUF`); measured 64.6 tokens/s on CPU (i5-11400F, Qwen2.5 0.5B Q4_K_M). GPU backends are not verified yet.
 - 2026-12-08: Core (`services/api`) verifies FusionAuth access tokens itself (defense in depth): RS256 only, checks issuer, audience (client id), `exp` and `nbf` (5 s leeway), and requires a non-empty `sub`; reads the token from an `Authorization: Bearer` header or the `lokkstep_session` cookie; jsonwebtoken 12.0.0 (pure-Rust crypto).
 - 2026-12-08: Core JWKS cache for FusionAuth's `/.well-known/jwks.json`: refreshes every 10 minutes, reloads on an unknown `kid` at most once every 30 s, merges concurrent reloads, keeps serving cached keys while FusionAuth is down, keeps at most 32 keys.
 - 2026-12-08: Core settings `FUSIONAUTH_URL`, `FUSIONAUTH_ISSUER`, `FUSIONAUTH_CLIENT_ID` (unset: signed-in operations answer UNAUTHENTICATED with a clear message; health still works) and `CORS_ORIGINS` (default http://localhost:5173).
@@ -111,6 +119,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- 2026-12-08: The desktop crate's `build.rs` declares the app commands so each needs an explicit capability permission; `capabilities/default.json` grants the `ai-local` set to the main window.
 - 2026-12-08: Core GraphQL schema now has Mutation and Subscription roots plus the `DateTime` and `JSON` scalars; `services/api/schema.graphql` regenerated.
 - 2026-12-08: Core HTTPS clients use rustls with the `ring` provider installed at startup instead of pulling aws-lc-rs.
 - 2026-12-08: `BillingModule` exports `BillingDatabase` so the AI module can read the user's plan.
