@@ -14,6 +14,7 @@ import { queryClient } from './lib/query-client'
 
 // Pages are loaded on demand so the first screen downloads less code.
 const HomePage = lazy(() => import('./pages/HomePage'))
+const AssistantPage = lazy(() => import('./pages/AssistantPage'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
 const BillingPage = lazy(() => import('./pages/BillingPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
@@ -25,6 +26,7 @@ export default function App() {
         <SessionGate>
           <Router root={AppShell}>
             <Route path="/" component={HomePage} />
+            <Route path="/assistant" component={AssistantPage} />
             <Route path="/settings" component={SettingsPage} />
             <Route path="/settings/billing" component={BillingPage} />
             {/* Catch-all: any path not matched above. */}

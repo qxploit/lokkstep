@@ -18,6 +18,7 @@ type NavigationLink = {
 
 const navigationLinks: NavigationLink[] = [
   { href: '/', label: 'Home', exact: true },
+  { href: '/assistant', label: 'Assistant' },
   // Exact, so Settings is not highlighted together with Billing (/settings/billing).
   { href: '/settings', label: 'Settings', exact: true },
   { href: '/settings/billing', label: 'Billing' },

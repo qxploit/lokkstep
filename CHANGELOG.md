@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- 2026-12-08: Gateway AI module (`apps/api/src/ai`) on the Anthropic Claude API with @anthropic-ai/sdk 1.18.0: tiers `default` (claude-opus-5-5, effort medium) and `fast` (claude-sonnet-5-5, effort low), configurable with `AI_MODEL_DEFAULT`, `AI_MODEL_FAST`, `AI_EFFORT_DEFAULT`, `AI_EFFORT_FAST` and `AI_MAX_OUTPUT_TOKENS` (default 16000).
+- 2026-12-08: Gateway `POST /ai/chat` (signed in): streams the reply as Server-Sent Events (`thinking`, `delta`, then `done` with input/output/cache tokens, stop reason, cost estimate and updated quota, or `error`); aborts the upstream request when the client disconnects; prompt caching on the fixed server system prompt and on the conversation; server-side refusal fallback (`server-side-fallback-2026-07-01`, `fallbacks: "default"`).
+- 2026-12-08: Gateway `GET /ai/usage`: this month's tokens, quota, remaining tokens, request count and estimated cost for the user's plan.
+- 2026-12-08: `ai` Postgres schema (Drizzle) with table `usage_events` (user, model, tier, input/output/cache-write/cache-read tokens, cost estimate in micro-USD, stop reason, aborted, created_at); scripts `db:generate:ai`, `db:migrate:ai`, `db:migrate:billing`; `db:migrate` now applies billing then ai.
+- 2026-12-08: Per-plan monthly token quotas (`AI_QUOTA_FREE_TOKENS`, `AI_QUOTA_PRO_TOKENS`, `AI_QUOTA_BUSINESS_TOKENS`, `AI_QUOTA_MAX_TOKENS`; placeholder values 50K / 2M / 5M / 20M, not decided), checked before every Claude call using the user's plan from the billing tables; 429 `ai_quota_exhausted` with plan, quota, usage and reset date.
+- 2026-12-08: App Assistant page `/assistant` (sidebar link): streaming chat (fetch + SSE reader, credentials included), Stop button, Escape to stop, Enter to send, Shift+Enter for a new line, model choice (best quality / faster), usage and quota bar, "AI not configured yet" state on 503 and "Monthly quota used up" state on 429.
+- 2026-12-08: App `AiProvider` interface (`apps/app/src/lib/ai`) with the `ServerAiProvider` implementation, ready for an on-device `LocalAiProvider` and a hybrid router.
+- 2026-12-08: Vitest tests for the AI module with a mocked Anthropic client: streaming relay, client abort cancels upstream, quota enforcement, paid-plan quota, 503 without key or database, usage recording with cost estimate, upstream error mapping before and after the stream starts.
 - 2026-12-08: Implementation specs in `docs/specs/`: `README.md` (shared conventions: ids, timestamps, soft delete, event naming, cursor pagination, error codes, mention tokens), `01-rbac-positions.md` (permission catalog, system and custom roles, scoped role assignments to users, groups, positions and departments, departments and positions with reporting lines, access resolution with caching, audit log, access explanations), `02-tasks-projects.md` (projects, workflows, tasks, sub-tasks, relations, comments, activity, list/board/calendar and saved views, notifications inbox, task-from-source hook) and `03-chat.md` (channels, DMs, threads, reactions, edit history, attachments, read state, typing and presence, search hook, message to task, bots and agents), each with Postgres DDL, GraphQL schema, permissions, events, UI, edge cases, test plan and task list.
 - 2026-12-08: Architecture documentation: `docs/architecture/README.md` (system diagram, ports, Postgres schema ownership, sign-in, refresh, GraphQL, checkout and webhook flows), eight architecture decision records in `docs/architecture/adr/`, a local development guide, and `CONTRIBUTING.md` (commits and changelog, code style, checks, hooks, migrations, secrets).
 - 2026-12-08: Gateway billing module (`apps/api/src/billing`): Stripe Checkout for per-seat subscriptions and one-time purchases, Customer Portal, Stripe Tax (`automatic_tax`, required billing address saved on the customer, tax ID collection), with stripe 23.2.0 pinned to API version 2026-11-18.endive.
@@ -91,6 +99,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- 2026-12-08: `BillingModule` exports `BillingDatabase` so the AI module can read the user's plan.
+- 2026-12-08: App session helper `refreshSession` is exported; the assistant refreshes an expired session once before giving up.
+- 2026-12-08: Root and `apps/api` `.env.example` list `ANTHROPIC_API_KEY` (placeholder), the AI model and effort settings, and the placeholder quotas.
 - 2026-12-08: The gateway is created with `rawBody: true` so webhook signatures are checked on the exact bytes received.
 - 2026-12-08: `.env.example` and `apps/api/.env.example` list `STRIPE_API_KEY`, `STRIPE_WEBHOOK_SECRET`, `APP_URL` and the gateway's `DATABASE_URL` (placeholders only).
 - 2026-12-08: The Settings sidebar link now matches only `/settings` exactly; Billing has its own link.
@@ -127,6 +138,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- 2026-12-08: Without `ANTHROPIC_API_KEY` (or without `DATABASE_URL` for metering) every `/ai` route answers 503 before authentication and the gateway still boots; the key is passed only explicitly to the SDK and is never logged.
+- 2026-12-08: Clients cannot send `system`-role messages or replace the server system prompt; their optional instructions are appended after it and cannot override it; replies are rendered as plain text in the app.
+- 2026-12-08: Anthropic receives only a SHA-256 hash of the user id in `metadata.user_id`; Claude API errors are mapped to stable codes without exposing credentials.
 - 2026-12-08: Billing uses a restricted Stripe key read from the environment and never logged; without a key or database every `/billing` route answers 503 and the gateway still starts.
 - 2026-12-08: Webhooks are refused (400) without a valid Stripe signature, and each Stripe event is applied at most once (event id stored in the same transaction as its changes).
 - 2026-12-08: Checkout accepts only the catalog's lookup keys, so a client cannot buy an arbitrary price on the Stripe account.

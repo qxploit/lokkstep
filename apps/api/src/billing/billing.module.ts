@@ -27,5 +27,7 @@ import { createStripeClient, STRIPE_CLIENT } from './stripe-client.js'
     BillingService,
     BillingWebhookService,
   ],
+  // The AI module reads the user's plan from the billing tables.
+  exports: [BillingDatabase],
 })
 export class BillingModule {}

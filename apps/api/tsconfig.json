@@ -24,5 +24,11 @@
     "strictPropertyInitialization": false,
     "types": ["vitest/globals", "node"]
   },
-  "include": ["src/**/*.ts", "scripts/**/*.ts", "vitest.config.ts", "drizzle.config.ts"]
+  "include": [
+    "src/**/*.ts",
+    "scripts/**/*.ts",
+    "vitest.config.ts",
+    "drizzle.config.ts",
+    "drizzle.ai.config.ts"
+  ]
 }

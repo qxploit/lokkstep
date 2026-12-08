@@ -32,7 +32,7 @@ async function fetchMe(): Promise<SignedInUser | null> {
 }
 
 /** POST {auth}/refresh: asks for a new access token. True when it worked. */
-async function refreshSession(): Promise<boolean> {
+export async function refreshSession(): Promise<boolean> {
   try {
     const response = await fetch(`${AUTH_URL}/refresh`, { method: 'POST', credentials: 'include' })
     return response.ok

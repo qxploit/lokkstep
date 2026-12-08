@@ -15,10 +15,14 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "bun scripts/migrate-billing.ts",
+    "db:migrate": "bun scripts/migrate-billing.ts && bun scripts/migrate-ai.ts",
+    "db:migrate:billing": "bun scripts/migrate-billing.ts",
+    "db:generate:ai": "drizzle-kit generate --config drizzle.ai.config.ts",
+    "db:migrate:ai": "bun scripts/migrate-ai.ts",
     "stripe:seed": "bun scripts/stripe-seed.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.18.0",
     "@nestjs/common": "12.6.3",
     "@nestjs/config": "12.1.1",
     "@nestjs/core": "12.6.3",
