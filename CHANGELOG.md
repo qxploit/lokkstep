@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- 2026-12-09: Access control (RBAC, spec 01): permission catalog declared per module as named `resource:action` handles and synced to Postgres at startup; system roles (owner, admin, member, team lead and member, project lead, member and viewer, task collaborator, channel admin, member and reader) and custom roles with an escalation rule and scope checks; role assignments to users, groups, positions and departments at workspace, team, project or resource scope, with expiry.
+- 2026-12-09: Access engine `RbacAuthorizer`: principal expansion (user, groups, held positions, departments and their ancestors), privacy rule for private projects and conversations, implicit membership roles, a cache stamped with Postgres epochs and invalidated through the event bus, "why does X have access" explanations, a sweeper for expiries and scheduled holdings.
+- 2026-12-09: Organisation: groups and teams, departments, positions with reporting lines and holders over time; append-only access audit log and `authz.*` domain events; GraphQL `RbacQuery`, `RbacMutation` and `RbacSubscription` (`myAccessChanged`, `accessAdminEvents`); migration `20261209000000_access_rbac_and_org`.
+- 2026-12-09: Tasks and projects (spec 02): projects with members, workflows of statuses and transitions, tasks with `KEY-123` identifiers that survive moves and key renames, assignees, labels, relations with cycle checks, sub-tasks, comments with revisions and reactions, activity, filters, saved views and pins, keyset pagination; migration `20261209010000_tasks_projects`.
+- 2026-12-09: Shared notifications inbox with per-kind preferences, due-soon and overdue reminders and snoozes; shared rich text tokens (`richtext.rs`: mentions, entity links, plain identifiers turned into task links); GraphQL `TasksQuery`, `TasksMutation` and `TasksSubscription`.
+- 2026-12-09: Chat (spec 03): public and private channels, DMs and group DMs, messages with idempotent sends, threads, edits with history, soft deletes, reactions, pins, mentions, read state and unread mention counters, typing and presence through Redis; migration `20261209020000_chat`.
+- 2026-12-09: Chat attachments behind an `ObjectStore` trait with a local disk backend and signed URLs, Postgres full-text message search behind a `MessageSearch` trait, bots and AI agents as users with tokens and signed webhook deliveries with retries; GraphQL `ChatQuery`, `ChatMutation` and `ChatSubscription`.
+- 2026-12-09: Integration of access, tasks and chat: projects, tasks and channels are scopes of the access engine (resolvers, `project_members` and `channel_members` as implicit roles, team content checks), so role assignments on a project, a task, a channel or a team really apply; projects and channels can belong to a team (`project:create` / `channel:create_*` on the team); migration `20261209030000_integration` adds the foreign keys from `projects.team_id` and `channels.team_id` to teams.
+- 2026-12-09: Chat notifications (`chat.mentioned`, `chat.dm`, `chat.thread_reply`) land in the shared inbox with their own preferences; `Notification.subject` can be a message or a conversation.
 - 2026-12-09: `packages/ui` (`@lokkstep/ui`): Keystone SolidJS component library on Kobalte (buttons, inputs, selects, checkboxes, switches, radio groups, dialogs, popovers, tooltips, menus, tabs, segmented control, badges, tag chips, avatars, cards, toasts, skeletons, spinners, Kbd, empty states, dense list rows, icon rail and section panel primitives, command palette) with the 36 Keystone icons generated from `brand/keystone/icons`, IBM Plex Sans and Mono fonts (@fontsource 5.3.0).
 - 2026-12-09: App shell redesign: icon rail, section panel and dense content area on every signed-in route; command palette (Ctrl/Cmd+K) for navigation, theme switch and sign out; system, dark and light themes stored locally.
 - 2026-12-09: App `/inbox` demo with fictional sample messages (search, filters, favorites, in-memory drafts) clearly labelled as sample data, and a hidden `/design` gallery of every component in dark and light.
@@ -25,11 +34,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- 2026-12-09: `Permission` is a named handle instead of an enum (phase 1 spellings kept as constants); each module declares its permissions once next to its code (`tasks/permissions.rs`, `chat/permissions.rs`) with singular names: `project:*`, `task:*`, `comment:moderate`, `label:manage`, `view:share`, `channel:*`, `message:pin`, `message:moderate`, `dm:create`, `attachment:upload`, `bot:manage`.
+- 2026-12-09: The GraphQL root types are merged objects (core, access, tasks and chat parts); chat reactions use the shared `ReactionGroup` type (`viewerReacted`, `users`) instead of a chat-only one with the same name.
+- 2026-12-09: Conflicts answer HTTP 409 with `AppError::Conflict` (`VERSION_CONFLICT`, `PROJECT_KEY_TAKEN`, `LABEL_NAME_TAKEN`, `RELATION_EXISTS`, `CHANNEL_NAME_TAKEN`) and chat rate limits answer HTTP 429 with `AppError::RateLimited`.
+- 2026-12-09: Chat mention parsing uses the shared rich text parser, which now ignores tokens inside inline code and fenced code blocks for every module.
+- 2026-12-09: `workspaceEvents` no longer forwards chat events, which have their own access-checked streams.
 - 2026-12-09: Home, Settings, Billing, Assistant and 404 pages rebuilt with `@lokkstep/ui` on the Keystone tokens; the old app Button component removed.
 - 2026-12-09: App compiler aligned on the workspace TypeScript 6.0.3 (Nx project graph failed with TypeScript 7).
 - 2026-12-09: Dense list rows use fixed sender and time columns so subjects line up across rows.
 - 2026-12-09: Auth front sign-in restyled with the Keystone tokens: logo, raised card, amber Continue button with icon, signed-in and error states, ambient glow; route handlers untouched.
 - 2026-12-09: Website honesty pass: the workspace modules (tasks, chat, docs, email, calendar, CRM, search), mobile on-device AI and every journey step are labelled Coming soon, since only accounts, billing and the AI assistant are available today.
+
+### Security
+
+- 2026-12-09: Private projects, private channels, DMs and group DMs only take grants made on them: workspace owners and admins do not read them unless they are members, and manage them only through `project:manage_any` / `channel:manage_any` (archive, members, never content). Outsiders get NOT_FOUND, never FORBIDDEN.
+- 2026-12-09: Membership changes in projects and channels are audited (`membership.granted` / `membership.revoked`) and move the member's cache epoch in the same transaction, so a removed member loses access on their next request.
+- 2026-12-09: The phase 1 `SystemRoleAuthorizer` fallback answers "no visibility" for anything narrower than a workspace, so it can never open a private project or channel.
 
 ## [0.1.0] - 2026-12-08
 
