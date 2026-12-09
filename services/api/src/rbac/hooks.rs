@@ -1,13 +1,16 @@
-//! Hooks the workspace module calls inside its own transactions, so access
+//! Hooks the workspace (and tasks and chat) modules call inside its own transactions, so access
 //! data stays consistent with membership and every change is audited.
 //!
 //! - [`on_member_removed`]: before the `workspace_members` row is deleted
 //!   (its foreign keys would silently cascade), revoke the member's direct
 //!   assignments, end their holdings and remove them from groups, with an
 //!   audit entry for each;
-//! - [`on_workspace_role_changed`]: audits a change of built-in role.
+//! - [`on_workspace_role_changed`]: audits a change of built-in role;
+//! - [`on_module_membership_changed`]: called by the tasks and chat modules
+//!   when project or channel membership rows change (audit and cache epoch).
 //!
-//! Both return a [`ChangeSet`] the caller publishes after its commit.
+//! [`on_member_removed`] returns a [`ChangeSet`] the caller publishes after
+//! its commit.
 
 use serde_json::json;
 use sqlx::PgConnection;
@@ -144,4 +147,65 @@ pub async fn on_workspace_role_changed(
         .details(json!({ "from": from, "to": to }))
         .write(connection, workspace_id)
         .await
+}
+
+/// One change of a module membership row that acts as an implicit system
+/// role (spec 01, 7.3): a project member (`project_lead`, `project_member`,
+/// `project_viewer`) or a channel member (`channel_admin`,
+/// `channel_member`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ModuleMembershipChange {
+    pub user_id: String,
+    /// System role the row gave before the change (`None`: not a member).
+    pub before: Option<&'static str>,
+    /// System role it gives after the change (`None`: removed).
+    pub after: Option<&'static str>,
+}
+
+/// Called by the tasks and chat modules inside the transaction that writes
+/// `project_members` or `channel_members`: audits every implicit role given
+/// or taken (`membership.granted` / `membership.revoked`) and moves the
+/// affected members' cache epoch, so the engine reloads their grants on
+/// their next check (the epoch commits with the membership change).
+///
+/// `scope` is the project or channel; `resource_type` is set for resource
+/// scopes (`Some("channel")`). Unchanged rows (same role before and after)
+/// are skipped.
+pub async fn on_module_membership_changed(
+    connection: &mut PgConnection,
+    workspace_id: Uuid,
+    scope: ScopeKey,
+    resource_type: Option<&str>,
+    changes: &[ModuleMembershipChange],
+    actor_user_id: Option<&str>,
+) -> Result<(), AppError> {
+    let mut touched = Vec::new();
+    for change in changes.iter().filter(|c| c.before != c.after) {
+        let entries = [
+            (actions::MEMBERSHIP_REVOKED, change.before),
+            (actions::MEMBERSHIP_GRANTED, change.after),
+        ];
+        for (action, role_key) in entries {
+            let Some(role_key) = role_key else { continue };
+            AuditEntry::new(action, actor_user_id)
+                .target(&change.user_id)
+                .role_key(role_key)
+                .principal(&PrincipalRef::User(change.user_id.clone()))
+                .scope(scope, resource_type)
+                .write(&mut *connection, workspace_id)
+                .await?;
+        }
+        touched.push(change.user_id.as_str());
+    }
+    if !touched.is_empty() {
+        sqlx::query(
+            "UPDATE workspace_members SET authz_epoch = authz_epoch + 1
+              WHERE workspace_id = $1 AND user_id = ANY($2)",
+        )
+        .bind(workspace_id)
+        .bind(&touched)
+        .execute(&mut *connection)
+        .await?;
+    }
+    Ok(())
 }

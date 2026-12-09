@@ -1,26 +1,26 @@
 //! The permission catalog: every permission of every module, declared in
 //! code.
 //!
-//! Each module declares its permissions in its own file below
-//! (`catalog/<module>.rs`): named constants such as [`tasks::TASK_VIEW`]
-//! and a `PERMISSIONS` slice of [`PermissionDef`] describing them. [`all`]
-//! concatenates the slices in a fixed order. At startup the catalog is
+//! Each module declares its permissions once, in its own file: named
+//! constants such as [`tasks::TASK_VIEW`] and a `PERMISSIONS` slice of
+//! [`PermissionDef`] describing them. The workspace and access modules live
+//! in `catalog/<module>.rs`; tasks and chat declare theirs next to their
+//! code (`crate::tasks::permissions`, `crate::chat::permissions`) and are
+//! re-exported here under the same short names. [`all`] concatenates the
+//! slices in a fixed order. At startup the catalog is
 //! written to the `permissions` table ([`crate::rbac::sync`]) so roles can
 //! reference permissions with a foreign key.
 //!
 //! Every permission also gets a dense index (position in the catalog sorted
 //! by name) so a set of permissions is a fixed-size bitset
 //! ([`crate::rbac::PermissionSet`]).
-//!
-//! The tasks and chat permissions are declared here already because the
-//! system roles (team and project leads, channel admins...) reference them;
-//! those modules may move their file next to their code later without
-//! changing any name.
 
 pub mod access;
 pub mod chat;
-pub mod tasks;
 pub mod workspace;
+
+/// The tasks module's permissions, declared next to its code.
+pub use crate::tasks::permissions as tasks;
 
 use std::{collections::HashMap, sync::OnceLock};
 

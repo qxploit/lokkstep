@@ -298,9 +298,12 @@ pub async fn require(
 }
 
 /// Phase 1 policy: permissions come only from the viewer's built-in role in
-/// the workspace (`workspace_members.role`), whatever the scope inside it.
-/// Kept as a minimal fallback and for tests; the server uses
-/// [`RbacAuthorizer`].
+/// the workspace (`workspace_members.role`). Kept as a minimal fallback and
+/// for tests; the server uses [`RbacAuthorizer`].
+///
+/// It knows nothing about projects, channels or their privacy, so it only
+/// answers for workspace scopes: any narrower scope is "no visibility"
+/// (NOT_FOUND) rather than a guess that could open a private project.
 pub struct SystemRoleAuthorizer {
     db: Option<PgPool>,
 }
@@ -338,6 +341,9 @@ impl Authorizer for SystemRoleAuthorizer {
         scope: Scope,
     ) -> BoxFuture<'a, Result<Decision, AppError>> {
         Box::pin(async move {
+            if !matches!(scope, Scope::Workspace(_)) {
+                return Ok(Decision::DenyNotMember);
+            }
             let role = self.role_of(viewer, scope).await?;
             Ok(decide_for_role(role, permission))
         })
@@ -349,6 +355,9 @@ impl Authorizer for SystemRoleAuthorizer {
         scope: Scope,
     ) -> BoxFuture<'a, Result<PermissionSet, AppError>> {
         Box::pin(async move {
+            if !matches!(scope, Scope::Workspace(_)) {
+                return Ok(PermissionSet::EMPTY);
+            }
             Ok(match self.role_of(viewer, scope).await? {
                 Some(role) => PermissionSet::from_permissions(system_role_permissions(role)),
                 None => PermissionSet::EMPTY,

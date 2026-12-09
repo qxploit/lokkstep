@@ -21,7 +21,7 @@ use lokkstep_api::{
     config::Config,
     db,
     events::EventBroker,
-    rbac::{RbacAuthorizer, sweeper},
+    rbac::sweeper,
     routes, telemetry, tls,
 };
 
@@ -96,7 +96,7 @@ async fn serve(config: Config) -> anyhow::Result<()> {
 
     // Authorization engine: catalog synced before serving, cache dropped
     // on access events from any instance, sweeper for time-based changes.
-    let engine = Arc::new(RbacAuthorizer::new(db.clone()));
+    let engine = lokkstep_api::state::rbac_engine(db.clone());
     engine.spawn_cache_listener(&events);
     if let Some(pool) = &db {
         engine
@@ -106,14 +106,17 @@ async fn serve(config: Config) -> anyhow::Result<()> {
         sweeper::spawn(pool.clone(), &engine, events.clone());
     }
 
-    let app = routes::app(AppState {
+    let state = AppState {
         authorizer: engine,
         db,
         redis,
         auth,
         events,
         allowed_origins: Arc::new(config.cors_origins.clone()),
-    });
+    };
+    // Due-date reminders and snoozed notifications (one leader at a time).
+    lokkstep_api::notifications::spawn_scheduler(state.clone());
+    let app = routes::app(state);
 
     let addr = SocketAddr::from(([0, 0, 0, 0], config.port));
     let listener = tokio::net::TcpListener::bind(addr).await.with_context(|| {

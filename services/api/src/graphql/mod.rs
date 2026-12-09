@@ -26,6 +26,7 @@ mod mutation;
 mod query;
 mod rbac;
 mod subscription;
+pub mod tasks;
 mod types;
 
 use async_graphql::{
@@ -55,17 +56,21 @@ use crate::{
 /// adds its own root object here, so modules never edit each other's files.
 #[derive(MergedObject)]
 #[graphql(name = "Query")]
-pub struct Query(QueryRoot, rbac::RbacQuery);
+pub struct Query(QueryRoot, rbac::RbacQuery, tasks::TasksQuery);
 
 /// The published `Mutation` type (see [`Query`]).
 #[derive(MergedObject)]
 #[graphql(name = "Mutation")]
-pub struct Mutation(MutationRoot, rbac::RbacMutation);
+pub struct Mutation(MutationRoot, rbac::RbacMutation, tasks::TasksMutation);
 
 /// The published `Subscription` type (see [`Query`]).
 #[derive(MergedSubscription)]
 #[graphql(name = "Subscription")]
-pub struct Subscription(SubscriptionRoot, rbac::RbacSubscription);
+pub struct Subscription(
+    SubscriptionRoot,
+    rbac::RbacSubscription,
+    tasks::TasksSubscription,
+);
 
 /// The concrete schema type used by the router.
 pub type LokkstepSchema = Schema<Query, Mutation, Subscription>;
@@ -76,9 +81,13 @@ pub const WEBSOCKET_PATH: &str = "/graphql/ws";
 /// Schema builder with every type registered but no runtime data attached.
 fn schema_builder() -> SchemaBuilder<Query, Mutation, Subscription> {
     Schema::build(
-        Query(QueryRoot, rbac::RbacQuery),
-        Mutation(MutationRoot, rbac::RbacMutation),
-        Subscription(SubscriptionRoot, rbac::RbacSubscription),
+        Query(QueryRoot, rbac::RbacQuery, tasks::TasksQuery),
+        Mutation(MutationRoot, rbac::RbacMutation, tasks::TasksMutation),
+        Subscription(
+            SubscriptionRoot,
+            rbac::RbacSubscription,
+            tasks::TasksSubscription,
+        ),
     )
 }
 

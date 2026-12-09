@@ -34,7 +34,7 @@ async-stream = { workspace = true }
 jsonwebtoken = { workspace = true }
 reqwest = { workspace = true }
 rustls = { workspace = true }
-# Opaque pagination cursors (base64url of the sort key).
+# Opaque base64url page cursors (tasks and notifications connections).
 base64 = { workspace = true }
 
 [dev-dependencies]

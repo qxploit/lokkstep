@@ -1,12 +1,22 @@
-//! Permissions of the tasks and projects module (spec 02). Declared here
-//! because the system roles reference them; the module may move this file
-//! next to its code without changing any name.
+//! Permissions of the tasks and projects module (spec 02, names from spec
+//! 01 section 5.2): declared once, here, next to the code that checks them.
+//!
+//! The constants are what the module's code passes to the
+//! [`crate::permissions::Authorizer`]; [`PERMISSIONS`] describes them for the
+//! access catalog ([`crate::rbac::catalog`]), which syncs them to Postgres and
+//! lets the system roles (owner, project lead, team member...) reference
+//! them.
 
-use super::{
-    PermissionDef,
-    scopes::{W, WT, WTP, WTPR},
+use crate::{
+    permissions::Permission,
+    rbac::{
+        catalog::{
+            PermissionDef,
+            scopes::{W, WT, WTP, WTPR},
+        },
+        model::ScopeType,
+    },
 };
-use crate::{permissions::Permission, rbac::model::ScopeType};
 
 const MODULE: &str = "tasks";
 
