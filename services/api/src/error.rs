@@ -40,6 +40,17 @@ pub enum AppError {
     #[error("{0}")]
     Forbidden(String),
 
+    /// The request clashes with the current state: a stale `expectedVersion`
+    /// (`VERSION_CONFLICT`), a duplicate (`ALREADY_EXISTS`,
+    /// `ASSIGNMENT_EXISTS`...). `code` is specific and stable (HTTP 409).
+    #[error("{message}")]
+    Conflict { code: &'static str, message: String },
+
+    /// The caller sends too much too fast; retry after the given delay
+    /// (HTTP 429, code `RATE_LIMITED`).
+    #[error("Too many requests: retry in {retry_after_seconds} s.")]
+    RateLimited { retry_after_seconds: u64 },
+
     /// A dependency the request needs is not configured or not reachable (HTTP 503).
     #[error("{0}")]
     Unavailable(String),
@@ -65,6 +76,8 @@ impl AppError {
             Self::BadRequest(_) | Self::Validation { .. } => StatusCode::BAD_REQUEST,
             Self::Unauthenticated(_) => StatusCode::UNAUTHORIZED,
             Self::Forbidden(_) => StatusCode::FORBIDDEN,
+            Self::Conflict { .. } => StatusCode::CONFLICT,
+            Self::RateLimited { .. } => StatusCode::TOO_MANY_REQUESTS,
             Self::Unavailable(_) => StatusCode::SERVICE_UNAVAILABLE,
             Self::Database(_) | Self::Redis(_) | Self::Internal(_) => {
                 StatusCode::INTERNAL_SERVER_ERROR
@@ -81,6 +94,8 @@ impl AppError {
             Self::Validation { code, .. } => code,
             Self::Unauthenticated(_) => "UNAUTHENTICATED",
             Self::Forbidden(_) => "FORBIDDEN",
+            Self::Conflict { code, .. } => code,
+            Self::RateLimited { .. } => "RATE_LIMITED",
             Self::Unavailable(_) => "UNAVAILABLE",
             Self::Database(_) | Self::Redis(_) | Self::Internal(_) => "INTERNAL",
         }
@@ -95,7 +110,9 @@ impl AppError {
             | Self::Validation { message: msg, .. }
             | Self::Unauthenticated(msg)
             | Self::Forbidden(msg)
-            | Self::Unavailable(msg) => msg.clone(),
+            | Self::Unavailable(msg)
+            | Self::Conflict { message: msg, .. } => msg.clone(),
+            Self::RateLimited { .. } => self.to_string(),
             Self::Database(_) | Self::Redis(_) | Self::Internal(_) => {
                 "internal server error".to_string()
             }
@@ -185,6 +202,23 @@ mod tests {
             extended.extensions.expect("extensions are set").get("code"),
             Some(&async_graphql::Value::from("LAST_OWNER"))
         );
+    }
+
+    #[test]
+    fn conflicts_and_rate_limits_have_their_own_status() {
+        let conflict = AppError::Conflict {
+            code: "VERSION_CONFLICT",
+            message: "someone else changed it".into(),
+        };
+        assert_eq!(conflict.status(), StatusCode::CONFLICT);
+        assert_eq!(conflict.code(), "VERSION_CONFLICT");
+        assert_eq!(conflict.public_message(), "someone else changed it");
+        let limited = AppError::RateLimited {
+            retry_after_seconds: 3,
+        };
+        assert_eq!(limited.status(), StatusCode::TOO_MANY_REQUESTS);
+        assert_eq!(limited.code(), "RATE_LIMITED");
+        assert!(limited.public_message().contains('3'));
     }
 
     #[test]
