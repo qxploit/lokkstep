@@ -87,6 +87,11 @@ pub fn unix_now() -> u64 {
 /// Verifies `token` and records the user. The single place that decides
 /// whether a request is authenticated, shared by HTTP and GraphQL.
 pub async fn authenticate(state: &AppState, token: Option<&str>) -> Result<Viewer, AppError> {
+    // Bot and AI agent tokens (`Authorization: Bot lkb_...`) are checked
+    // against the database, not FusionAuth.
+    if let Some(token) = token.filter(|token| crate::chat::bots::is_bot_token(token)) {
+        return crate::chat::bots::authenticate_bot_token(state, token).await;
+    }
     let Some(verifier) = state.auth.as_deref() else {
         return Err(AppError::Unauthenticated(
             "Authentication is not configured on this server (FUSIONAUTH_CLIENT_ID is not set)."

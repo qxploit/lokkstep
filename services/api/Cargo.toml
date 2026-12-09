@@ -34,12 +34,15 @@ async-stream = { workspace = true }
 jsonwebtoken = { workspace = true }
 reqwest = { workspace = true }
 rustls = { workspace = true }
+base64 = { workspace = true }
+sha2 = { workspace = true }
+hmac = { workspace = true }
+aes-gcm = { workspace = true }
 
 [dev-dependencies]
 tower = { workspace = true }
 http-body-util = { workspace = true }
 rsa = { workspace = true }
-base64 = { workspace = true }
 
 # Writes the GraphQL SDL to services/api/schema.graphql for the web codegen.
 [[bin]]

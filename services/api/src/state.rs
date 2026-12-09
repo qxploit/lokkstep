@@ -9,6 +9,7 @@ use sqlx::PgPool;
 
 use crate::{
     auth::TokenVerifier,
+    chat::ChatRuntime,
     events::EventBroker,
     permissions::{Authorizer, SystemRoleAuthorizer},
 };
@@ -31,6 +32,8 @@ pub struct AppState {
     /// Browser origins allowed to call with cookies (`CORS_ORIGINS`). Also
     /// checked on WebSocket upgrades, which CORS does not cover.
     pub allowed_origins: Arc<Vec<String>>,
+    /// Chat machinery: attachment storage, rate limits, presence, hooks.
+    pub chat: ChatRuntime,
 }
 
 impl AppState {
@@ -44,6 +47,7 @@ impl AppState {
             auth: None,
             events: EventBroker::default(),
             allowed_origins: Arc::new(Vec::new()),
+            chat: ChatRuntime::default(),
         }
     }
 }

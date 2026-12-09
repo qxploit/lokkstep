@@ -15,6 +15,7 @@ use tower_http::{
 use crate::{
     graphql,
     state::{AppState, DependencyStatus},
+    storage,
 };
 
 /// Builds the complete application: health probes, GraphQL, CORS and request
@@ -26,6 +27,7 @@ pub fn app(state: AppState) -> Router {
         .route("/health", get(health))
         .route("/ready", get(ready))
         .merge(graphql::router(schema))
+        .merge(storage::router())
         .with_state(state)
         .layer(cors)
         // One span per request; exported to OpenTelemetry when it is enabled.
@@ -44,7 +46,8 @@ fn cors_layer(origins: &[String]) -> CorsLayer {
     CorsLayer::new()
         .allow_origin(AllowOrigin::list(origins))
         .allow_credentials(true)
-        .allow_methods([Method::GET, Method::POST, Method::OPTIONS])
+        // PUT: direct file uploads to the local storage backend.
+        .allow_methods([Method::GET, Method::POST, Method::PUT, Method::OPTIONS])
         .allow_headers([header::CONTENT_TYPE, header::AUTHORIZATION])
         .max_age(std::time::Duration::from_secs(600))
 }

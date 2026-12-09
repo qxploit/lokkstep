@@ -52,10 +52,14 @@ pub enum Permission {
     MembersManageOwners,
     /// Leave the workspace yourself.
     WorkspaceLeave,
+    /// A chat capability (`channels:*`, `messages:*`...), declared and
+    /// mapped to roles by the chat module.
+    Chat(crate::chat::permissions::ChatPermission),
 }
 
 impl Permission {
-    /// Every permission, for catalogs and tests.
+    /// Every workspace permission, for catalogs and tests. Chat permissions
+    /// are listed by `ChatPermission::ALL`.
     pub const ALL: [Permission; 6] = [
         Permission::WorkspaceView,
         Permission::WorkspaceRename,
@@ -75,6 +79,7 @@ impl Permission {
             Self::MembersManage => "members:manage",
             Self::MembersManageOwners => "members:manage_owners",
             Self::WorkspaceLeave => "workspace:leave",
+            Self::Chat(permission) => permission.name(),
         }
     }
 }
@@ -129,9 +134,13 @@ pub enum Decision {
 
 /// Decides from the viewer's system role in the scope (`None` = not a member).
 pub fn decide_for_role(role: Option<WorkspaceRole>, permission: Permission) -> Decision {
+    let granted = |role| match permission {
+        Permission::Chat(chat) => crate::chat::permissions::system_role_grants(role, chat),
+        _ => system_role_permissions(role).contains(&permission),
+    };
     match role {
         None => Decision::DenyNotMember,
-        Some(role) if system_role_permissions(role).contains(&permission) => Decision::Allow,
+        Some(role) if granted(role) => Decision::Allow,
         Some(_) => Decision::DenyMissingPermission(permission),
     }
 }
