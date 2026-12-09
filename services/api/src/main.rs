@@ -94,14 +94,17 @@ async fn serve(config: Config) -> anyhow::Result<()> {
         }
     };
 
-    let app = routes::app(AppState {
+    let state = AppState {
         authorizer: Arc::new(SystemRoleAuthorizer::new(db.clone())),
         db,
         redis,
         auth,
         events,
         allowed_origins: Arc::new(config.cors_origins.clone()),
-    });
+    };
+    // Due-date reminders and snoozed notifications (one leader at a time).
+    lokkstep_api::notifications::spawn_scheduler(state.clone());
+    let app = routes::app(state);
 
     let addr = SocketAddr::from(([0, 0, 0, 0], config.port));
     let listener = tokio::net::TcpListener::bind(addr).await.with_context(|| {

@@ -34,6 +34,8 @@ async-stream = { workspace = true }
 jsonwebtoken = { workspace = true }
 reqwest = { workspace = true }
 rustls = { workspace = true }
+# Opaque base64url page cursors (tasks and notifications connections).
+base64 = { workspace = true }
 
 [dev-dependencies]
 tower = { workspace = true }
