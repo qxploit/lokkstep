@@ -1,9 +1,363 @@
 """
+An access change, for admin screens.
+"""
+type AccessAdminEvent {
+	"""
+	The `authz.*` event type.
+	"""
+	type: String!
+	workspaceId: ID!
+	roleId: ID
+	assignmentId: ID
+	groupId: ID
+	departmentId: ID
+	positionId: ID
+	occurredAt: DateTime!
+}
+
+"""
+The viewer's permissions changed in a workspace.
+"""
+type AccessChangedEvent {
+	workspaceId: ID!
+	"""
+	Scopes whose permissions changed for the viewer; empty = re-fetch
+	everything.
+	"""
+	scopes: [Scope!]!
+	occurredAt: DateTime!
+}
+
+"""
+The outcome for the subject. Published in GraphQL as `AccessDecision`.
+"""
+enum AccessDecision {
+	ALLOWED
+	"""
+	The subject sees the scope but lacks the permission (FORBIDDEN).
+	"""
+	MISSING_PERMISSION
+	"""
+	The subject cannot see the scope at all (NOT_FOUND).
+	"""
+	NO_VISIBILITY
+}
+
+type AccessExplanation {
+	user: User!
+	permission: PermissionInfo!
+	scope: Scope!
+	allowed: Boolean!
+	decision: AccessDecision!
+	"""
+	The scope then its ancestors, with privacy flags.
+	"""
+	scopeChain: [Scope!]!
+	paths: [AccessPath!]!
+	"""
+	Roles that would grant the permission here.
+	"""
+	candidateRoles: [Role!]!
+	"""
+	People who can grant access at the nearest scope.
+	"""
+	canGrant: [User!]!
+}
+
+type AccessPath {
+	source: AccessSource!
+	"""
+	The role: a workspace role, a membership role or an assigned role.
+	"""
+	role: Role!
+	"""
+	Where the role is granted.
+	"""
+	grantedAt: Scope!
+	principal: Principal!
+	"""
+	How the person is reached from the principal, nearest first.
+	"""
+	via: [ViaStep!]!
+	assignment: RoleAssignment
+	"""
+	The grant exists but the privacy rule discards it here.
+	"""
+	blockedByPrivacy: Boolean!
+}
+
+"""
+Where a grant comes from. Published in GraphQL as `AccessSource`.
+"""
+enum AccessSource {
+	"""
+	The member's built-in workspace role (`workspace_members.role`).
+	"""
+	WORKSPACE_ROLE
+	"""
+	A `role_assignments` row (to the user, a group, a position or a
+	department).
+	"""
+	ROLE_ASSIGNMENT
+	"""
+	A module membership row acting as a system role (team membership...).
+	"""
+	MEMBERSHIP
+}
+
+input AssignPositionInput {
+	positionId: ID!
+	userId: ID!
+	startsAt: DateTime
+	endsAt: DateTime
+	isPrimary: Boolean
+	replaceCurrentHolder: Boolean
+}
+
+type AuditEntry {
+	id: ID!
+	occurredAt: DateTime!
+	"""
+	Who made the change; null for the system (expiry, scheduled holding).
+	"""
+	actor: User
+	"""
+	`assignment.granted`, `position.holder_started`, `derived.revoked`...
+	"""
+	action: String!
+	"""
+	The person whose access changed, when there is exactly one.
+	"""
+	targetUser: User
+	"""
+	Kept even after the role is deleted.
+	"""
+	roleKey: String
+	role: Role
+	principalType: PrincipalType
+	principal: Principal
+	scope: Scope
+	"""
+	The group, position and department the change went through.
+	"""
+	via: [ViaStep!]!
+	"""
+	Before/after values, permission diffs, reason, expiry...
+	"""
+	details: JSON!
+}
+
+type AuditEntryConnection {
+	"""
+	Information to aid in pagination.
+	"""
+	pageInfo: PageInfo!
+	"""
+	A list of edges.
+	"""
+	edges: [AuditEntryEdge!]!
+	"""
+	A list of nodes.
+	"""
+	nodes: [AuditEntry!]!
+}
+
+"""
+An edge in a connection.
+"""
+type AuditEntryEdge {
+	"""
+	The item at the end of the edge
+	"""
+	node: AuditEntry!
+	"""
+	A cursor for use in pagination
+	"""
+	cursor: String!
+}
+
+input AuditFilter {
+	from: DateTime
+	to: DateTime
+	actions: [String!]
+	targetUserId: ID
+	actorUserId: ID
+	roleId: ID
+	scope: ScopeInput
+}
+
+input CreateDepartmentInput {
+	workspaceId: ID!
+	name: String!
+	parentId: ID
+	code: String
+	description: String
+}
+
+input CreateGroupInput {
+	workspaceId: ID!
+	kind: GroupKind!
+	name: String!
+	handle: String!
+	description: String
+	icon: String
+	color: String
+	memberIds: [ID!]
+}
+
+input CreatePositionInput {
+	workspaceId: ID!
+	departmentId: ID!
+	title: String!
+	code: String
+	description: String
+	reportsToPositionId: ID
+	maxHolders: Int
+}
+
+input CreateRoleInput {
+	workspaceId: ID!
+	key: String!
+	name: String!
+	description: String
+	permissions: [String!]!
+	assignableScopeTypes: [ScopeType!]
+	resourceType: String
+	"""
+	Copy permissions from another role first, then apply `permissions` on top.
+	"""
+	copyFromRoleId: ID
+}
+
+"""
 Implement the DateTime<Utc> scalar
 
 The input/output is a string in RFC3339 format.
 """
 scalar DateTime
+
+type Department {
+	id: ID!
+	name: String!
+	code: String
+	description: String!
+	parent: Department
+	children: [Department!]!
+	headPosition: Position
+	positions: [Position!]!
+	"""
+	People holding a position here or in a sub-department, now.
+	"""
+	headcount: Int!
+	version: Int!
+}
+
+type EffectivePermission {
+	name: String!
+	paths: [AccessPath!]!
+}
+
+input GrantRoleInput {
+	workspaceId: ID!
+	roleId: ID!
+	"""
+	At most 100.
+	"""
+	principals: [PrincipalInput!]!
+	scope: ScopeInput!
+	expiresAt: DateTime
+	note: String
+}
+
+type Group {
+	id: ID!
+	kind: GroupKind!
+	name: String!
+	"""
+	Mention handle, without the `@`.
+	"""
+	handle: String!
+	description: String!
+	icon: String
+	color: String
+	members(first: Int, after: String): GroupMemberConnection!
+	memberCount: Int!
+	createdAt: DateTime!
+	version: Int!
+}
+
+type GroupConnection {
+	"""
+	Information to aid in pagination.
+	"""
+	pageInfo: PageInfo!
+	"""
+	A list of edges.
+	"""
+	edges: [GroupEdge!]!
+	"""
+	A list of nodes.
+	"""
+	nodes: [Group!]!
+}
+
+"""
+An edge in a connection.
+"""
+type GroupEdge {
+	"""
+	The item at the end of the edge
+	"""
+	node: Group!
+	"""
+	A cursor for use in pagination
+	"""
+	cursor: String!
+}
+
+"""
+Teams are scopes and own projects and channels; groups are only sets of
+people (principals and mention targets). Stored as `group_kind`.
+"""
+enum GroupKind {
+	TEAM
+	GROUP
+}
+
+type GroupMember {
+	user: User!
+	isLead: Boolean!
+	addedAt: DateTime!
+}
+
+type GroupMemberConnection {
+	"""
+	Information to aid in pagination.
+	"""
+	pageInfo: PageInfo!
+	"""
+	A list of edges.
+	"""
+	edges: [GroupMemberEdge!]!
+	"""
+	A list of nodes.
+	"""
+	nodes: [GroupMember!]!
+}
+
+"""
+An edge in a connection.
+"""
+type GroupMemberEdge {
+	"""
+	The item at the end of the edge
+	"""
+	node: GroupMember!
+	"""
+	A cursor for use in pagination
+	"""
+	cursor: String!
+}
 
 """
 Result of the `health` query.
@@ -28,6 +382,9 @@ A scalar that can represent any JSON value.
 """
 scalar JSON
 
+"""
+The published `Mutation` type (see [`Query`]).
+"""
 type Mutation {
 	"""
 	Creates a workspace owned by the viewer.
@@ -51,8 +408,306 @@ type Mutation {
 	Errors: UNAUTHENTICATED, NOT_FOUND, FORBIDDEN, LAST_OWNER.
 	"""
 	removeMember(workspaceId: ID!, userId: ID!): Boolean!
+	"""
+	Creates a custom role. Needs `roles:manage` and every added
+	permission (owners exempt). Errors: INVALID_ROLE_KEY, ROLE_KEY_TAKEN,
+	UNKNOWN_PERMISSION, PERMISSION_SCOPE_MISMATCH, ESCALATION_DENIED,
+	TOO_MANY_ITEMS.
+	"""
+	createRole(input: CreateRoleInput!): Role!
+	"""
+	Edits a custom role. Needs `roles:manage`. Errors:
+	SYSTEM_ROLE_IMMUTABLE, VERSION_CONFLICT, UNKNOWN_PERMISSION,
+	PERMISSION_SCOPE_MISMATCH, ROLE_SCOPE_MISMATCH, ESCALATION_DENIED.
+	"""
+	updateRole(input: UpdateRoleInput!): Role!
+	"""
+	Deletes a custom role. Needs `roles:manage`. Errors:
+	SYSTEM_ROLE_IMMUTABLE, ROLE_IN_USE (unless `revokeAssignments`).
+	"""
+	deleteRole(roleId: ID!, revokeAssignments: Boolean! = false): ID!
+	"""
+	Grants a role to up to 100 principals at a scope. Needs
+	`roles:assign` at the scope and every permission of the role there.
+	Errors: INVALID_SCOPE, INVALID_PRINCIPAL, ROLE_SCOPE_MISMATCH,
+	ESCALATION_DENIED, ASSIGNMENT_EXISTS, EXPIRY_IN_PAST, TOO_MANY_ITEMS.
+	"""
+	grantRole(input: GrantRoleInput!): [RoleAssignment!]!
+	"""
+	Revokes a role assignment. Needs `roles:assign` at its scope.
+	"""
+	revokeRoleAssignment(assignmentId: ID!, note: String): ID!
+	"""
+	Changes (or removes, with null) an assignment's expiry. Needs
+	`roles:assign` at its scope. Errors: EXPIRY_IN_PAST, ESCALATION_DENIED.
+	"""
+	updateRoleAssignmentExpiry(assignmentId: ID!, expiresAt: DateTime): RoleAssignment!
+	"""
+	Creates a group or a team. Needs `groups:manage`. Errors:
+	GROUP_HANDLE_TAKEN, INVALID_GROUP_HANDLE, INVALID_PRINCIPAL.
+	"""
+	createGroup(input: CreateGroupInput!): Group!
+	"""
+	Edits a group or team. Needs `groups:manage`. Errors:
+	GROUP_HANDLE_TAKEN, VERSION_CONFLICT.
+	"""
+	updateGroup(input: UpdateGroupInput!): Group!
+	"""
+	Deletes a group or team. Needs `groups:manage`. Errors:
+	TEAM_HAS_CONTENT.
+	"""
+	deleteGroup(groupId: ID!): ID!
+	"""
+	Adds members. Needs `group:manage_members` at workspace scope or, for
+	a team, on the team (team leads). Errors: INVALID_PRINCIPAL,
+	TOO_MANY_ITEMS.
+	"""
+	addGroupMembers(groupId: ID!, userIds: [ID!]!): Group!
+	"""
+	Removes members. Removing yourself is always allowed; others need
+	`group:manage_members`.
+	"""
+	removeGroupMembers(groupId: ID!, userIds: [ID!]!): Group!
+	"""
+	Makes a member lead or not. Needs `groups:manage`, or leading the
+	group. Errors: INVALID_PRINCIPAL (not a member of the group).
+	"""
+	setGroupLead(groupId: ID!, userId: ID!, isLead: Boolean!): GroupMember!
+	"""
+	Creates a department. Needs `org:manage`. Errors: ALREADY_EXISTS
+	(name among siblings, or code), INVALID_CODE.
+	"""
+	createDepartment(input: CreateDepartmentInput!): Department!
+	"""
+	Edits or moves a department. Needs `org:manage`. Errors:
+	DEPARTMENT_CYCLE, VERSION_CONFLICT, ALREADY_EXISTS.
+	"""
+	updateDepartment(input: UpdateDepartmentInput!): Department!
+	"""
+	Deletes an empty department. Needs `org:manage`. Errors:
+	DEPARTMENT_NOT_EMPTY.
+	"""
+	deleteDepartment(departmentId: ID!): ID!
+	"""
+	Creates a position. Needs `org:manage`. Errors: ALREADY_EXISTS
+	(code), INVALID_MAX_HOLDERS.
+	"""
+	createPosition(input: CreatePositionInput!): Position!
+	"""
+	Edits or moves a position. Needs `org:manage`. Errors:
+	REPORTING_CYCLE, VERSION_CONFLICT.
+	"""
+	updatePosition(input: UpdatePositionInput!): Position!
+	"""
+	Deletes a position. Needs `org:manage`. Errors: POSITION_HAS_HOLDERS
+	(unless `endHoldings`).
+	"""
+	deletePosition(positionId: ID!, endHoldings: Boolean! = false): ID!
+	"""
+	Makes someone hold a position (from now, or a future date). Needs
+	`org:manage`. Errors: POSITION_FULL, HOLDING_OVERLAP,
+	INVALID_PRINCIPAL, INVALID_DATES.
+	"""
+	assignPosition(input: AssignPositionInput!): PositionHolder!
+	"""
+	Ends a holding (now by default). Needs `org:manage`. Errors:
+	HOLDING_ALREADY_ENDED, INVALID_DATES.
+	"""
+	endPositionHolding(holderId: ID!, endsAt: DateTime, reason: String): PositionHolder!
 }
 
+"""
+Information about pagination in a connection
+"""
+type PageInfo {
+	"""
+	When paginating backwards, are there more items?
+	"""
+	hasPreviousPage: Boolean!
+	"""
+	When paginating forwards, are there more items?
+	"""
+	hasNextPage: Boolean!
+	"""
+	When paginating backwards, the cursor to continue.
+	"""
+	startCursor: String
+	"""
+	When paginating forwards, the cursor to continue.
+	"""
+	endCursor: String
+}
+
+"""
+One permission of the catalog.
+"""
+type PermissionInfo {
+	"""
+	`resource:action`, e.g. `task:view`.
+	"""
+	name: String!
+	"""
+	Module that declares it: workspace, access, tasks, chat.
+	"""
+	module: String!
+	description: String!
+	"""
+	Scope types where a role holding it may be assigned.
+	"""
+	scopeTypes: [ScopeType!]!
+	"""
+	Resource types it applies to at resource scope (empty = any).
+	"""
+	resourceTypes: [String!]!
+	"""
+	Still applies when granted above a private scope.
+	"""
+	crossesPrivate: Boolean!
+	"""
+	Shown with a warning in the role editor.
+	"""
+	sensitive: Boolean!
+	"""
+	No longer declared in code: grants nothing.
+	"""
+	deprecated: Boolean!
+}
+
+type Position {
+	id: ID!
+	title: String!
+	code: String
+	description: String!
+	department: Department!
+	reportsTo: Position
+	directReports: [Position!]!
+	"""
+	At most this many people at a time; null = unlimited.
+	"""
+	maxHolders: Int
+	"""
+	Current holders (at the time of the request).
+	"""
+	holders: [PositionHolder!]!
+	"""
+	Past, current and future holdings, newest first.
+	"""
+	holdings(first: Int, after: String): PositionHolderConnection!
+	"""
+	Roles granted to the position itself.
+	"""
+	roleAssignments: [RoleAssignment!]!
+	isVacant: Boolean!
+	version: Int!
+}
+
+type PositionConnection {
+	"""
+	Information to aid in pagination.
+	"""
+	pageInfo: PageInfo!
+	"""
+	A list of edges.
+	"""
+	edges: [PositionEdge!]!
+	"""
+	A list of nodes.
+	"""
+	nodes: [Position!]!
+}
+
+"""
+An edge in a connection.
+"""
+type PositionEdge {
+	"""
+	The item at the end of the edge
+	"""
+	node: Position!
+	"""
+	A cursor for use in pagination
+	"""
+	cursor: String!
+}
+
+type PositionHolder {
+	id: ID!
+	position: Position!
+	user: User!
+	isPrimary: Boolean!
+	startsAt: DateTime!
+	endsAt: DateTime
+	endReason: String
+}
+
+type PositionHolderConnection {
+	"""
+	Information to aid in pagination.
+	"""
+	pageInfo: PageInfo!
+	"""
+	A list of edges.
+	"""
+	edges: [PositionHolderEdge!]!
+	"""
+	A list of nodes.
+	"""
+	nodes: [PositionHolder!]!
+}
+
+"""
+An edge in a connection.
+"""
+type PositionHolderEdge {
+	"""
+	The item at the end of the edge
+	"""
+	node: PositionHolder!
+	"""
+	A cursor for use in pagination
+	"""
+	cursor: String!
+}
+
+"""
+Who a role is granted to.
+"""
+union Principal = User | Group | Position | Department
+
+"""
+A principal named by type and id.
+"""
+input PrincipalInput {
+	type: PrincipalType!
+	id: ID!
+}
+
+"""
+Who a role assignment is given to. Stored as `authz_principal_type`.
+"""
+enum PrincipalType {
+	"""
+	One workspace member.
+	"""
+	USER
+	"""
+	Every member of a group or team.
+	"""
+	GROUP
+	"""
+	Whoever currently holds a job position.
+	"""
+	POSITION
+	"""
+	Whoever holds a position in a department or any of its sub-departments.
+	"""
+	DEPARTMENT
+}
+
+"""
+The published `Query` type: every module's queries merged. Each module
+adds its own root object here, so modules never edit each other's files.
+"""
 type Query {
 	"""
 	Reports whether the API and its dependencies are healthy. Public.
@@ -67,8 +722,226 @@ type Query {
 	or the viewer is not a member (the two are not distinguished).
 	"""
 	workspace(id: ID!): Workspace!
+	"""
+	Every permission of the catalog, deprecated ones included. Signed in.
+	"""
+	permissionCatalog: [PermissionInfo!]!
+	"""
+	Roles usable in a workspace: system roles first, then custom roles.
+	Needs `roles:view`.
+	"""
+	roles(workspaceId: ID!, includeSystem: Boolean! = true): [Role!]!
+	"""
+	One role. System roles are visible to everyone signed in; custom
+	roles need `roles:view` in their workspace. Null when not visible.
+	"""
+	role(id: ID!): Role
+	"""
+	Role assignments of a workspace, oldest first. Needs `roles:view`
+	(with a `scope` filter, `roles:assign` there also suffices).
+	"""
+	roleAssignments(workspaceId: ID!, scope: ScopeInput, principal: PrincipalInput, roleId: ID, includeExpired: Boolean! = false, first: Int, after: String): RoleAssignmentConnection!
+	"""
+	Groups and teams by name. Needs `groups:view`.
+	"""
+	groups(workspaceId: ID!, kind: GroupKind, search: String, first: Int, after: String): GroupConnection!
+	"""
+	One group or team. Needs `groups:view`; null when not visible.
+	"""
+	group(id: ID!): Group
+	"""
+	Every department as a flat list (clients build the tree). Needs
+	`org:view`.
+	"""
+	departments(workspaceId: ID!): [Department!]!
+	"""
+	One department. Needs `org:view`; null when not visible.
+	"""
+	department(id: ID!): Department
+	"""
+	One position. Needs `org:view`; null when not visible.
+	"""
+	position(id: ID!): Position
+	"""
+	Positions by title, optionally of one department or vacant only.
+	Needs `org:view`.
+	"""
+	positions(workspaceId: ID!, departmentId: ID, vacantOnly: Boolean, first: Int, after: String): PositionConnection!
+	"""
+	Effective permissions of a user (the viewer by default) at a scope,
+	with sources. Yourself, or `access:explain` at the scope.
+	"""
+	effectivePermissions(workspaceId: ID!, userId: ID, scope: ScopeInput!): [EffectivePermission!]!
+	"""
+	Why a user (the viewer by default) has or lacks a permission at a
+	scope: every path, the roles that would grant it, whom to ask.
+	Yourself, or `access:explain` at the scope.
+	"""
+	explainAccess(workspaceId: ID!, userId: ID, permission: String!, scope: ScopeInput!): AccessExplanation!
+	"""
+	The viewer's own permission names at a scope, for UI gating.
+	NOT_FOUND when the viewer cannot see the scope.
+	"""
+	myPermissions(scope: ScopeInput!): [String!]!
+	"""
+	The access audit log, newest first. Needs `audit:view`.
+	"""
+	auditLog(workspaceId: ID!, filter: AuditFilter, first: Int, after: String): AuditEntryConnection!
+	"""
+	What replacing a custom role's permissions would change: added and
+	removed permissions, affected assignments and people. Needs
+	`roles:manage`.
+	"""
+	rolePreviewChange(input: RolePreviewInput!): RoleChangePreview!
 }
 
+type Role {
+	id: ID!
+	"""
+	Stable key, e.g. `project_lead` or `finance_reviewer`.
+	"""
+	key: String!
+	name: String!
+	description: String!
+	"""
+	Defined in code; cannot be edited or deleted.
+	"""
+	isSystem: Boolean!
+	assignableScopeTypes: [ScopeType!]!
+	resourceType: String
+	"""
+	Permission names, sorted.
+	"""
+	permissions: [String!]!
+	"""
+	Live assignments in the workspace; requires roles:view.
+	"""
+	assignments(first: Int, after: String): RoleAssignmentConnection!
+	"""
+	Number of live assignments in the workspace.
+	"""
+	assignmentCount: Int!
+	createdAt: DateTime!
+	updatedAt: DateTime!
+	version: Int!
+}
+
+type RoleAssignment {
+	id: ID!
+	role: Role!
+	principal: Principal!
+	scope: Scope!
+	grantedBy: User
+	grantedAt: DateTime!
+	expiresAt: DateTime
+	note: String
+	"""
+	Set once revoked or expired (listed with `includeExpired`).
+	"""
+	revokedAt: DateTime
+	"""
+	manual, expired, principal_deleted, scope_deleted, role_deleted or
+	member_removed.
+	"""
+	revokeReason: String
+}
+
+type RoleAssignmentConnection {
+	"""
+	Information to aid in pagination.
+	"""
+	pageInfo: PageInfo!
+	"""
+	A list of edges.
+	"""
+	edges: [RoleAssignmentEdge!]!
+	"""
+	A list of nodes.
+	"""
+	nodes: [RoleAssignment!]!
+}
+
+"""
+An edge in a connection.
+"""
+type RoleAssignmentEdge {
+	"""
+	The item at the end of the edge
+	"""
+	node: RoleAssignment!
+	"""
+	A cursor for use in pagination
+	"""
+	cursor: String!
+}
+
+type RoleChangePreview {
+	added: [String!]!
+	removed: [String!]!
+	affectedAssignments: Int!
+	"""
+	Distinct users whose effective permissions change somewhere.
+	"""
+	affectedUsers: Int!
+	sampleUsers: [User!]!
+}
+
+input RolePreviewInput {
+	roleId: ID!
+	permissions: [String!]!
+}
+
+"""
+A scope with its display name.
+"""
+type Scope {
+	type: ScopeType!
+	id: ID!
+	resourceType: String
+	"""
+	Display name of the scope (workspace, team, project, channel name,
+	task identifier); "(deleted)" when it no longer exists.
+	"""
+	label: String!
+	isPrivate: Boolean!
+}
+
+"""
+A scope named by type and id (`resourceType` for resources: `channel`,
+`task`...).
+"""
+input ScopeInput {
+	type: ScopeType!
+	id: ID!
+	resourceType: String
+}
+
+"""
+Kind of scope a role can be granted at. Stored as the Postgres enum
+`authz_scope_type`; published in GraphQL as `ScopeType`.
+"""
+enum ScopeType {
+	"""
+	The whole workspace.
+	"""
+	WORKSPACE
+	"""
+	A team (a `groups` row of kind `team`) and what it owns.
+	"""
+	TEAM
+	"""
+	A project and its tasks.
+	"""
+	PROJECT
+	"""
+	One resource: a channel, a task, a saved view...
+	"""
+	RESOURCE
+}
+
+"""
+The published `Subscription` type (see [`Query`]).
+"""
 type Subscription {
 	"""
 	Live events of one workspace (members only; NOT_FOUND otherwise).
@@ -78,6 +951,62 @@ type Subscription {
 	telling the viewer they were removed from the workspace.
 	"""
 	workspaceEvents(workspaceId: ID!): WorkspaceEvent!
+	"""
+	The viewer's own permissions changed in the workspace (members
+	only). Ends right after the viewer is removed from the workspace.
+	"""
+	myAccessChanged(workspaceId: ID!): AccessChangedEvent!
+	"""
+	Every access change of the workspace, for admin screens. Needs
+	`roles:view` or `org:view`, re-checked before each event.
+	"""
+	accessAdminEvents(workspaceId: ID!): AccessAdminEvent!
+}
+
+input UpdateDepartmentInput {
+	departmentId: ID!
+	expectedVersion: Int
+	name: String
+	parentId: ID
+	clearParent: Boolean
+	code: String
+	description: String
+	headPositionId: ID
+}
+
+input UpdateGroupInput {
+	groupId: ID!
+	expectedVersion: Int
+	name: String
+	handle: String
+	description: String
+	icon: String
+	color: String
+}
+
+input UpdatePositionInput {
+	positionId: ID!
+	expectedVersion: Int
+	title: String
+	departmentId: ID
+	reportsToPositionId: ID
+	clearReportsTo: Boolean
+	code: String
+	description: String
+	maxHolders: Int
+	clearMaxHolders: Boolean
+}
+
+input UpdateRoleInput {
+	roleId: ID!
+	expectedVersion: Int
+	name: String
+	description: String
+	"""
+	Full replacement of the permission list.
+	"""
+	permissions: [String!]
+	assignableScopeTypes: [ScopeType!]
 }
 
 """
@@ -87,6 +1016,13 @@ type User {
 	id: ID!
 	email: String
 	displayName: String!
+}
+
+"""
+One step between a principal and the person it applies to.
+"""
+type ViaStep {
+	principal: Principal!
 }
 
 type Viewer {
