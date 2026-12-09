@@ -2,7 +2,7 @@
 // against an in-memory implementation (testing/in-memory-ai-usage-store.ts)
 // and production uses Drizzle (drizzle-ai-usage-store.ts).
 
-/** One metered Claude API call. */
+/** One metered model call (Lokkstep's Claude key, or the user's own key). */
 export type UsageEventRecord = {
   fusionAuthUserId: string
   model: string
@@ -14,10 +14,16 @@ export type UsageEventRecord = {
   costEstimateMicroUsd: number
   stopReason: string | null
   aborted: boolean
+  /** True for calls made with the user's own provider key: never counted in quotas. */
+  byo?: boolean
+  /** Provider id; 'anthropic' when omitted (the Lokkstep-paid assistant). */
+  provider?: string
+  /** The provider_keys row used by a BYO call. */
+  providerKeyId?: string | null
   createdAt?: Date
 }
 
-/** Sums of a user's usage over a period. */
+/** Sums of a user's plan usage over a period (BYO calls excluded). */
 export type UsageTotals = {
   inputTokens: number
   outputTokens: number
@@ -29,6 +35,6 @@ export type UsageTotals = {
 
 export interface AiUsageStore {
   insertUsageEvent(event: UsageEventRecord): Promise<void>
-  /** Totals of the user's events created at or after `since`. */
+  /** Totals of the user's non-BYO events created at or after `since`. */
   sumUsageSince(fusionAuthUserId: string, since: Date): Promise<UsageTotals>
 }

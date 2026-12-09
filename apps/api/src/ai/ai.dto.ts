@@ -9,6 +9,8 @@ import {
   IsIn,
   IsOptional,
   IsString,
+  IsUUID,
+  Matches,
   MaxLength,
   MinLength,
   ValidateNested,
@@ -21,6 +23,8 @@ export const MAX_MESSAGE_CHARACTERS = 100_000
 export const MAX_MESSAGES = 200
 /** Longest client instruction text accepted in `system`. */
 export const MAX_CLIENT_SYSTEM_CHARACTERS = 4_000
+/** Longest provider model id accepted with a BYO key. */
+export const MAX_MODEL_ID_CHARACTERS = 200
 
 export class ChatMessageDto {
   /**
@@ -67,6 +71,26 @@ export class ChatRequestDto {
   @IsString()
   @MaxLength(MAX_CLIENT_SYSTEM_CHARACTERS)
   system?: string
+
+  @ApiPropertyOptional({
+    description:
+      'Id of one of your own provider keys (GET /ai/keys). When set, the reply comes from that provider, billed to the key owner by the provider, and does not count against your Lokkstep plan quota. `model` is then required and `tier` is ignored.',
+  })
+  @IsOptional()
+  @IsUUID()
+  keyId?: string
+
+  @ApiPropertyOptional({
+    maxLength: MAX_MODEL_ID_CHARACTERS,
+    description: 'Provider model id (from GET /ai/providers), required with keyId.',
+    example: 'gpt-5.1',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(MAX_MODEL_ID_CHARACTERS)
+  // Letters, digits and . _ : / @ - only (OpenRouter ids contain "/").
+  @Matches(/^[A-Za-z0-9._:/@-]+$/, { message: 'model contains unsupported characters.' })
+  model?: string
 }
 
 export class AiUsageDto {
@@ -114,7 +138,7 @@ export class AiErrorDto {
   @ApiProperty({
     example: 'ai_quota_exhausted',
     description:
-      'Stable code: ai_not_configured, ai_quota_exhausted, ai_rate_limited, ai_overloaded, ai_invalid_request, ai_misconfigured, ai_unreachable, ai_upstream_error, ai_metering_unavailable.',
+      'Stable code: ai_not_configured, ai_quota_exhausted, ai_rate_limited, ai_overloaded, ai_invalid_request, ai_misconfigured, ai_unreachable, ai_upstream_error, ai_metering_unavailable, ai_keys_not_configured, ai_key_not_found, ai_key_forbidden, ai_key_rejected, ai_key_billing, ai_key_verification_failed.',
   })
   code: string
 

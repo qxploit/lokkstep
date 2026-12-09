@@ -135,6 +135,14 @@ export const aiConfig = registerAs('ai', () => ({
    * assistant is treated as not configured: it never runs unmetered.
    */
   databaseUrl: readOptional(process.env.DATABASE_URL),
+  /**
+   * Master key of the vault that stores users' own AI provider keys
+   * (AI_KEYS_MASTER_KEY: 32 random bytes, base64). Kept as the raw string
+   * here; src/ai/keys/vault parses it and switches the vault off (503 on
+   * /ai/keys and on chats with a keyId) when it is missing or malformed.
+   * Everything else in the AI module works without it. Never logged.
+   */
+  keysMasterKey: readOptional(process.env.AI_KEYS_MASTER_KEY),
 }))
 
 /** Shape of the "ai" settings, for constructor injection. */

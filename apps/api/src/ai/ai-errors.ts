@@ -18,6 +18,13 @@ export type AiErrorCode =
   | 'ai_unreachable'
   | 'ai_upstream_error'
   | 'ai_metering_unavailable'
+  // Bring-your-own-key errors (src/ai/keys).
+  | 'ai_keys_not_configured'
+  | 'ai_key_not_found'
+  | 'ai_key_forbidden'
+  | 'ai_key_rejected'
+  | 'ai_key_billing'
+  | 'ai_key_verification_failed'
 
 /** JSON body of every AI error, as HTTP body or SSE `error` event data. */
 export type AiErrorBody = {

@@ -30,6 +30,7 @@ const CONFIG: AiConfig = {
   maxOutputTokens: 16_000,
   monthlyTokenQuotas: { free: 1_000, pro: 10_000, business: 50_000, max: 100_000 },
   databaseUrl: 'postgres://unit-tests',
+  keysMasterKey: null,
 }
 
 const USER: AuthenticatedUser = {

@@ -21,6 +21,7 @@ import { AiErrorDto, AiUsageDto, ChatRequestDto } from './ai.dto.js'
 import { AiChatService } from './ai-chat.service.js'
 import { AiConfiguredGuard } from './ai-configured.guard.js'
 import { AiUsageService } from './ai-usage.service.js'
+import { ByoChatService } from './keys/byo-chat.service.js'
 import { createSseSink, type StreamableResponse } from './sse-response.js'
 
 @ApiTags('ai')
@@ -36,6 +37,7 @@ import { createSseSink, type StreamableResponse } from './sse-response.js'
 export class AiController {
   constructor(
     private readonly chat: AiChatService,
+    private readonly byoChat: ByoChatService,
     private readonly usage: AiUsageService,
   ) {}
 
@@ -43,7 +45,9 @@ export class AiController {
    * Streams the assistant's reply as Server-Sent Events: `thinking`, then
    * `delta` events with text, then one `done` event with usage and stop
    * reason (or an `error` event if the reply fails midway). Closing the
-   * connection stops the reply upstream.
+   * connection stops the reply upstream. With `keyId` and `model`, the
+   * reply comes from the provider of the user's own key instead, without
+   * counting against the plan quota (`done` then has `byo: true`).
    */
   @Post('chat')
   @ApiProduces('text/event-stream')
@@ -61,7 +65,9 @@ export class AiController {
     // the stream opens still go through Nest's normal JSON error answer.
     @Res() response: StreamableResponse,
   ): Promise<void> {
-    await this.chat.streamChat(user, body, createSseSink(response))
+    const sink = createSseSink(response)
+    if (body.keyId) await this.byoChat.streamChat(user, body, sink)
+    else await this.chat.streamChat(user, body, sink)
   }
 
   /** This month's assistant usage and the plan's quota. */

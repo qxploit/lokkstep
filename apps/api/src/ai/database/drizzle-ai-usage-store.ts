@@ -28,6 +28,9 @@ export class DrizzleAiUsageStore implements AiUsageStore {
       costEstimateMicroUsd: event.costEstimateMicroUsd,
       stopReason: event.stopReason,
       aborted: event.aborted,
+      byo: event.byo ?? false,
+      provider: event.provider ?? 'anthropic',
+      providerKeyId: event.providerKeyId ?? null,
     })
   }
 
@@ -43,7 +46,12 @@ export class DrizzleAiUsageStore implements AiUsageStore {
       })
       .from(usageEvents)
       .where(
-        and(eq(usageEvents.fusionAuthUserId, fusionAuthUserId), gte(usageEvents.createdAt, since)),
+        and(
+          eq(usageEvents.fusionAuthUserId, fusionAuthUserId),
+          gte(usageEvents.createdAt, since),
+          // Calls made with the user's own key are paid by the user: not plan usage.
+          eq(usageEvents.byo, false),
+        ),
       )
     return {
       inputTokens: Number(row?.inputTokens ?? 0),

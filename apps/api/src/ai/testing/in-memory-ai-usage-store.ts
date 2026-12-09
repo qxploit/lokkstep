@@ -21,6 +21,7 @@ export class InMemoryAiUsageStore implements AiUsageStore {
     for (const event of this.events) {
       if (event.fusionAuthUserId !== fusionAuthUserId) continue
       if ((event.createdAt ?? new Date()) < since) continue
+      if (event.byo) continue
       totals.inputTokens += event.inputTokens
       totals.outputTokens += event.outputTokens
       totals.cacheCreationInputTokens += event.cacheCreationInputTokens

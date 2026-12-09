@@ -166,6 +166,41 @@ export class AiUsageService {
     }
     return cost
   }
+
+  /**
+   * Records one reply made with the user's own provider key. Stored with
+   * `byo: true`, so it shows in the user's history but never counts against
+   * the Lokkstep plan quota; cost is 0 because the provider bills the key
+   * owner directly. Never throws, like recordUsage.
+   */
+  async recordOwnKeyUsage(params: {
+    user: AuthenticatedUser
+    provider: string
+    providerKeyId: string
+    model: string
+    usage: TokenUsage
+    stopReason: string | null
+    aborted: boolean
+  }): Promise<void> {
+    try {
+      await this.store.insertUsageEvent({
+        fusionAuthUserId: params.user.id,
+        model: params.model,
+        tier: 'byo',
+        ...params.usage,
+        costEstimateMicroUsd: 0,
+        stopReason: params.stopReason,
+        aborted: params.aborted,
+        byo: true,
+        provider: params.provider,
+        providerKeyId: params.providerKeyId,
+      })
+    } catch (error) {
+      this.logger.error(
+        `Recording own-key AI usage failed for user ${params.user.id}: ${(error as Error).name}`,
+      )
+    }
+  }
 }
 
 /** Adds several token usages together. */
