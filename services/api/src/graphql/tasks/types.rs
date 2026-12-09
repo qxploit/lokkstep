@@ -14,7 +14,13 @@ use uuid::Uuid;
 use super::{service, to_connection, user_from};
 use crate::{
     AppError,
-    graphql::{current_viewer, types::User},
+    chat::ChatService,
+    graphql::{
+        app_state,
+        chat::types::{ChannelNode, MessageNode},
+        current_viewer,
+        types::User,
+    },
     notifications::NotificationRow,
     tasks::{
         TasksService,
@@ -1126,11 +1132,14 @@ impl TaskCalendarDay {
 
 // ------------------------------------------------------------- notifications
 
-/// What a notification is about.
+/// What a notification is about: a task or project (tasks module), a
+/// message or a conversation (chat).
 #[derive(Union)]
 pub enum NotificationSubject {
     Task(Task),
     Project(Project),
+    Message(MessageNode),
+    Channel(ChannelNode),
 }
 
 /// An inbox entry.
@@ -1163,6 +1172,22 @@ impl Notification {
                     .await
                     .ok()
                     .map(|p| NotificationSubject::Project(Project(p))),
+                // Chat subjects: only while the viewer can still read them.
+                "message" => ChatService::from_state(app_state(ctx))?
+                    .readable_message(&viewer, self.0.subject_id)
+                    .await
+                    .ok()
+                    .map(|(message, _)| NotificationSubject::Message(MessageNode(message))),
+                "channel" => ChatService::from_state(app_state(ctx))?
+                    .readable_channel(&viewer, self.0.subject_id)
+                    .await
+                    .ok()
+                    .map(|context| {
+                        NotificationSubject::Channel(ChannelNode::with_membership(
+                            context.channel,
+                            context.membership,
+                        ))
+                    }),
                 _ => None,
             })
         }

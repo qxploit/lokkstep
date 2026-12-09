@@ -1,12 +1,25 @@
-//! Permissions of the chat module (spec 03). Declared here because the
-//! system roles reference them; the module may move this file next to its
-//! code without changing any name.
+//! Permissions of the chat module (spec 03 section 6, names from spec 01
+//! section 5.2): declared once, here, next to the code that checks them.
+//!
+//! The constants are what chat passes to the
+//! [`crate::permissions::Authorizer`], at workspace scope (create, DMs,
+//! uploads, bots, `channel:manage_any`) or on one channel
+//! (`Scope::Resource { "channel" }`: view, post, invite, manage, pin,
+//! moderate...). [`PERMISSIONS`] describes them for the access catalog
+//! ([`crate::rbac::catalog`]), which syncs them to Postgres and lets the
+//! system roles (member, channel admin, channel member...) reference them.
+//!
+//! Rules that depend on the conversation itself (announcement channels,
+//! archived channels, DMs that cannot be managed) are not role grants: they
+//! live in [`super::access`].
 
-use super::{
-    PermissionDef,
-    scopes::{W, WT, WTR},
+use crate::{
+    permissions::Permission,
+    rbac::catalog::{
+        PermissionDef,
+        scopes::{W, WT, WTR},
+    },
 };
-use crate::permissions::Permission;
 
 const MODULE: &str = "chat";
 

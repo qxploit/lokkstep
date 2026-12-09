@@ -59,7 +59,16 @@ reqwest = { version = "0.13", default-features = false, features = ["json", "rus
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
 # Test-only: generates throwaway RSA keys to sign tokens in unit tests.
 rsa = { version = "0.9", features = ["pem", "getrandom"] }
+# Base64url for opaque pagination cursors and signed upload tokens (also used
+# by tests to build JWKS documents).
 base64 = "0.22"
+# Hashing and signing for chat: SHA-256 of bot tokens and uploaded files,
+# HMAC-SHA256 for webhook signatures and local storage URLs. Same versions
+# sqlx already pulls in for SCRAM authentication.
+sha2 = "0.10"
+hmac = "0.12"
+# Encrypts bot webhook signing secrets at rest (AES-256-GCM, pure Rust).
+aes-gcm = "0.10"
 
 # RSA key generation in tests (a throwaway signing key per test run) takes
 # many seconds unoptimised; optimising just these crates makes it near

@@ -18,6 +18,7 @@ use lokkstep_api::{
     AppState,
     auth::{TokenVerifier, jwks::JwksCache},
     cache,
+    chat::{self, ChatRuntime, config::ChatConfig},
     config::Config,
     db,
     events::EventBroker,
@@ -28,6 +29,7 @@ use lokkstep_api::{
 fn main() -> anyhow::Result<()> {
     // Config errors are printed by anyhow before any logger exists.
     let config = Config::from_env().context("invalid configuration")?;
+    let chat_config = ChatConfig::from_env().context("invalid chat configuration")?;
 
     // Before any HTTPS client exists (OTLP exporter, JWKS client).
     tls::install_crypto_provider();
@@ -36,18 +38,18 @@ fn main() -> anyhow::Result<()> {
     // exporter's blocking HTTP client must not be built inside async code.
     // `_telemetry` lives until the end of `main`, then flushes pending spans.
     let _telemetry = telemetry::init(&config)?;
-    tracing::info!(?config, "starting lokkstep-api");
+    tracing::info!(?config, ?chat_config, "starting lokkstep-api");
 
     tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()
         .context("could not start the Tokio runtime")?
-        .block_on(serve(config))
+        .block_on(serve(config, chat_config))
 }
 
 /// Connects to the dependencies, applies migrations and runs the HTTP server
 /// until Ctrl+C / SIGTERM.
-async fn serve(config: Config) -> anyhow::Result<()> {
+async fn serve(config: Config, chat_config: ChatConfig) -> anyhow::Result<()> {
     let db = match &config.database_url {
         Some(url) => {
             let pool = db::connect_lazy(url)?;
@@ -106,6 +108,13 @@ async fn serve(config: Config) -> anyhow::Result<()> {
         sweeper::spawn(pool.clone(), &engine, events.clone());
     }
 
+    // Chat: storage, rate limiter, presence, bot deliveries and upload
+    // cleanup.
+    let chat_runtime = ChatRuntime::from_config(&chat_config);
+    if let Some(pool) = &db {
+        spawn_chat_jobs(pool.clone(), chat_runtime.clone());
+    }
+
     let state = AppState {
         authorizer: engine,
         db,
@@ -113,6 +122,7 @@ async fn serve(config: Config) -> anyhow::Result<()> {
         auth,
         events,
         allowed_origins: Arc::new(config.cors_origins.clone()),
+        chat: chat_runtime,
     };
     // Due-date reminders and snoozed notifications (one leader at a time).
     lokkstep_api::notifications::spawn_scheduler(state.clone());
@@ -132,6 +142,27 @@ async fn serve(config: Config) -> anyhow::Result<()> {
         .await?;
     tracing::info!("lokkstep-api stopped");
     Ok(())
+}
+
+/// Background jobs of chat: bot deliveries (every 5 s) and the hourly
+/// cleanup of unused uploads.
+fn spawn_chat_jobs(pool: sqlx::PgPool, runtime: ChatRuntime) {
+    tokio::spawn(chat::bots::run_delivery_worker(
+        pool.clone(),
+        runtime.clone(),
+    ));
+    tokio::spawn(async move {
+        let mut interval = tokio::time::interval(std::time::Duration::from_secs(3600));
+        loop {
+            interval.tick().await;
+            let store = runtime.storage.as_deref();
+            match chat::attachments::cleanup_attachments(&pool, store, chrono::Utc::now()).await {
+                Ok(0) => {}
+                Ok(count) => tracing::info!(count, "removed unused uploads"),
+                Err(error) => tracing::warn!(%error, "attachment cleanup failed"),
+            }
+        }
+    });
 }
 
 /// Resolves on Ctrl+C, or on SIGTERM on Unix (what Docker and ECS send), so

@@ -12,14 +12,16 @@ use axum::http::{HeaderMap, Method, header};
 /// gateway (apps/api/src/auth/access-token.ts) and the auth front.
 pub const SESSION_COOKIE: &str = "lokkstep_session";
 
-/// Reads the token of an `Authorization: Bearer <token>` header. The scheme
-/// is case-insensitive (RFC 9110); the token itself is not.
+/// Reads the token of an `Authorization: Bearer <token>` header (or `Bot
+/// <token>`, the scheme bots use; bot tokens are recognised by their `lkb_`
+/// prefix whatever the scheme). The scheme is case-insensitive (RFC 9110);
+/// the token itself is not.
 pub fn bearer_token(headers: &HeaderMap) -> Option<String> {
     let value = headers.get(header::AUTHORIZATION)?.to_str().ok()?.trim();
     let (scheme, token) = value.split_once(' ')?;
     let token = token.trim();
-    (scheme.eq_ignore_ascii_case("bearer") && !token.is_empty() && !token.contains(' '))
-        .then(|| token.to_string())
+    let known_scheme = scheme.eq_ignore_ascii_case("bearer") || scheme.eq_ignore_ascii_case("bot");
+    (known_scheme && !token.is_empty() && !token.contains(' ')).then(|| token.to_string())
 }
 
 /// Reads the `lokkstep_session` cookie from every `Cookie` header.

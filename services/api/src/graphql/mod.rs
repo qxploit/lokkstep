@@ -22,6 +22,7 @@
 //! app's codegen. After changing any type here, regenerate it with
 //! `cargo run -p lokkstep-api --bin export-schema`; a test fails until you do.
 
+pub mod chat;
 mod mutation;
 mod query;
 mod rbac;
@@ -41,7 +42,6 @@ use axum::{
     response::{Html, IntoResponse, Response},
     routing::get,
 };
-
 pub use mutation::MutationRoot;
 pub use query::QueryRoot;
 pub use subscription::SubscriptionRoot;
@@ -56,12 +56,22 @@ use crate::{
 /// adds its own root object here, so modules never edit each other's files.
 #[derive(MergedObject)]
 #[graphql(name = "Query")]
-pub struct Query(QueryRoot, rbac::RbacQuery, tasks::TasksQuery);
+pub struct Query(
+    QueryRoot,
+    rbac::RbacQuery,
+    tasks::TasksQuery,
+    chat::ChatQuery,
+);
 
 /// The published `Mutation` type (see [`Query`]).
 #[derive(MergedObject)]
 #[graphql(name = "Mutation")]
-pub struct Mutation(MutationRoot, rbac::RbacMutation, tasks::TasksMutation);
+pub struct Mutation(
+    MutationRoot,
+    rbac::RbacMutation,
+    tasks::TasksMutation,
+    chat::ChatMutation,
+);
 
 /// The published `Subscription` type (see [`Query`]).
 #[derive(MergedSubscription)]
@@ -70,6 +80,7 @@ pub struct Subscription(
     SubscriptionRoot,
     rbac::RbacSubscription,
     tasks::TasksSubscription,
+    chat::ChatSubscription,
 );
 
 /// The concrete schema type used by the router.
@@ -81,12 +92,23 @@ pub const WEBSOCKET_PATH: &str = "/graphql/ws";
 /// Schema builder with every type registered but no runtime data attached.
 fn schema_builder() -> SchemaBuilder<Query, Mutation, Subscription> {
     Schema::build(
-        Query(QueryRoot, rbac::RbacQuery, tasks::TasksQuery),
-        Mutation(MutationRoot, rbac::RbacMutation, tasks::TasksMutation),
+        Query(
+            QueryRoot,
+            rbac::RbacQuery,
+            tasks::TasksQuery,
+            chat::ChatQuery,
+        ),
+        Mutation(
+            MutationRoot,
+            rbac::RbacMutation,
+            tasks::TasksMutation,
+            chat::ChatMutation,
+        ),
         Subscription(
             SubscriptionRoot,
             rbac::RbacSubscription,
             tasks::TasksSubscription,
+            chat::ChatSubscription,
         ),
     )
 }

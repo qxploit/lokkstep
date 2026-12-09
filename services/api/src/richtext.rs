@@ -13,7 +13,10 @@
 //! | `<task:UUID>`, `<project:UUID>`, `<doc:UUID>`, `<message:UUID>` | entity links |
 //! | `<!channel>`, `<!here>` | chat broadcasts |
 //!
-//! [`parse_tokens`] finds them; malformed tokens are left alone as plain text.
+//! [`parse_tokens`] finds them; malformed tokens are left alone as plain
+//! text, and so is anything inside inline code or a fenced code block (a
+//! token there is an example, not a mention). Every module (tasks, chat)
+//! reads mentions through this parser.
 //! [`find_identifier_candidates`] and [`replace_identifiers`] turn plain
 //! `ENG-123` identifiers into `<task:UUID>` tokens once the caller has
 //! resolved them, so API clients get the same behaviour as the composer.
@@ -76,9 +79,21 @@ const MAX_USER_ID_CHARS: usize = 128;
 
 /// Every well-formed token of `text`, in order of appearance, without
 /// duplicates. Anything that looks like a token but is malformed (unknown
-/// kind, bad UUID) is ignored: it stays in the text as typed.
+/// kind, bad UUID) is ignored: it stays in the text as typed. Tokens inside
+/// inline code or fenced code blocks are text too.
 pub fn parse_tokens(text: &str) -> Vec<MentionTarget> {
     let mut found = Vec::new();
+    let mut position = 0;
+    for (code_start, code_end) in code_ranges(text) {
+        collect_tokens(&text[position..code_start], &mut found);
+        position = code_end;
+    }
+    collect_tokens(&text[position..], &mut found);
+    found
+}
+
+/// Adds the tokens of a text without code to `found` (no duplicates).
+fn collect_tokens(text: &str, found: &mut Vec<MentionTarget>) {
     let mut rest = text;
     while let Some(start) = rest.find('<') {
         let after = &rest[start + 1..];
@@ -96,7 +111,34 @@ pub fn parse_tokens(text: &str) -> Vec<MentionTarget> {
             None => rest = after,
         }
     }
-    found
+}
+
+/// End (exclusive) of the code span opened by the backtick run at `start`:
+/// the same run of backticks closes it (one for inline code, three for a
+/// fenced block). An unclosed span runs to the end of the text.
+fn code_span_end(text: &str, start: usize) -> usize {
+    let run = text.as_bytes()[start..]
+        .iter()
+        .take_while(|b| **b == b'`')
+        .count();
+    let fence = &text[start..start + run];
+    let search_from = start + run;
+    text[search_from..]
+        .find(fence)
+        .map_or(text.len(), |offset| search_from + offset + run)
+}
+
+/// Byte ranges of inline code and fenced code blocks, in order.
+fn code_ranges(text: &str) -> Vec<(usize, usize)> {
+    let mut ranges = Vec::new();
+    let mut index = 0;
+    while let Some(offset) = text[index..].find('`') {
+        let start = index + offset;
+        let end = code_span_end(text, start);
+        ranges.push((start, end));
+        index = end;
+    }
+    ranges
 }
 
 /// Parses the text between `<` and `>`.
@@ -155,13 +197,7 @@ fn protected_ranges(text: &str) -> Vec<(usize, usize)> {
     while index < bytes.len() {
         match bytes[index] {
             b'`' => {
-                // Count the run of backticks and find the same run again.
-                let run = bytes[index..].iter().take_while(|b| **b == b'`').count();
-                let fence = &text[index..index + run];
-                let search_from = index + run;
-                let end = text[search_from..]
-                    .find(fence)
-                    .map_or(text.len(), |offset| search_from + offset + run);
+                let end = code_span_end(text, index);
                 ranges.push((index, end));
                 index = end;
             }
@@ -321,6 +357,21 @@ mod tests {
             vec![MentionTarget::User("ana".into())]
         );
         assert!(parse_tokens("no tokens < here").is_empty());
+    }
+
+    #[test]
+    fn tokens_in_code_are_text() {
+        let text = "Ping <@user:ana>, not `<@user:bob>` nor
+```
+<!channel>
+```
+but <!here>";
+        assert_eq!(
+            parse_tokens(text),
+            vec![MentionTarget::User("ana".into()), MentionTarget::Here]
+        );
+        // An unclosed code span hides the rest of the text.
+        assert!(parse_tokens("`<@user:ana>").is_empty());
     }
 
     #[test]

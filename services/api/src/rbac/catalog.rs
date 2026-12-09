@@ -16,9 +16,10 @@
 //! ([`crate::rbac::PermissionSet`]).
 
 pub mod access;
-pub mod chat;
 pub mod workspace;
 
+/// The chat module's permissions, declared next to its code.
+pub use crate::chat::permissions as chat;
 /// The tasks module's permissions, declared next to its code.
 pub use crate::tasks::permissions as tasks;
 

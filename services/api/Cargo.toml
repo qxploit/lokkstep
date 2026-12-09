@@ -34,8 +34,13 @@ async-stream = { workspace = true }
 jsonwebtoken = { workspace = true }
 reqwest = { workspace = true }
 rustls = { workspace = true }
-# Opaque base64url page cursors (tasks and notifications connections).
+# Opaque base64url page cursors (tasks, notifications, chat connections).
 base64 = { workspace = true }
+# Signed storage URLs and bot webhook signatures (chat).
+sha2 = { workspace = true }
+hmac = { workspace = true }
+# Encrypted bot signing secrets at rest (chat).
+aes-gcm = { workspace = true }
 
 [dev-dependencies]
 tower = { workspace = true }

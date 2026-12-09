@@ -7,6 +7,7 @@
 pub mod accounts;
 pub mod auth;
 pub mod cache;
+pub mod chat;
 pub mod config;
 pub mod db;
 pub mod error;
@@ -18,6 +19,7 @@ pub mod rbac;
 pub mod richtext;
 pub mod routes;
 pub mod state;
+pub mod storage;
 pub mod tasks;
 pub mod telemetry;
 pub mod tls;

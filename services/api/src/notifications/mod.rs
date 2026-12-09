@@ -1,4 +1,4 @@
-//! Notifications inbox, shared by every module (tasks now, chat later).
+//! Notifications inbox, shared by every module (tasks and chat).
 //!
 //! # Data model
 //! One `notifications` row per recipient and *group* (`group_key`, e.g.
@@ -14,7 +14,9 @@
 //! right after the transaction that wrote the events (see
 //! `TasksService::after_commit`), is idempotent by event id, never notifies
 //! the actor, skips recipients who can no longer see the subject, and
-//! respects preferences. Chat adds its own rules in [`rules_for`] later.
+//! respects preferences. Chat delivers its own notifications (mentions,
+//! DMs, thread replies) through [`chat::InboxNotifier`], which writes the
+//! same rows.
 //!
 //! # Scheduler
 //! [`spawn_scheduler`] runs every 15 minutes on one instance at a time (a
@@ -26,6 +28,8 @@
 //! Every change of an inbox row is announced to the recipient as an
 //! ephemeral `notification.changed` event (not stored in the outbox);
 //! `notificationEvents` subscribers re-read the row and the unread count.
+
+pub mod chat;
 
 use crate::tasks::permissions::PROJECT_VIEW;
 use std::time::Duration;
@@ -60,8 +64,13 @@ pub const TASK_OVERDUE: &str = "task.overdue";
 pub const TASK_UNBLOCKED: &str = "task.unblocked";
 pub const PROJECT_MEMBER_ADDED: &str = "project.member_added";
 
+/// Notification kinds produced by chat (see [`chat::InboxNotifier`]).
+pub const CHAT_MENTIONED: &str = "chat.mentioned";
+pub const CHAT_DM: &str = "chat.dm";
+pub const CHAT_THREAD_REPLY: &str = "chat.thread_reply";
+
 /// Every kind with its in-app default, for the preferences screen.
-pub const KINDS: [(&str, bool); 8] = [
+pub const KINDS: [(&str, bool); 11] = [
     (TASK_ASSIGNED, true),
     (TASK_MENTIONED, true),
     (TASK_COMMENTED, true),
@@ -70,6 +79,9 @@ pub const KINDS: [(&str, bool); 8] = [
     (TASK_OVERDUE, true),
     (TASK_UNBLOCKED, true),
     (PROJECT_MEMBER_ADDED, false),
+    (CHAT_MENTIONED, true),
+    (CHAT_DM, true),
+    (CHAT_THREAD_REPLY, true),
 ];
 
 /// How often the scheduler runs.
