@@ -1,4 +1,4 @@
-//! Root `Mutation` type. Each mutation writes its domain event in the same
+//! Core mutations (workspaces and members), merged into the root `Mutation`. Each mutation writes its domain event in the same
 //! transaction (see [`crate::workspaces`]).
 
 use async_graphql::{Context, ID, Object, ResultExt};
@@ -10,11 +10,12 @@ use super::{
 };
 use crate::{AppError, permissions::WorkspaceRole, workspaces::parse_workspace_id};
 
-/// Root of every GraphQL mutation, published as `Mutation` in the schema.
-pub struct MutationRoot;
+/// Core part of the root `Mutation`.
+#[derive(Default)]
+pub struct CoreMutation;
 
-#[Object(name = "Mutation")]
-impl MutationRoot {
+#[Object]
+impl CoreMutation {
     /// Creates a workspace owned by the viewer.
     /// Errors: UNAUTHENTICATED, INVALID_WORKSPACE_NAME.
     async fn create_workspace(

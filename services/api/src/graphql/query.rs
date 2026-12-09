@@ -1,4 +1,4 @@
-//! Root `Query` type.
+//! Core queries (health, viewer, workspaces), merged into the root `Query`.
 
 use async_graphql::{Context, ID, Object, ResultExt, SimpleObject};
 
@@ -9,8 +9,9 @@ use super::{
 };
 use crate::{AppError, workspaces::parse_workspace_id};
 
-/// Root of every GraphQL query, published as `Query` in the schema.
-pub struct QueryRoot;
+/// Core part of the root `Query`.
+#[derive(Default)]
+pub struct CoreQuery;
 
 /// Result of the `health` query.
 #[derive(SimpleObject)]
@@ -23,8 +24,8 @@ struct Health {
     redis: String,
 }
 
-#[Object(name = "Query")]
-impl QueryRoot {
+#[Object]
+impl CoreQuery {
     /// Reports whether the API and its dependencies are healthy. Public.
     async fn health(&self, ctx: &Context<'_>) -> Health {
         let state = app_state(ctx);

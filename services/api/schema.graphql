@@ -1,3 +1,417 @@
+type Attachment {
+	id: ID!
+	filename: String!
+	contentType: String!
+	"""
+	Measured size once ready.
+	"""
+	sizeBytes: Int
+	width: Int
+	height: Int
+	status: AttachmentStatus!
+	"""
+	Presigned download URL valid 5 minutes; null unless READY and readable.
+	"""
+	url: String
+	"""
+	Inline preview URL for images (same rules).
+	"""
+	previewUrl: String
+	uploader: User
+	createdAt: DateTime!
+}
+
+"""
+Lifecycle of an uploaded file.
+"""
+enum AttachmentStatus {
+	"""
+	Upload ticket issued, bytes not confirmed yet.
+	"""
+	PENDING
+	READY
+	REJECTED
+	DELETED
+}
+
+type Bot {
+	id: ID!
+	"""
+	The bot's user (its id starts with `bot_`).
+	"""
+	user: User
+	kind: BotKind!
+	name: String!
+	description: String!
+	endpointUrl: String
+	trigger: BotTrigger!
+	agentConfig: JSON!
+	disabled: Boolean!
+	tokens: [BotToken!]!
+	createdAt: DateTime!
+}
+
+"""
+How a bot receives events.
+"""
+enum BotKind {
+	"""
+	Events are POSTed to an HTTPS endpoint, signed with HMAC-SHA256.
+	"""
+	WEBHOOK
+	"""
+	Events are handed to the internal agent runtime.
+	"""
+	AGENT
+}
+
+"""
+A bot API token (never the token itself).
+"""
+type BotToken {
+	id: ID!
+	"""
+	First characters, to recognise the token.
+	"""
+	prefix: String!
+	createdAt: DateTime!
+	lastUsedAt: DateTime
+	revokedAt: DateTime
+}
+
+"""
+A new token; the secret is returned once.
+"""
+type BotTokenWithSecret {
+	token: BotToken!
+	secret: String!
+}
+
+"""
+Which messages a bot receives.
+"""
+enum BotTrigger {
+	"""
+	Only messages that mention the bot, and DMs to it.
+	"""
+	MENTIONS
+	"""
+	Every message, edit and reaction in its channels.
+	"""
+	ALL_MESSAGES
+}
+
+"""
+A new bot; the webhook signing secret is returned once.
+"""
+type BotWithSecret {
+	bot: Bot!
+	signingSecret: String
+}
+
+type Channel {
+	id: ID!
+	kind: ChannelKind!
+	"""
+	Channel name without '#'; for DMs the other participants' names,
+	computed for the viewer.
+	"""
+	name: String!
+	topic: String!
+	description: String!
+	"""
+	Team (group) owning the channel. Resolved to a `Group` once the RBAC
+	module adds groups.
+	"""
+	teamId: ID
+	postingPolicy: PostingPolicy!
+	allowThreadReplies: Boolean!
+	isDefault: Boolean!
+	isArchived: Boolean!
+	memberCount: Int!
+	"""
+	For DMs and group DMs: the participants other than the viewer (the
+	viewer alone for notes to self). Empty for channels.
+	"""
+	participants: [User!]!
+	"""
+	Members with their channel role, by user id. Readers only.
+	"""
+	members(first: Int, after: String, search: String): ChannelMemberConnection!
+	"""
+	Null when the viewer is not a member (preview of a public channel).
+	"""
+	membership: ChannelMembership
+	lastMessageAt: DateTime
+	"""
+	Sequence number of the newest message.
+	"""
+	lastSeq: Int!
+	"""
+	Pinned messages, most recently pinned first. Readers only.
+	"""
+	pinnedMessages: [Message!]!
+	"""
+	Chat permissions the viewer holds here (`channels:post`...),
+	including what their channel role adds.
+	"""
+	viewerPermissions: [String!]!
+	createdAt: DateTime!
+	"""
+	Incremented by every settings change (optimistic concurrency).
+	"""
+	version: Int!
+}
+
+type ChannelConnection {
+	"""
+	Information to aid in pagination.
+	"""
+	pageInfo: PageInfo!
+	"""
+	A list of edges.
+	"""
+	edges: [ChannelEdge!]!
+	"""
+	A list of nodes.
+	"""
+	nodes: [Channel!]!
+}
+
+"""
+An edge in a connection.
+"""
+type ChannelEdge {
+	"""
+	The item at the end of the edge
+	"""
+	node: Channel!
+	"""
+	A cursor for use in pagination
+	"""
+	cursor: String!
+}
+
+"""
+Event of the `channelEvents` subscription.
+"""
+type ChannelEvent {
+	type: ChannelEventType!
+	channelId: ID!
+	"""
+	Channel seq after the change (for gap detection); 0 for events that
+	do not allocate one.
+	"""
+	seq: Int!
+	message: Message
+	"""
+	For THREAD_UPDATED: the root with new replyCount / lastReplyAt.
+	"""
+	threadRoot: Message
+	userIds: [ID!]!
+	actor: User
+	occurredAt: DateTime!
+}
+
+"""
+What happened in an open conversation.
+"""
+enum ChannelEventType {
+	MESSAGE_CREATED
+	MESSAGE_UPDATED
+	MESSAGE_DELETED
+	REACTION_CHANGED
+	THREAD_UPDATED
+	MESSAGE_PINNED
+	MEMBER_JOINED
+	MEMBER_LEFT
+	CHANNEL_UPDATED
+	CHANNEL_ARCHIVED
+	"""
+	The viewer lost access; the stream ends after this event.
+	"""
+	ACCESS_REVOKED
+}
+
+"""
+Kind of conversation. Public and private channels have a name; DMs and
+group DMs are identified by their participants (`dm_key`).
+"""
+enum ChannelKind {
+	PUBLIC
+	PRIVATE
+	"""
+	Two people (or one: notes to self).
+	"""
+	DM
+	"""
+	Three to sixteen people, membership fixed at creation.
+	"""
+	GROUP_DM
+}
+
+"""
+Someone in a conversation.
+"""
+type ChannelMember {
+	user: User!
+	role: ChannelMemberRole!
+	joinedAt: DateTime!
+	"""
+	Bots and AI agents show a "Bot" badge.
+	"""
+	isBot: Boolean!
+}
+
+type ChannelMemberConnection {
+	"""
+	Information to aid in pagination.
+	"""
+	pageInfo: PageInfo!
+	"""
+	A list of edges.
+	"""
+	edges: [ChannelMemberEdge!]!
+	"""
+	A list of nodes.
+	"""
+	nodes: [ChannelMember!]!
+}
+
+"""
+An edge in a connection.
+"""
+type ChannelMemberEdge {
+	"""
+	The item at the end of the edge
+	"""
+	node: ChannelMember!
+	"""
+	A cursor for use in pagination
+	"""
+	cursor: String!
+}
+
+"""
+Role inside one conversation.
+"""
+enum ChannelMemberRole {
+	ADMIN
+	MEMBER
+}
+
+type ChannelMembership {
+	role: ChannelMemberRole!
+	joinedAt: DateTime!
+	lastReadSeq: Int!
+	"""
+	True when a timeline message from someone else is unread.
+	"""
+	hasUnread: Boolean!
+	"""
+	Unread messages not written by the viewer, capped at 100 (100 means 99+).
+	"""
+	unreadCount: Int!
+	mentionCount: Int!
+	notifyLevel: ChannelNotifyLevel!
+	mutedUntil: DateTime
+	isStarred: Boolean!
+	isHidden: Boolean!
+}
+
+"""
+Which messages of a conversation notify the member.
+"""
+enum ChannelNotifyLevel {
+	ALL
+	MENTIONS
+	"""
+	Never notified (`none` in SQL; renamed in Rust to avoid confusion
+	with `Option::None`).
+	"""
+	NONE
+}
+
+"""
+Event of the `chatInboxEvents` subscription.
+"""
+type ChatInboxEvent {
+	type: InboxEventType!
+	channelId: ID!
+	channel: Channel
+	lastSeq: Int!
+	lastMessageAt: DateTime
+	membership: ChannelMembership
+	threadRootId: ID
+	unreadThreads: Int
+	occurredAt: DateTime!
+}
+
+"""
+The viewer's chat sidebar.
+"""
+type ChatSidebar {
+	starred: [Channel!]!
+	"""
+	Public and private channels the viewer is in.
+	"""
+	channels: [Channel!]!
+	"""
+	DMs and group DMs not hidden, most recent first.
+	"""
+	directMessages: [Channel!]!
+	"""
+	Followed threads with unread replies.
+	"""
+	unreadThreads: Int!
+}
+
+"""
+A new bot or AI agent.
+"""
+input CreateBotInput {
+	workspaceId: ID!
+	kind: BotKind!
+	name: String!
+	description: String
+	"""
+	HTTPS endpoint, webhook bots only.
+	"""
+	endpointUrl: String
+	trigger: BotTrigger! = MENTIONS
+	agentConfig: JSON
+}
+
+"""
+A new public or private channel.
+"""
+input CreateChannelInput {
+	workspaceId: ID!
+	"""
+	PUBLIC or PRIVATE.
+	"""
+	kind: ChannelKind!
+	"""
+	Lowercased, spaces become '-'.
+	"""
+	name: String!
+	topic: String
+	description: String
+	teamId: ID
+	memberIds: [ID!]
+	postingPolicy: PostingPolicy! = EVERYONE
+}
+
+"""
+A file about to be uploaded.
+"""
+input CreateUploadInput {
+	workspaceId: ID!
+	filename: String!
+	contentType: String!
+	sizeBytes: Int!
+}
+
 """
 Implement the DateTime<Utc> scalar
 
@@ -24,10 +438,223 @@ type Health {
 }
 
 """
+An HTTP header the client must send.
+"""
+type HttpHeader {
+	name: String!
+	value: String!
+}
+
+"""
+What changed for the viewer across their conversations.
+"""
+enum InboxEventType {
+	UNREAD_CHANGED
+	CHANNEL_ADDED
+	CHANNEL_REMOVED
+	CHANNEL_UPDATED
+	THREAD_UNREAD_CHANGED
+}
+
+"""
 A scalar that can represent any JSON value.
 """
 scalar JSON
 
+"""
+Status a person sets by hand; `Auto` follows their connections.
+"""
+enum ManualStatus {
+	AUTO
+	AWAY
+	DND
+}
+
+type Message {
+	id: ID!
+	channel: Channel!
+	"""
+	Position in the conversation (gapless per channel).
+	"""
+	seq: Int!
+	kind: MessageKind!
+	author: User
+	"""
+	Markdown with tokens; empty when deleted.
+	"""
+	body: String!
+	"""
+	System message data and bot blocks; `{}` when deleted.
+	"""
+	metadata: JSON!
+	isDeleted: Boolean!
+	editedAt: DateTime
+	"""
+	Previous versions, oldest first: for the author and moderators;
+	empty for everyone else.
+	"""
+	revisions: [MessageRevision!]!
+	threadRoot: Message
+	alsoSentToChannel: Boolean!
+	replyCount: Int!
+	lastReplyAt: DateTime
+	"""
+	Up to 5 most recent repliers, for the thread summary under a root.
+	"""
+	replyParticipants: [User!]!
+	"""
+	The viewer's follow and read state; roots only.
+	"""
+	thread: ThreadState
+	"""
+	Reactions grouped by emoji; empty when deleted.
+	"""
+	reactions: [ReactionGroup!]!
+	"""
+	Attached files; empty when deleted.
+	"""
+	attachments: [Attachment!]!
+	pinnedAt: DateTime
+	pinnedBy: User
+	"""
+	The id the sending client chose (to reconcile optimistic messages).
+	"""
+	clientMessageId: ID
+	createdAt: DateTime!
+	"""
+	Path of the message in the app (permalink).
+	"""
+	url: String!
+}
+
+type MessageConnection {
+	"""
+	Information to aid in pagination.
+	"""
+	pageInfo: PageInfo!
+	"""
+	A list of edges.
+	"""
+	edges: [MessageEdge!]!
+	"""
+	A list of nodes.
+	"""
+	nodes: [Message!]!
+}
+
+"""
+An edge in a connection.
+"""
+type MessageEdge {
+	"""
+	The item at the end of the edge
+	"""
+	node: Message!
+	"""
+	A cursor for use in pagination
+	"""
+	cursor: String!
+}
+
+"""
+Which part of a conversation's history to read.
+"""
+input MessageHistoryInput {
+	channelId: ID!
+	"""
+	Return messages around this seq (jump to a message / first unread).
+	"""
+	aroundSeq: Int
+	"""
+	Gap fill after reconnect: messages with seq > afterSeq, ascending.
+	"""
+	afterSeq: Int
+}
+
+"""
+Who wrote a message.
+"""
+enum MessageKind {
+	USER
+	"""
+	Written by Lokkstep itself (joins, leaves, "Created task...").
+	"""
+	SYSTEM
+	BOT
+}
+
+"""
+A previous version of an edited message.
+"""
+type MessageRevision {
+	body: String!
+	editedAt: DateTime!
+	editedBy: User
+}
+
+"""
+A search result.
+"""
+type MessageSearchHit {
+	message: Message!
+	"""
+	Body excerpt with <mark> around matches, HTML-escaped otherwise.
+	"""
+	highlight: String!
+}
+
+type MessageSearchHitConnection {
+	"""
+	Information to aid in pagination.
+	"""
+	pageInfo: PageInfo!
+	"""
+	A list of edges.
+	"""
+	edges: [MessageSearchHitEdge!]!
+	"""
+	A list of nodes.
+	"""
+	nodes: [MessageSearchHit!]!
+}
+
+"""
+An edge in a connection.
+"""
+type MessageSearchHitEdge {
+	"""
+	The item at the end of the edge
+	"""
+	node: MessageSearchHit!
+	"""
+	A cursor for use in pagination
+	"""
+	cursor: String!
+}
+
+"""
+A message search.
+"""
+input MessageSearchInput {
+	workspaceId: ID!
+	"""
+	Words, "phrases", -exclusions, OR (web search syntax).
+	"""
+	query: String!
+	channelIds: [ID!]
+	authorIds: [ID!]
+	from: DateTime
+	to: DateTime
+	hasAttachments: Boolean
+	"""
+	true: thread replies only; false: root messages only.
+	"""
+	inThreads: Boolean
+}
+
+"""
+Root `Mutation`: the core mutations plus each module's.
+"""
 type Mutation {
 	"""
 	Creates a workspace owned by the viewer.
@@ -51,8 +678,229 @@ type Mutation {
 	Errors: UNAUTHENTICATED, NOT_FOUND, FORBIDDEN, LAST_OWNER.
 	"""
 	removeMember(workspaceId: ID!, userId: ID!): Boolean!
+	"""
+	Creates a channel; the creator becomes its admin.
+	`channels:create_public` / `channels:create_private`.
+	Errors: INVALID_CHANNEL_NAME, CHANNEL_NAME_TAKEN, INVALID_PARTICIPANT.
+	"""
+	createChannel(input: CreateChannelInput!): Channel!
+	"""
+	Changes channel settings (channel admins or `channels:manage`).
+	Errors: VERSION_CONFLICT, CHANNEL_NAME_TAKEN, DEFAULT_CHANNEL, DM_IMMUTABLE.
+	"""
+	updateChannel(input: UpdateChannelInput!): Channel!
+	"""
+	Archives a channel (channel admins, `channels:manage`, `channels:manage_any`).
+	Errors: DEFAULT_CHANNEL, DM_IMMUTABLE.
+	"""
+	archiveChannel(channelId: ID!): Channel!
+	"""
+	Unarchives a channel.
+	"""
+	unarchiveChannel(channelId: ID!): Channel!
+	"""
+	Deletes an archived or empty channel. Errors: CHANNEL_NOT_ARCHIVED, DEFAULT_CHANNEL.
+	"""
+	deleteChannel(channelId: ID!): ID!
+	"""
+	Joins a public channel (`channels:join`, idempotent). Errors: ARCHIVED.
+	"""
+	joinChannel(channelId: ID!): Channel!
+	"""
+	Leaves a channel. Errors: DM_IMMUTABLE (DMs are hidden, not left).
+	"""
+	leaveChannel(channelId: ID!): ID!
+	"""
+	Adds people (max 500 per call). `channels:invite`; private channels:
+	the inviter must be in it. Errors: INVALID_PARTICIPANT, DM_IMMUTABLE,
+	NOT_A_MEMBER, TOO_MANY_ITEMS.
+	"""
+	addChannelMembers(channelId: ID!, userIds: [ID!]!): Channel!
+	"""
+	Removes someone (channel admins, `channels:manage`, `channels:manage_any`).
+	"""
+	removeChannelMember(channelId: ID!, userId: ID!): Channel!
+	"""
+	Makes a member channel admin or plain member. Errors: NOT_A_MEMBER.
+	"""
+	setChannelMemberRole(channelId: ID!, userId: ID!, role: ChannelMemberRole!): ChannelMember!
+	"""
+	Opens (or returns) the DM / group DM with exactly these users plus
+	the viewer. `dms:create`. Errors: INVALID_PARTICIPANT, GROUP_DM_TOO_LARGE.
+	"""
+	openDirectMessage(workspaceId: ID!, userIds: [ID!]!): Channel!
+	"""
+	Creates a private channel with the members of a group DM.
+	"""
+	convertGroupDmToChannel(channelId: ID!, name: String!): Channel!
+	"""
+	The viewer's notification level, mute, star and hidden flag.
+	"""
+	setChannelPreferences(channelId: ID!, notifyLevel: ChannelNotifyLevel, mutedUntil: DateTime, clearMute: Boolean, starred: Boolean, hidden: Boolean): ChannelMembership!
+	"""
+	Sends a message or thread reply (`channels:post`, members only).
+	Errors: NOT_A_MEMBER, ARCHIVED, POSTING_RESTRICTED, THREADS_DISABLED,
+	INVALID_THREAD_ROOT, MESSAGE_TOO_LONG, EMPTY_MESSAGE,
+	MENTION_ALL_FORBIDDEN, ATTACHMENT_NOT_READY, ATTACHMENT_IN_USE,
+	ATTACHMENT_NOT_OWNED, TOO_MANY_ATTACHMENTS, RATE_LIMITED.
+	"""
+	sendMessage(input: SendMessageInput!): Message!
+	"""
+	Edits the viewer's own message. Errors: NOT_AUTHOR, MESSAGE_DELETED.
+	"""
+	editMessage(messageId: ID!, body: String!): Message!
+	"""
+	Deletes a message (author, or `messages:moderate`).
+	"""
+	deleteMessage(messageId: ID!): ID!
+	"""
+	Adds or removes the viewer's reaction (`channels:post`).
+	Errors: INVALID_EMOJI, TOO_MANY_REACTIONS, MESSAGE_DELETED.
+	"""
+	toggleReaction(messageId: ID!, emoji: String!): Message!
+	"""
+	Pins or unpins a message (`messages:pin`).
+	"""
+	pinMessage(messageId: ID!, pinned: Boolean!): Message!
+	"""
+	Follows or unfollows a thread.
+	"""
+	followThread(rootId: ID!, following: Boolean!): ThreadState!
+	"""
+	Monotonic: ignored if seq <= current lastReadSeq.
+	"""
+	markChannelRead(channelId: ID!, seq: Int!): ChannelMembership!
+	"""
+	Sets lastReadSeq to seq - 1 and recomputes mentionCount.
+	"""
+	markChannelUnread(channelId: ID!, seq: Int!): ChannelMembership!
+	"""
+	Marks every conversation of the workspace read; returns how many changed.
+	"""
+	markAllChannelsRead(workspaceId: ID!): Int!
+	"""
+	Marks a thread read up to seq (monotonic).
+	"""
+	markThreadRead(rootId: ID!, seq: Int!): ThreadState!
+	"""
+	Ephemeral: not stored. Rate limited to 1 per 3 s per channel.
+	"""
+	setTyping(channelId: ID!, threadRootId: ID): Boolean!
+	"""
+	Reports whether the viewer is active in the app (focus, input) or
+	idle; idle people show as AWAY. Sent by the app on focus changes.
+	"""
+	setActivity(workspaceId: ID!, active: Boolean!): Presence!
+	"""
+	Sets the viewer's manual status (AUTO, AWAY, DND until a time).
+	"""
+	setManualStatus(workspaceId: ID!, status: ManualStatus!, dndUntil: DateTime): Presence!
+	"""
+	Sets or clears the viewer's custom status emoji and text.
+	"""
+	setCustomStatus(workspaceId: ID!, emoji: String, text: String, expiresAt: DateTime): Presence!
+	"""
+	Starts an upload (`attachments:upload`). Errors: UPLOAD_TOO_LARGE,
+	CONTENT_TYPE_BLOCKED, STORAGE_NOT_CONFIGURED.
+	"""
+	createUpload(input: CreateUploadInput!): UploadTicket!
+	"""
+	Confirms an upload once the bytes are stored. Errors: UPLOAD_MISMATCH.
+	"""
+	completeUpload(attachmentId: ID!): Attachment!
+	"""
+	Deletes one of the viewer's unattached uploads.
+	"""
+	deleteAttachment(attachmentId: ID!): ID!
+	"""
+	Creates a bot (`bots:manage`); webhook bots get their signing secret once.
+	"""
+	createBot(input: CreateBotInput!): BotWithSecret!
+	"""
+	Changes a bot (`bots:manage`). `disabled: true` stops its tokens and deliveries.
+	"""
+	updateBot(botId: ID!, name: String, description: String, endpointUrl: String, trigger: BotTrigger, agentConfig: JSON, disabled: Boolean): Bot!
+	"""
+	Deletes a bot (`bots:manage`).
+	"""
+	deleteBot(botId: ID!): ID!
+	"""
+	Creates a bot API token, returned once (`bots:manage`).
+	"""
+	createBotToken(botId: ID!): BotTokenWithSecret!
+	"""
+	Revokes a bot token (`bots:manage`).
+	"""
+	revokeBotToken(tokenId: ID!): ID!
 }
 
+"""
+Information about pagination in a connection
+"""
+type PageInfo {
+	"""
+	When paginating backwards, are there more items?
+	"""
+	hasPreviousPage: Boolean!
+	"""
+	When paginating forwards, are there more items?
+	"""
+	hasNextPage: Boolean!
+	"""
+	When paginating backwards, the cursor to continue.
+	"""
+	startCursor: String
+	"""
+	When paginating forwards, the cursor to continue.
+	"""
+	endCursor: String
+}
+
+"""
+Who may post root messages.
+"""
+enum PostingPolicy {
+	EVERYONE
+	"""
+	Announcement channel: channel admins and workspace admins post, others
+	react and reply in threads.
+	"""
+	ADMINS
+}
+
+"""
+Someone's presence.
+"""
+type Presence {
+	user: User!
+	status: PresenceStatus!
+	manualStatus: ManualStatus!
+	dndUntil: DateTime
+	statusEmoji: String
+	statusText: String
+	lastActiveAt: DateTime
+}
+
+"""
+Someone's presence changed.
+"""
+type PresenceEvent {
+	presence: Presence!
+}
+
+"""
+Presence shown next to a person.
+"""
+enum PresenceStatus {
+	ONLINE
+	AWAY
+	DND
+	OFFLINE
+}
+
+"""
+Root `Query`: the core queries plus each module's.
+"""
 type Query {
 	"""
 	Reports whether the API and its dependencies are healthy. Public.
@@ -67,8 +915,97 @@ type Query {
 	or the viewer is not a member (the two are not distinguished).
 	"""
 	workspace(id: ID!): Workspace!
+	"""
+	The viewer's chat sidebar in a workspace (members).
+	"""
+	chatSidebar(workspaceId: ID!): ChatSidebar!
+	"""
+	Channel browser: public channels, private ones the viewer is in, and
+	with `channels:manage_any` every private channel (name and member
+	count only). Ordered by name. `channels:view`.
+	"""
+	channels(workspaceId: ID!, search: String, includeArchived: Boolean! = false, first: Int, after: String): ChannelConnection!
+	"""
+	A conversation the viewer may read (`channels:view`; members only for
+	private kinds). Null when it does not exist or is hidden.
+	"""
+	channel(id: ID!): Channel
+	"""
+	A channel by name (with or without '#').
+	"""
+	channelByName(workspaceId: ID!, name: String!): Channel
+	"""
+	Timeline (roots + also-sent replies), ascending. Default: newest
+	page; `before`/`last` to go back; `aroundSeq` to jump; `afterSeq` or
+	`first`/`after` to read forward.
+	"""
+	messages(input: MessageHistoryInput!, first: Int, after: String, last: Int, before: String): MessageConnection!
+	"""
+	One message the viewer may read (deleted ones come back as tombstones).
+	"""
+	message(id: ID!): Message
+	"""
+	Replies of a thread, ascending (same paging as `messages`).
+	"""
+	threadReplies(rootId: ID!, first: Int, after: String, last: Int, before: String): MessageConnection!
+	"""
+	Threads view: followed threads, most recent reply first.
+	"""
+	threads(workspaceId: ID!, unreadOnly: Boolean! = false, first: Int, after: String): ThreadSummaryConnection!
+	"""
+	Searches messages the viewer can read, newest first. Errors:
+	SEARCH_QUERY_INVALID.
+	"""
+	searchMessages(input: MessageSearchInput!, first: Int, after: String): MessageSearchHitConnection!
+	"""
+	Presence of workspace members (at most 500 ids).
+	"""
+	presence(workspaceId: ID!, userIds: [ID!]!): [Presence!]!
+	"""
+	Everyone who reacted to a message with one emoji, by user id.
+	"""
+	reactionUsers(messageId: ID!, emoji: String!, first: Int, after: String): UserConnection!
+	"""
+	Bots and AI agents of a workspace (`bots:manage`).
+	"""
+	bots(workspaceId: ID!): [Bot!]!
 }
 
+"""
+One emoji on a message.
+"""
+type ReactionGroup {
+	emoji: String!
+	count: Int!
+	reactedByViewer: Boolean!
+	"""
+	First people who reacted (at most 20); `reactionUsers` pages them all.
+	"""
+	userIds: [ID!]!
+}
+
+"""
+A message or thread reply.
+"""
+input SendMessageInput {
+	channelId: ID!
+	body: String!
+	threadRootId: ID
+	alsoSendToChannel: Boolean! = false
+	attachmentIds: [ID!]
+	"""
+	Required: client-generated UUID for optimistic UI and idempotent retries.
+	"""
+	clientMessageId: ID!
+	"""
+	Bots only: `{"blocks": [{"type": "section", "text": "..."}]}`.
+	"""
+	metadata: JSON
+}
+
+"""
+Root `Subscription`: the core subscriptions plus each module's.
+"""
 type Subscription {
 	"""
 	Live events of one workspace (members only; NOT_FOUND otherwise).
@@ -78,6 +1015,132 @@ type Subscription {
 	telling the viewer they were removed from the workspace.
 	"""
 	workspaceEvents(workspaceId: ID!): WorkspaceEvent!
+	"""
+	Everything visible in an open conversation (timeline, threads,
+	reactions, members). `channels:view`; members only for private kinds.
+	"""
+	channelEvents(channelId: ID!): ChannelEvent!
+	"""
+	Per-user counters and sidebar changes across the viewer's
+	conversations of a workspace. While open, the viewer counts as
+	connected for presence.
+	"""
+	chatInboxEvents(workspaceId: ID!): ChatInboxEvent!
+	"""
+	Who is typing in a conversation (never the viewer). `channels:view`.
+	"""
+	typing(channelId: ID!): TypingEvent!
+	"""
+	Presence changes for the listed users (max 500); re-subscribe when
+	the list changes. Workspace members.
+	"""
+	presence(workspaceId: ID!, userIds: [ID!]!): PresenceEvent!
+}
+
+"""
+The viewer's state on one thread.
+"""
+type ThreadState {
+	following: Boolean!
+	lastReadSeq: Int!
+	"""
+	Replies by others after `lastReadSeq`.
+	"""
+	unreadReplies: Int!
+}
+
+type ThreadSummary {
+	root: Message!
+	channel: Channel!
+	unreadReplies: Int!
+	lastReplyAt: DateTime
+	"""
+	The latest replies, oldest first.
+	"""
+	replies(last: Int! = 3): [Message!]!
+}
+
+type ThreadSummaryConnection {
+	"""
+	Information to aid in pagination.
+	"""
+	pageInfo: PageInfo!
+	"""
+	A list of edges.
+	"""
+	edges: [ThreadSummaryEdge!]!
+	"""
+	A list of nodes.
+	"""
+	nodes: [ThreadSummary!]!
+}
+
+"""
+An edge in a connection.
+"""
+type ThreadSummaryEdge {
+	"""
+	The item at the end of the edge
+	"""
+	node: ThreadSummary!
+	"""
+	A cursor for use in pagination
+	"""
+	cursor: String!
+}
+
+"""
+Someone is typing.
+"""
+type TypingEvent {
+	channelId: ID!
+	threadRootId: ID
+	user: User!
+	"""
+	Hide after this moment unless refreshed.
+	"""
+	expiresAt: DateTime!
+}
+
+"""
+Channel settings to change; absent fields stay as they are.
+"""
+input UpdateChannelInput {
+	channelId: ID!
+	"""
+	When given and stale, the change fails with VERSION_CONFLICT.
+	"""
+	expectedVersion: Int
+	name: String
+	topic: String
+	description: String
+	postingPolicy: PostingPolicy
+	allowThreadReplies: Boolean
+	"""
+	`channels:manage_any`.
+	"""
+	isDefault: Boolean
+	"""
+	PUBLIC -> PRIVATE only.
+	"""
+	kind: ChannelKind
+}
+
+"""
+Where and how to upload a file.
+"""
+type UploadTicket {
+	attachment: Attachment!
+	"""
+	HTTP method for the upload (PUT).
+	"""
+	method: String!
+	uploadUrl: String!
+	"""
+	Headers the client must send exactly.
+	"""
+	headers: [HttpHeader!]!
+	expiresAt: DateTime!
 }
 
 """
@@ -87,6 +1150,35 @@ type User {
 	id: ID!
 	email: String
 	displayName: String!
+}
+
+type UserConnection {
+	"""
+	Information to aid in pagination.
+	"""
+	pageInfo: PageInfo!
+	"""
+	A list of edges.
+	"""
+	edges: [UserEdge!]!
+	"""
+	A list of nodes.
+	"""
+	nodes: [User!]!
+}
+
+"""
+An edge in a connection.
+"""
+type UserEdge {
+	"""
+	The item at the end of the edge
+	"""
+	node: User!
+	"""
+	A cursor for use in pagination
+	"""
+	cursor: String!
 }
 
 type Viewer {

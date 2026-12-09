@@ -22,13 +22,14 @@
 //! app's codegen. After changing any type here, regenerate it with
 //! `cargo run -p lokkstep-api --bin export-schema`; a test fails until you do.
 
+pub mod chat;
 mod mutation;
 mod query;
 mod subscription;
 mod types;
 
 use async_graphql::{
-    Context, Data, Schema, SchemaBuilder,
+    Context, Data, MergedObject, MergedSubscription, Schema, SchemaBuilder,
     http::{ALL_WEBSOCKET_PROTOCOLS, GraphiQLSource},
 };
 use async_graphql_axum::{GraphQLProtocol, GraphQLRequest, GraphQLResponse, GraphQLWebSocket};
@@ -40,9 +41,20 @@ use axum::{
     routing::get,
 };
 
-pub use mutation::MutationRoot;
-pub use query::QueryRoot;
-pub use subscription::SubscriptionRoot;
+/// Root `Query`: the core queries plus each module's.
+#[derive(MergedObject, Default)]
+#[graphql(name = "Query")]
+pub struct QueryRoot(query::CoreQuery, chat::ChatQuery);
+
+/// Root `Mutation`: the core mutations plus each module's.
+#[derive(MergedObject, Default)]
+#[graphql(name = "Mutation")]
+pub struct MutationRoot(mutation::CoreMutation, chat::ChatMutation);
+
+/// Root `Subscription`: the core subscriptions plus each module's.
+#[derive(MergedSubscription, Default)]
+#[graphql(name = "Subscription")]
+pub struct SubscriptionRoot(subscription::CoreSubscription, chat::ChatSubscription);
 
 use crate::{
     AppError, AppState,
@@ -58,7 +70,11 @@ pub const WEBSOCKET_PATH: &str = "/graphql/ws";
 
 /// Schema builder with every type registered but no runtime data attached.
 fn schema_builder() -> SchemaBuilder<QueryRoot, MutationRoot, SubscriptionRoot> {
-    Schema::build(QueryRoot, MutationRoot, SubscriptionRoot)
+    Schema::build(
+        QueryRoot::default(),
+        MutationRoot::default(),
+        SubscriptionRoot::default(),
+    )
 }
 
 /// Builds the schema and stores the shared state in it so resolvers can reach

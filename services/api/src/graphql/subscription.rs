@@ -1,4 +1,5 @@
-//! Root `Subscription` type, served over WebSocket at `/graphql/ws`.
+//! Core subscriptions, merged into the root `Subscription` (served over
+//! WebSocket at `/graphql/ws`).
 
 use std::time::Duration;
 
@@ -15,11 +16,12 @@ use crate::{
     workspaces::parse_workspace_id,
 };
 
-/// Root of every GraphQL subscription, published as `Subscription`.
-pub struct SubscriptionRoot;
+/// Core part of the root `Subscription`.
+#[derive(Default)]
+pub struct CoreSubscription;
 
-#[Subscription(name = "Subscription")]
-impl SubscriptionRoot {
+#[Subscription]
+impl CoreSubscription {
     /// Live events of one workspace (members only; NOT_FOUND otherwise).
     ///
     /// The stream ends with an UNAUTHENTICATED error when the access token
@@ -60,7 +62,11 @@ impl SubscriptionRoot {
                     }
                     received = receiver.recv() => match received {
                         Ok(event) => {
-                            if event.workspace_id != Some(workspace_id) {
+                            // Chat events have their own, access-checked
+                            // subscriptions (private channels must not leak).
+                            if event.workspace_id != Some(workspace_id)
+                                || event.kind.starts_with(crate::chat::events::PREFIX)
+                            {
                                 continue;
                             }
                             let viewer_was_removed = event.kind == EventKind::MemberRemoved.as_str()
