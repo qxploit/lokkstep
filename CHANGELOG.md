@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-09
+
 ### Added
 
 - 2026-12-09: Access control (RBAC, spec 01): permission catalog declared per module as named `resource:action` handles and synced to Postgres at startup; system roles (owner, admin, member, team lead and member, project lead, member and viewer, task collaborator, channel admin, member and reader) and custom roles with an escalation rule and scope checks; role assignments to users, groups, positions and departments at workspace, team, project or resource scope, with expiry.
