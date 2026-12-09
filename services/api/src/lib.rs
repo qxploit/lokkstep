@@ -13,6 +13,7 @@ pub mod error;
 pub mod events;
 pub mod graphql;
 pub mod permissions;
+pub mod rbac;
 pub mod routes;
 pub mod state;
 pub mod telemetry;

@@ -403,6 +403,15 @@ impl WorkspaceService<'_> {
             .bind(new_role)
             .execute(&mut *tx)
             .await?;
+            crate::rbac::hooks::on_workspace_role_changed(
+                &mut tx,
+                workspace_id,
+                user_id,
+                current_role,
+                new_role,
+                &viewer.user_id,
+            )
+            .await?;
             vec![
                 record(
                     &mut tx,
@@ -454,6 +463,11 @@ impl WorkspaceService<'_> {
         }
         ensure_an_owner_remains(target_role, None, owner_count)?;
 
+        // Revoke, end and audit the member's access before the row goes
+        // (its foreign keys would otherwise cascade silently).
+        let access_changes =
+            crate::rbac::hooks::on_member_removed(&mut tx, workspace_id, user_id, &viewer.user_id)
+                .await?;
         sqlx::query("DELETE FROM workspace_members WHERE workspace_id = $1 AND user_id = $2")
             .bind(workspace_id)
             .bind(user_id)
@@ -472,6 +486,9 @@ impl WorkspaceService<'_> {
         )
         .await?;
         tx.commit().await?;
+        access_changes
+            .publish(self.authorizer.rbac(), self.events)
+            .await;
         self.events.publish(vec![event]).await;
         Ok(())
     }

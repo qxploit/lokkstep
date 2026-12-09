@@ -21,7 +21,7 @@ use lokkstep_api::{
     config::Config,
     db,
     events::EventBroker,
-    permissions::SystemRoleAuthorizer,
+    rbac::{RbacAuthorizer, sweeper},
     routes, telemetry, tls,
 };
 
@@ -94,8 +94,20 @@ async fn serve(config: Config) -> anyhow::Result<()> {
         }
     };
 
+    // Authorization engine: catalog synced before serving, cache dropped
+    // on access events from any instance, sweeper for time-based changes.
+    let engine = Arc::new(RbacAuthorizer::new(db.clone()));
+    engine.spawn_cache_listener(&events);
+    if let Some(pool) = &db {
+        engine
+            .ensure_catalog_synced()
+            .await
+            .context("could not sync the permission catalog")?;
+        sweeper::spawn(pool.clone(), &engine, events.clone());
+    }
+
     let app = routes::app(AppState {
-        authorizer: Arc::new(SystemRoleAuthorizer::new(db.clone())),
+        authorizer: engine,
         db,
         redis,
         auth,

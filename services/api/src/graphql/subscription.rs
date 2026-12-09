@@ -15,10 +15,11 @@ use crate::{
     workspaces::parse_workspace_id,
 };
 
-/// Root of every GraphQL subscription, published as `Subscription`.
+/// Workspace subscriptions; merged into the published `Subscription` type
+/// (see [`super::Subscription`]).
 pub struct SubscriptionRoot;
 
-#[Subscription(name = "Subscription")]
+#[Subscription(name = "CoreSubscription")]
 impl SubscriptionRoot {
     /// Live events of one workspace (members only; NOT_FOUND otherwise).
     ///

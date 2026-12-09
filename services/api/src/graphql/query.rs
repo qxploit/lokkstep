@@ -9,7 +9,8 @@ use super::{
 };
 use crate::{AppError, workspaces::parse_workspace_id};
 
-/// Root of every GraphQL query, published as `Query` in the schema.
+/// Workspace and viewer queries; merged with the other modules into the
+/// published `Query` type (see [`super::Query`]).
 pub struct QueryRoot;
 
 /// Result of the `health` query.
@@ -23,7 +24,7 @@ struct Health {
     redis: String,
 }
 
-#[Object(name = "Query")]
+#[Object(name = "CoreQuery")]
 impl QueryRoot {
     /// Reports whether the API and its dependencies are healthy. Public.
     async fn health(&self, ctx: &Context<'_>) -> Health {
