@@ -1217,3 +1217,205 @@ async fn my_access_changed_reaches_only_the_affected_member() {
     );
     world.cleanup().await;
 }
+
+/// Ids of the built-in roles by key (`project_viewer`, `channel_reader`...).
+async fn system_role_id(world: &World, owner: &Person, ws: &str, key: &str) -> String {
+    let data = world
+        .ok(
+            owner,
+            "query($ws: ID!) { roles(workspaceId: $ws) { id key } }",
+            json!({ "ws": ws }),
+        )
+        .await;
+    data["roles"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|role| role["key"] == key)
+        .unwrap_or_else(|| panic!("no system role {key}"))["id"]
+        .as_str()
+        .unwrap()
+        .to_string()
+}
+
+/// NOT_FOUND, whether the field answers null or an error.
+async fn is_hidden(
+    world: &World,
+    who: &Person,
+    query: &str,
+    variables: Value,
+    field: &str,
+) -> bool {
+    let body = world.gql(&who.token, query, variables).await;
+    error_code(&body) == Some("NOT_FOUND")
+        || (body["errors"].is_null() && body["data"][field].is_null())
+}
+
+/// The tasks and chat modules register their scopes with the access engine:
+/// a grant on one private project or one private channel opens exactly that
+/// container, and projects and channels can belong to a team, which then
+/// cannot be deleted while it owns them.
+#[tokio::test]
+async fn module_scopes_take_grants_on_projects_channels_and_teams() {
+    let Some(pool) = test_pool().await else {
+        return;
+    };
+    let mut world = World::new(&pool).await;
+    let owner = world.person("owner").await;
+    let bob = world.person("bob").await;
+    let ws = world.workspace(&owner, &[(&bob, "member")]).await;
+    let grant_on = |role: &str, scope: Value| {
+        json!({ "input": {
+            "workspaceId": ws,
+            "roleId": role,
+            "principals": [{ "type": "USER", "id": bob.id }],
+            "scope": scope,
+        }})
+    };
+
+    // A private project: invisible to bob until he gets project_viewer on it.
+    let data = world
+        .ok(
+            &owner,
+            "mutation($input: CreateProjectInput!) { createProject(input: $input) { id } }",
+            json!({ "input": { "workspaceId": ws, "key": "SEC", "name": "Secret", "visibility": "PRIVATE" } }),
+        )
+        .await;
+    let project = data["createProject"]["id"].as_str().unwrap().to_string();
+    let read_project = "query($id: ID!) { project(id: $id) { id viewerPermissions } }";
+    assert!(
+        is_hidden(
+            &world,
+            &bob,
+            read_project,
+            json!({ "id": project }),
+            "project"
+        )
+        .await
+    );
+    let viewer_role = system_role_id(&world, &owner, &ws, "project_viewer").await;
+    world
+        .ok(
+            &owner,
+            GRANT,
+            grant_on(&viewer_role, json!({ "type": "PROJECT", "id": project })),
+        )
+        .await;
+    let data = world.ok(&bob, read_project, json!({ "id": project })).await;
+    let held: Vec<&str> = data["project"]["viewerPermissions"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|p| p.as_str().unwrap())
+        .collect();
+    assert!(
+        held.contains(&"task:view") && !held.contains(&"task:create"),
+        "{held:?}"
+    );
+    assert_eq!(
+        world
+            .code(
+                &bob,
+                "mutation($input: CreateTaskInput!) { createTask(input: $input) { id } }",
+                json!({ "input": { "projectId": project, "title": "Nope" } }),
+            )
+            .await,
+        "FORBIDDEN"
+    );
+
+    // A private channel: same story with channel_reader, which reads but
+    // does not make bob a member (posting still needs membership).
+    let data = world
+        .ok(
+            &owner,
+            "mutation($input: CreateChannelInput!) { createChannel(input: $input) { id } }",
+            json!({ "input": { "workspaceId": ws, "kind": "PRIVATE", "name": "board" } }),
+        )
+        .await;
+    let channel = data["createChannel"]["id"].as_str().unwrap().to_string();
+    let read_channel = "query($id: ID!) { channel(id: $id) { id viewerPermissions } }";
+    assert!(
+        is_hidden(
+            &world,
+            &bob,
+            read_channel,
+            json!({ "id": channel }),
+            "channel"
+        )
+        .await
+    );
+    let reader_role = system_role_id(&world, &owner, &ws, "channel_reader").await;
+    world
+        .ok(
+            &owner,
+            GRANT,
+            grant_on(
+                &reader_role,
+                json!({ "type": "RESOURCE", "resourceType": "channel", "id": channel }),
+            ),
+        )
+        .await;
+    let data = world.ok(&bob, read_channel, json!({ "id": channel })).await;
+    assert!(
+        data["channel"]["viewerPermissions"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("channel:view"))
+    );
+    assert_eq!(
+        world
+            .code(
+                &bob,
+                "mutation($input: SendMessageInput!) { sendMessage(input: $input) { id } }",
+                json!({ "input": { "channelId": channel, "body": "hi", "clientMessageId": Uuid::now_v7() } }),
+            )
+            .await,
+        "NOT_A_MEMBER"
+    );
+
+    // Team content: a project and a channel in a team keep it from being
+    // deleted; unknown teams are refused.
+    let data = world
+        .ok(
+            &owner,
+            CREATE_GROUP,
+            json!({ "input": { "workspaceId": ws, "kind": "TEAM", "name": "Ops", "handle": "ops", "memberIds": [bob.id] } }),
+        )
+        .await;
+    let team = data["createGroup"]["id"].as_str().unwrap().to_string();
+    world
+        .ok(
+            &bob,
+            "mutation($input: CreateProjectInput!) { createProject(input: $input) { id } }",
+            json!({ "input": { "workspaceId": ws, "key": "OPS", "name": "Ops", "teamId": team } }),
+        )
+        .await;
+    world
+        .ok(
+            &owner,
+            "mutation($input: CreateChannelInput!) { createChannel(input: $input) { id } }",
+            json!({ "input": { "workspaceId": ws, "kind": "PUBLIC", "name": "ops", "teamId": team } }),
+        )
+        .await;
+    assert_eq!(
+        world
+            .code(
+                &owner,
+                "mutation($input: CreateProjectInput!) { createProject(input: $input) { id } }",
+                json!({ "input": { "workspaceId": ws, "key": "BAD", "name": "Bad", "teamId": Uuid::now_v7() } }),
+            )
+            .await,
+        "TEAM_NOT_FOUND"
+    );
+    assert_eq!(
+        world
+            .code(
+                &owner,
+                "mutation($id: ID!) { deleteGroup(groupId: $id) }",
+                json!({ "id": team }),
+            )
+            .await,
+        "TEAM_HAS_CONTENT"
+    );
+    world.cleanup().await;
+}

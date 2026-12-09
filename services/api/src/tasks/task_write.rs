@@ -1510,6 +1510,8 @@ impl TasksService<'_> {
     }
 
     /// Body of [`Self::move_task_to_project`] inside a transaction.
+    // The transaction plus the already-validated pieces of the move; a
+    // struct would only be built to be taken apart here.
     #[allow(clippy::too_many_arguments)]
     async fn move_to_project_in(
         &self,

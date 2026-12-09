@@ -84,6 +84,8 @@ impl RbacQuery {
 
     /// Role assignments of a workspace, oldest first. Needs `roles:view`
     /// (with a `scope` filter, `roles:assign` there also suffices).
+    // Each argument is a GraphQL argument of the field; async-graphql maps
+    // them one to one, so the list cannot be grouped into a struct.
     #[allow(clippy::too_many_arguments)]
     async fn role_assignments(
         &self,

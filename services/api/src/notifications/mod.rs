@@ -519,6 +519,8 @@ impl Inbox<'_> {
 
     /// The viewer's notifications, newest activity first. Snoozed rows are
     /// hidden until their time comes.
+    // One parameter per `notifications` field argument, passed straight
+    // through from the resolver.
     #[allow(clippy::too_many_arguments)]
     pub async fn list(
         &self,

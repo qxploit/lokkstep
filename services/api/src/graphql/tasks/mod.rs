@@ -123,6 +123,8 @@ pub struct TasksQuery;
 impl TasksQuery {
     /// Projects of a workspace the viewer can see, in manual order.
     /// Permission: workspace member (private projects need membership).
+    // Each argument is a GraphQL argument of the field; async-graphql maps
+    // them one to one, so the list cannot be grouped into a struct.
     #[allow(clippy::too_many_arguments)]
     async fn projects(
         &self,
@@ -449,6 +451,8 @@ impl TasksQuery {
     }
 
     /// The viewer's inbox in a workspace, newest activity first. Own only.
+    // Each argument is a GraphQL argument of the field; async-graphql maps
+    // them one to one, so the list cannot be grouped into a struct.
     #[allow(clippy::too_many_arguments)]
     async fn notifications(
         &self,
@@ -864,6 +868,8 @@ impl TasksMutation {
 
     /// Links two tasks. Permission: `task:update` on the task, `task:view`
     /// on the other. Errors: BLOCKING_CYCLE, RELATION_EXISTS.
+    // Each argument is a GraphQL argument of the field; async-graphql maps
+    // them one to one, so the list cannot be grouped into a struct.
     #[allow(clippy::too_many_arguments)]
     async fn add_task_relation(
         &self,
@@ -1629,10 +1635,10 @@ impl TasksSubscription {
                 let service = service_for(&state)?;
                 let current = service.task(&viewer, watched).await;
                 if let Err(AppError::NotFound(_)) = current {
-                    if event.kind == task_events::TASK_DELETED {
-                        if let Some(item) = task_event_for(&state, &viewer, &event).await? {
-                            return Ok(Step::Emit(item));
-                        }
+                    if event.kind == task_events::TASK_DELETED
+                        && let Some(item) = task_event_for(&state, &viewer, &event).await?
+                    {
+                        return Ok(Step::Emit(item));
                     }
                     let project_id = project_id_of(&event).unwrap_or_else(Uuid::nil);
                     return Ok(Step::EmitAndEnd(access_revoked(watched, project_id)));

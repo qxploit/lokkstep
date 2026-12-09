@@ -350,6 +350,8 @@ impl ChatMutation {
     }
 
     /// The viewer's notification level, mute, star and hidden flag.
+    // Each argument is a GraphQL argument of the field; async-graphql maps
+    // them one to one, so the list cannot be grouped into a struct.
     #[allow(clippy::too_many_arguments)]
     async fn set_channel_preferences(
         &self,
@@ -757,6 +759,8 @@ impl ChatMutation {
     }
 
     /// Changes a bot (`bot:manage`). `disabled: true` stops its tokens and deliveries.
+    // Each argument is a GraphQL argument of the field; async-graphql maps
+    // them one to one, so the list cannot be grouped into a struct.
     #[allow(clippy::too_many_arguments)]
     async fn update_bot(
         &self,

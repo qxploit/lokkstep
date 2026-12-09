@@ -1270,6 +1270,8 @@ impl TasksService<'_> {
     }
 
     /// Projects of a workspace the viewer can see, in manual order.
+    // One parameter per `projects` field argument, passed straight
+    // through from the resolver.
     #[allow(clippy::too_many_arguments)]
     pub async fn list_projects(
         &self,
