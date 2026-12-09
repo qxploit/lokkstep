@@ -52,17 +52,72 @@ pub enum Permission {
     MembersManageOwners,
     /// Leave the workspace yourself.
     WorkspaceLeave,
+
+    // Tasks and projects module (spec 02). How these apply to private
+    // projects and project membership is decided in `crate::tasks::access`.
+    /// Create projects.
+    ProjectCreate,
+    /// See a project and its settings.
+    ProjectView,
+    /// Rename, describe, set lead, dates, state.
+    ProjectUpdate,
+    /// Archive and unarchive projects.
+    ProjectArchive,
+    /// Delete a project and its tasks.
+    ProjectDelete,
+    /// Add and remove project members, change their project role.
+    ProjectManageMembers,
+    /// Edit statuses and transitions.
+    ProjectManageWorkflow,
+    /// List, archive and manage members of private projects without being a
+    /// member (their tasks stay hidden).
+    ProjectManageAny,
+    /// Read tasks, comments and activity.
+    TaskView,
+    /// Create tasks and sub-tasks.
+    TaskCreate,
+    /// Edit task fields, move tasks between projects, relations.
+    TaskUpdate,
+    /// Change assignees.
+    TaskAssign,
+    /// Delete and restore tasks.
+    TaskDelete,
+    /// Write comments and react.
+    TaskComment,
+    /// Delete other people's comments, read any comment's edit history.
+    CommentModerate,
+    /// Create, rename, recolor, merge and delete labels.
+    LabelManage,
+    /// Publish saved views to the workspace or a project.
+    ViewShare,
 }
 
 impl Permission {
     /// Every permission, for catalogs and tests.
-    pub const ALL: [Permission; 6] = [
+    pub const ALL: [Permission; 23] = [
         Permission::WorkspaceView,
         Permission::WorkspaceRename,
         Permission::MembersView,
         Permission::MembersManage,
         Permission::MembersManageOwners,
         Permission::WorkspaceLeave,
+        Permission::ProjectCreate,
+        Permission::ProjectView,
+        Permission::ProjectUpdate,
+        Permission::ProjectArchive,
+        Permission::ProjectDelete,
+        Permission::ProjectManageMembers,
+        Permission::ProjectManageWorkflow,
+        Permission::ProjectManageAny,
+        Permission::TaskView,
+        Permission::TaskCreate,
+        Permission::TaskUpdate,
+        Permission::TaskAssign,
+        Permission::TaskDelete,
+        Permission::TaskComment,
+        Permission::CommentModerate,
+        Permission::LabelManage,
+        Permission::ViewShare,
     ];
 
     /// Stable `resource:action` name, used in error messages and, later, in
@@ -75,6 +130,23 @@ impl Permission {
             Self::MembersManage => "members:manage",
             Self::MembersManageOwners => "members:manage_owners",
             Self::WorkspaceLeave => "workspace:leave",
+            Self::ProjectCreate => "project:create",
+            Self::ProjectView => "project:view",
+            Self::ProjectUpdate => "project:update",
+            Self::ProjectArchive => "project:archive",
+            Self::ProjectDelete => "project:delete",
+            Self::ProjectManageMembers => "project:manage_members",
+            Self::ProjectManageWorkflow => "project:manage_workflow",
+            Self::ProjectManageAny => "project:manage_any",
+            Self::TaskView => "task:view",
+            Self::TaskCreate => "task:create",
+            Self::TaskUpdate => "task:update",
+            Self::TaskAssign => "task:assign",
+            Self::TaskDelete => "task:delete",
+            Self::TaskComment => "task:comment",
+            Self::CommentModerate => "comment:moderate",
+            Self::LabelManage => "label:manage",
+            Self::ViewShare => "view:share",
         }
     }
 }
@@ -93,7 +165,9 @@ pub enum Scope {
 }
 
 /// The permissions each system role grants. The only place that maps roles
-/// to permissions.
+/// to permissions. Task and project permissions follow the spec 01 table
+/// (section 5.3); granted at workspace scope they cover workspace-visible
+/// projects only (see `crate::tasks::access` for private projects).
 pub fn system_role_permissions(role: WorkspaceRole) -> &'static [Permission] {
     use Permission::*;
     match role {
@@ -104,6 +178,23 @@ pub fn system_role_permissions(role: WorkspaceRole) -> &'static [Permission] {
             MembersManage,
             MembersManageOwners,
             WorkspaceLeave,
+            ProjectCreate,
+            ProjectView,
+            ProjectUpdate,
+            ProjectArchive,
+            ProjectDelete,
+            ProjectManageMembers,
+            ProjectManageWorkflow,
+            ProjectManageAny,
+            TaskView,
+            TaskCreate,
+            TaskUpdate,
+            TaskAssign,
+            TaskDelete,
+            TaskComment,
+            CommentModerate,
+            LabelManage,
+            ViewShare,
         ],
         WorkspaceRole::Admin => &[
             WorkspaceView,
@@ -111,8 +202,36 @@ pub fn system_role_permissions(role: WorkspaceRole) -> &'static [Permission] {
             MembersView,
             MembersManage,
             WorkspaceLeave,
+            ProjectCreate,
+            ProjectView,
+            ProjectUpdate,
+            ProjectArchive,
+            ProjectDelete,
+            ProjectManageMembers,
+            ProjectManageWorkflow,
+            ProjectManageAny,
+            TaskView,
+            TaskCreate,
+            TaskUpdate,
+            TaskAssign,
+            TaskDelete,
+            TaskComment,
+            CommentModerate,
+            LabelManage,
+            ViewShare,
         ],
-        WorkspaceRole::Member => &[WorkspaceView, MembersView, WorkspaceLeave],
+        WorkspaceRole::Member => &[
+            WorkspaceView,
+            MembersView,
+            WorkspaceLeave,
+            ProjectCreate,
+            ProjectView,
+            TaskView,
+            TaskCreate,
+            TaskUpdate,
+            TaskAssign,
+            TaskComment,
+        ],
     }
 }
 
@@ -287,7 +406,7 @@ mod tests {
     }
 
     #[test]
-    fn members_can_view_and_leave_only() {
+    fn members_use_the_workspace_but_do_not_manage_it() {
         assert_eq!(
             decide_for_role(Some(Member), Permission::WorkspaceView),
             Decision::Allow
@@ -304,6 +423,13 @@ mod tests {
             Permission::WorkspaceRename,
             Permission::MembersManage,
             Permission::MembersManageOwners,
+            Permission::ProjectDelete,
+            Permission::ProjectManageWorkflow,
+            Permission::ProjectManageAny,
+            Permission::TaskDelete,
+            Permission::CommentModerate,
+            Permission::LabelManage,
+            Permission::ViewShare,
         ] {
             assert_eq!(
                 decide_for_role(Some(Member), denied),
