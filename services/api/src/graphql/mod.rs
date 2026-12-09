@@ -25,10 +25,11 @@
 mod mutation;
 mod query;
 mod subscription;
+pub mod tasks;
 mod types;
 
 use async_graphql::{
-    Context, Data, Schema, SchemaBuilder,
+    Context, Data, MergedObject, MergedSubscription, Schema, SchemaBuilder,
     http::{ALL_WEBSOCKET_PROTOCOLS, GraphiQLSource},
 };
 use async_graphql_axum::{GraphQLProtocol, GraphQLRequest, GraphQLResponse, GraphQLWebSocket};
@@ -50,15 +51,34 @@ use crate::{
     workspaces::WorkspaceService,
 };
 
+/// The `Query` type: phase 1 fields plus every module's queries.
+#[derive(MergedObject)]
+#[graphql(name = "Query")]
+pub struct Query(QueryRoot, tasks::TasksQuery);
+
+/// The `Mutation` type: phase 1 fields plus every module's mutations.
+#[derive(MergedObject)]
+#[graphql(name = "Mutation")]
+pub struct Mutation(MutationRoot, tasks::TasksMutation);
+
+/// The `Subscription` type: phase 1 streams plus every module's streams.
+#[derive(MergedSubscription)]
+#[graphql(name = "Subscription")]
+pub struct Subscription(SubscriptionRoot, tasks::TasksSubscription);
+
 /// The concrete schema type used by the router.
-pub type LokkstepSchema = Schema<QueryRoot, MutationRoot, SubscriptionRoot>;
+pub type LokkstepSchema = Schema<Query, Mutation, Subscription>;
 
 /// Path of the WebSocket endpoint for subscriptions.
 pub const WEBSOCKET_PATH: &str = "/graphql/ws";
 
 /// Schema builder with every type registered but no runtime data attached.
-fn schema_builder() -> SchemaBuilder<QueryRoot, MutationRoot, SubscriptionRoot> {
-    Schema::build(QueryRoot, MutationRoot, SubscriptionRoot)
+fn schema_builder() -> SchemaBuilder<Query, Mutation, Subscription> {
+    Schema::build(
+        Query(QueryRoot, tasks::TasksQuery),
+        Mutation(MutationRoot, tasks::TasksMutation),
+        Subscription(SubscriptionRoot, tasks::TasksSubscription),
+    )
 }
 
 /// Builds the schema and stores the shared state in it so resolvers can reach

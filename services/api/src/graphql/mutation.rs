@@ -10,10 +10,10 @@ use super::{
 };
 use crate::{AppError, permissions::WorkspaceRole, workspaces::parse_workspace_id};
 
-/// Root of every GraphQL mutation, published as `Mutation` in the schema.
+/// Phase 1 mutations, merged into `Mutation` (`graphql::Mutation`).
 pub struct MutationRoot;
 
-#[Object(name = "Mutation")]
+#[Object(name = "CoreMutation")]
 impl MutationRoot {
     /// Creates a workspace owned by the viewer.
     /// Errors: UNAUTHENTICATED, INVALID_WORKSPACE_NAME.

@@ -1,3 +1,75 @@
+input CreateCommentInput {
+	taskId: ID!
+	body: String!
+	parentCommentId: ID
+	"""
+	Accepted for symmetry with createTask; not used for deduplication yet.
+	"""
+	clientMutationId: ID
+}
+
+input CreateProjectInput {
+	workspaceId: ID!
+	key: String!
+	name: String!
+	description: String
+	icon: String
+	color: String
+	visibility: ProjectVisibility! = WORKSPACE
+	teamId: ID
+	leadUserId: ID
+	memberIds: [ID!]
+	startDate: Date
+	targetDate: Date
+	"""
+	Copy statuses from this project instead of the workspace template.
+	"""
+	copyWorkflowFromProjectId: ID
+}
+
+input CreateTaskFromSourceInput {
+	workspaceId: ID!
+	source: TaskSourceInput!
+	"""
+	Overrides of the draft built by the source provider (an empty title
+	takes the suggested one).
+	"""
+	task: CreateTaskInput!
+	"""
+	Provider-specific options passed to its after-create step (chat:
+	`{ "postReplyInThread": true }`).
+	"""
+	options: JSON
+}
+
+input CreateTaskInput {
+	projectId: ID!
+	title: String!
+	description: String
+	"""
+	The project's default status when omitted.
+	"""
+	statusId: ID
+	priority: Priority! = NONE
+	assigneeIds: [ID!]
+	labelIds: [ID!]
+	startDate: Date
+	dueDate: Date
+	estimate: Float
+	parentTaskId: ID
+	"""
+	Place after this task in manual order; end of list when omitted.
+	"""
+	afterTaskId: ID
+	"""
+	Client-generated id for optimistic UI and retries: a second call
+	with the same id returns the task created by the first.
+	"""
+	clientMutationId: ID
+}
+
+scalar Date
+
 """
 Implement the DateTime<Utc> scalar
 
@@ -28,6 +100,89 @@ A scalar that can represent any JSON value.
 """
 scalar JSON
 
+type Label {
+	id: ID!
+	name: String!
+	color: String!
+	description: String!
+	"""
+	The project of a project label (null for workspace labels or when
+	the viewer cannot see the project).
+	"""
+	project: Project
+}
+
+type Mention {
+	id: ID!
+	"""
+	`task_description`, `task_comment`, `project_description`, `chat_message`.
+	"""
+	sourceKind: String!
+	sourceId: ID!
+	"""
+	The task or project holding the text; null when the viewer cannot see it.
+	"""
+	container: MentionContainer
+	"""
+	Null when the viewer cannot see the source.
+	"""
+	excerpt: String
+	author: User
+	createdAt: DateTime!
+}
+
+type MentionConnection {
+	"""
+	Information to aid in pagination.
+	"""
+	pageInfo: PageInfo!
+	"""
+	A list of edges.
+	"""
+	edges: [MentionEdge!]!
+	"""
+	A list of nodes.
+	"""
+	nodes: [Mention!]!
+}
+
+"""
+The text holding a mention.
+"""
+union MentionContainer = Task | Project
+
+"""
+An edge in a connection.
+"""
+type MentionEdge {
+	"""
+	The item at the end of the edge
+	"""
+	node: Mention!
+	"""
+	A cursor for use in pagination
+	"""
+	cursor: String!
+}
+
+input MoveTaskInput {
+	taskId: ID!
+	"""
+	Manual order neighbours (either one).
+	"""
+	afterTaskId: ID
+	beforeTaskId: ID
+	"""
+	Board: drop into another group.
+	"""
+	statusId: ID
+	assigneeId: ID
+	priority: Priority
+}
+
+"""
+The `Mutation` type: phase 1 fields plus every module's mutations.
+"""
 type Mutation {
 	"""
 	Creates a workspace owned by the viewer.
@@ -51,8 +206,505 @@ type Mutation {
 	Errors: UNAUTHENTICATED, NOT_FOUND, FORBIDDEN, LAST_OWNER.
 	"""
 	removeMember(workspaceId: ID!, userId: ID!): Boolean!
+	"""
+	Creates a project; the creator becomes its lead. Permission:
+	`project:create`. Errors: INVALID_PROJECT_KEY, PROJECT_KEY_TAKEN,
+	TEAM_NOT_FOUND, NOT_A_WORKSPACE_MEMBER.
+	"""
+	createProject(input: CreateProjectInput!): Project!
+	"""
+	Edits a project. Permission: `project:update`. Errors:
+	VERSION_CONFLICT, PROJECT_KEY_TAKEN, INVALID_PROJECT_KEY.
+	"""
+	updateProject(input: UpdateProjectInput!): Project!
+	"""
+	Archives a project. Permission: `project:archive`.
+	"""
+	archiveProject(projectId: ID!): Project!
+	"""
+	Unarchives a project. Permission: `project:archive`.
+	"""
+	unarchiveProject(projectId: ID!): Project!
+	"""
+	Deletes a project and its tasks (restorable). Permission:
+	`project:delete`.
+	"""
+	deleteProject(projectId: ID!): ID!
+	"""
+	Restores a deleted project and its tasks. Permission:
+	`project:delete`. Errors: PROJECT_KEY_TAKEN.
+	"""
+	restoreProject(projectId: ID!): Project!
+	"""
+	Adds members (or changes their role) and removes others.
+	Permission: `project:manage_members`.
+	"""
+	setProjectMembers(projectId: ID!, add: [ProjectMemberInput!], removeUserIds: [ID!]): Project!
+	"""
+	Replaces a project's statuses and transitions. Permission:
+	`project:manage_workflow`. Errors: WORKFLOW_INCOMPLETE,
+	STATUS_IN_USE, STATUS_NOT_IN_PROJECT.
+	"""
+	setWorkflow(input: SetWorkflowInput!): Project!
+	"""
+	Moves a project in the sidebar right after `afterProjectId` (first
+	when omitted). Permission: `project:update`.
+	"""
+	reorderProjects(workspaceId: ID!, projectId: ID!, afterProjectId: ID): Project!
+	"""
+	Creates a task. Permission: `task:create` (plus `task:assign` with
+	assignees, `task:update` on the parent). Errors: ARCHIVED,
+	STATUS_NOT_IN_PROJECT, ASSIGNEE_NO_ACCESS, TOO_MANY_ASSIGNEES,
+	LABEL_NOT_APPLICABLE, PARENT_CYCLE, SUBTASK_DEPTH_EXCEEDED.
+	"""
+	createTask(input: CreateTaskInput!): Task!
+	"""
+	Edits task fields. Permission: `task:update` (`project:manage_workflow`
+	with `force`). Errors: VERSION_CONFLICT, TRANSITION_NOT_ALLOWED,
+	STATUS_NOT_IN_PROJECT, PARENT_CYCLE, SUBTASK_DEPTH_EXCEEDED.
+	"""
+	updateTask(input: UpdateTaskInput!): Task!
+	"""
+	Multi-select edits; max 250 tasks; all or nothing. Errors:
+	TOO_MANY_ITEMS, FORBIDDEN naming the first task that cannot change.
+	"""
+	updateTasks(taskIds: [ID!]!, patch: TaskPatchInput!): [Task!]!
+	"""
+	Manual order and board drops. Permission: `task:update`.
+	"""
+	moveTask(input: MoveTaskInput!): Task!
+	"""
+	Moves a task (and its sub-tasks by default) to another project; old
+	identifiers keep working. Permissions: `task:update` on the task,
+	`task:create` in the target.
+	"""
+	moveTaskToProject(taskId: ID!, projectId: ID!, statusId: ID, includeSubtasks: Boolean! = true): Task!
+	"""
+	Replaces the assignees. Permission: `task:assign`. Errors:
+	ASSIGNEE_NO_ACCESS, TOO_MANY_ASSIGNEES.
+	"""
+	setTaskAssignees(taskId: ID!, userIds: [ID!]!): Task!
+	"""
+	Replaces the labels. Permission: `task:update`. Errors:
+	LABEL_NOT_APPLICABLE.
+	"""
+	setTaskLabels(taskId: ID!, labelIds: [ID!]!): Task!
+	"""
+	Links two tasks. Permission: `task:update` on the task, `task:view`
+	on the other. Errors: BLOCKING_CYCLE, RELATION_EXISTS.
+	"""
+	addTaskRelation(taskId: ID!, kind: TaskRelationKind!, otherTaskId: ID!, direction: TaskRelationDirection! = OUTGOING, cancelDuplicate: Boolean! = false): Task!
+	"""
+	Removes a relation. Permission: `task:update` on either task.
+	"""
+	removeTaskRelation(relationId: ID!): Task!
+	"""
+	Deletes tasks (restorable). Permission: `task:delete`, or the
+	creator within 10 minutes. Max 250, all or nothing.
+	"""
+	deleteTasks(taskIds: [ID!]!): [ID!]!
+	"""
+	Restores deleted tasks. Same permission as deleting.
+	"""
+	restoreTasks(taskIds: [ID!]!): [Task!]!
+	"""
+	Follows or mutes a task. Permission: `task:view`.
+	"""
+	subscribeToTask(taskId: ID!, subscribed: Boolean!): Task!
+	"""
+	Comments on a task. Permission: `task:comment`. Errors:
+	INVALID_COMMENT, INVALID_PARENT_COMMENT.
+	"""
+	createComment(input: CreateCommentInput!): TaskComment!
+	"""
+	Edits the viewer's own comment. Permission: `task:comment`, author
+	only. Errors: VERSION_CONFLICT.
+	"""
+	updateComment(commentId: ID!, body: String!, expectedVersion: Int): TaskComment!
+	"""
+	Deletes a comment: own with `task:comment`, others' with
+	`comment:moderate`.
+	"""
+	deleteComment(commentId: ID!): ID!
+	"""
+	Resolves or reopens a thread. Permission: `task:comment`.
+	"""
+	resolveCommentThread(commentId: ID!, resolved: Boolean!): TaskComment!
+	"""
+	Adds or removes the viewer's reaction. Permission: `task:comment`.
+	"""
+	toggleCommentReaction(commentId: ID!, emoji: String!): TaskComment!
+	"""
+	Creates a label. Permission: `label:manage` (workspace or project).
+	Errors: LABEL_NAME_TAKEN, INVALID_COLOR.
+	"""
+	createLabel(workspaceId: ID!, projectId: ID, name: String!, color: String!, description: String): Label!
+	"""
+	Edits a label. Permission: `label:manage`.
+	"""
+	updateLabel(labelId: ID!, name: String, color: String, description: String): Label!
+	"""
+	Deletes a label and takes it off every task. Permission: `label:manage`.
+	"""
+	deleteLabel(labelId: ID!): ID!
+	"""
+	Merges `sourceLabelId` into `targetLabelId` on every task, then
+	deletes the source. Permission: `label:manage` on both.
+	"""
+	mergeLabels(sourceLabelId: ID!, targetLabelId: ID!): Label!
+	"""
+	Saves a view. Permission: `task:view` (personal) or `view:share`
+	(project, workspace). Errors: INVALID_FILTER, INVALID_DISPLAY.
+	"""
+	createSavedView(input: SavedViewInput!): SavedView!
+	"""
+	Replaces a saved view. Personal: owner only; shared: `view:share`.
+	"""
+	updateSavedView(viewId: ID!, input: SavedViewInput!, expectedVersion: Int): SavedView!
+	"""
+	Deletes a saved view (same rule as editing).
+	"""
+	deleteSavedView(viewId: ID!): ID!
+	"""
+	Pins a visible view to the viewer's sidebar, or unpins it.
+	"""
+	pinSavedView(viewId: ID!, pinned: Boolean!, afterViewId: ID): SavedView!
+	"""
+	Creates a task from a source (chat message, email...) with a
+	backlink. Permission: `task:create` plus the source's own read
+	check. Errors: UNKNOWN_SOURCE_KIND, SOURCE_NOT_FOUND.
+	"""
+	createTaskFromSource(input: CreateTaskFromSourceInput!): Task!
+	"""
+	Marks notifications read (`ids`, or `all`). Own only.
+	"""
+	markNotificationsRead(ids: [ID!], all: Boolean, workspaceId: ID!): Int!
+	"""
+	Marks one notification unread. Own only.
+	"""
+	markNotificationUnread(id: ID!): Notification!
+	"""
+	Archives notifications (`ids`, or every read one with `allRead`).
+	"""
+	archiveNotifications(ids: [ID!], allRead: Boolean, workspaceId: ID!): Int!
+	"""
+	Hides a notification until a moment in the future.
+	"""
+	snoozeNotification(id: ID!, until: DateTime!): Notification!
+	"""
+	Sets one notification preference.
+	"""
+	setNotificationPreference(workspaceId: ID!, kind: String!, inApp: Boolean!, email: Boolean!): NotificationPreference!
 }
 
+type Notification {
+	id: ID!
+	"""
+	`task.assigned`, `task.mentioned`, `task.commented`...
+	"""
+	kind: String!
+	"""
+	Null when deleted or no longer visible to the viewer.
+	"""
+	subject: NotificationSubject
+	actor: User
+	"""
+	Events grouped into this row ("3 new comments").
+	"""
+	eventCount: Int!
+	"""
+	Small preview (identifier, title); check `subject` for access.
+	"""
+	payload: JSON!
+	createdAt: DateTime!
+	updatedAt: DateTime!
+	readAt: DateTime
+	archivedAt: DateTime
+	snoozedUntil: DateTime
+}
+
+type NotificationConnection {
+	"""
+	Information to aid in pagination.
+	"""
+	pageInfo: PageInfo!
+	"""
+	A list of edges.
+	"""
+	edges: [NotificationEdge!]!
+	"""
+	A list of nodes.
+	"""
+	nodes: [Notification!]!
+}
+
+"""
+An edge in a connection.
+"""
+type NotificationEdge {
+	"""
+	The item at the end of the edge
+	"""
+	node: Notification!
+	"""
+	A cursor for use in pagination
+	"""
+	cursor: String!
+}
+
+type NotificationEvent {
+	"""
+	Always `notification.changed` for now.
+	"""
+	type: String!
+	notification: Notification
+	unreadCount: Int!
+	occurredAt: DateTime!
+}
+
+"""
+One notification preference.
+"""
+type NotificationPreference {
+	kind: String!
+	inApp: Boolean!
+	email: Boolean!
+}
+
+"""
+What a notification is about.
+"""
+union NotificationSubject = Task | Project
+
+"""
+Information about pagination in a connection
+"""
+type PageInfo {
+	"""
+	When paginating backwards, are there more items?
+	"""
+	hasPreviousPage: Boolean!
+	"""
+	When paginating forwards, are there more items?
+	"""
+	hasNextPage: Boolean!
+	"""
+	When paginating backwards, the cursor to continue.
+	"""
+	startCursor: String
+	"""
+	When paginating forwards, the cursor to continue.
+	"""
+	endCursor: String
+}
+
+"""
+Task priority. Stored as a number: `0 none`, `1 urgent` ... `4 low`.
+"""
+enum Priority {
+	NONE
+	URGENT
+	HIGH
+	MEDIUM
+	LOW
+}
+
+type Project {
+	id: ID!
+	"""
+	Short key used in task identifiers (`ENG`).
+	"""
+	key: String!
+	name: String!
+	"""
+	Markdown with mention tokens.
+	"""
+	description: String!
+	icon: String
+	color: String
+	visibility: ProjectVisibility!
+	state: ProjectState!
+	"""
+	Team (group) owning the project; groups come with the RBAC module.
+	"""
+	teamId: ID
+	lead: User
+	startDate: Date
+	targetDate: Date
+	"""
+	Statuses in workflow order.
+	"""
+	statuses: [WorkflowStatus!]!
+	"""
+	Allowed status changes; empty means every change is allowed.
+	"""
+	transitions: [WorkflowTransition!]!
+	"""
+	Workspace labels plus this project's labels.
+	"""
+	labels: [Label!]!
+	members(first: Int, after: String): ProjectMemberConnection!
+	"""
+	Counts by status category, for progress bars.
+	"""
+	progress: ProjectProgress!
+	"""
+	Permission names the viewer holds here, for UI gating.
+	"""
+	viewerPermissions: [String!]!
+	isArchived: Boolean!
+	createdAt: DateTime!
+	updatedAt: DateTime!
+	version: Int!
+}
+
+type ProjectConnection {
+	"""
+	Information to aid in pagination.
+	"""
+	pageInfo: PageInfo!
+	"""
+	A list of edges.
+	"""
+	edges: [ProjectEdge!]!
+	"""
+	A list of nodes.
+	"""
+	nodes: [Project!]!
+}
+
+"""
+An edge in a connection.
+"""
+type ProjectEdge {
+	"""
+	The item at the end of the edge
+	"""
+	node: Project!
+	"""
+	A cursor for use in pagination
+	"""
+	cursor: String!
+}
+
+type ProjectEvent {
+	type: ProjectEventType!
+	projectId: ID!
+	project: Project
+	actor: User
+	occurredAt: DateTime!
+}
+
+"""
+What happened to a project.
+"""
+enum ProjectEventType {
+	CREATED
+	UPDATED
+	ARCHIVED
+	DELETED
+	WORKFLOW_CHANGED
+	MEMBERS_CHANGED
+	LABELS_CHANGED
+	"""
+	The viewer lost access to the project.
+	"""
+	ACCESS_REVOKED
+}
+
+"""
+A member of a project.
+"""
+type ProjectMember {
+	user: User!
+	role: ProjectMemberRole!
+	addedAt: DateTime!
+}
+
+type ProjectMemberConnection {
+	"""
+	Information to aid in pagination.
+	"""
+	pageInfo: PageInfo!
+	"""
+	A list of edges.
+	"""
+	edges: [ProjectMemberEdge!]!
+	"""
+	A list of nodes.
+	"""
+	nodes: [ProjectMember!]!
+}
+
+"""
+An edge in a connection.
+"""
+type ProjectMemberEdge {
+	"""
+	The item at the end of the edge
+	"""
+	node: ProjectMember!
+	"""
+	A cursor for use in pagination
+	"""
+	cursor: String!
+}
+
+input ProjectMemberInput {
+	userId: ID!
+	role: ProjectMemberRole!
+}
+
+"""
+Role of a user inside one project. Gives the implicit `project_lead`,
+`project_member` or `project_viewer` permissions (see `access`).
+"""
+enum ProjectMemberRole {
+	LEAD
+	MEMBER
+	VIEWER
+}
+
+"""
+Task counts per status category, for progress bars.
+"""
+type ProjectProgress {
+	total: Int!
+	backlog: Int!
+	unstarted: Int!
+	started: Int!
+	completed: Int!
+	canceled: Int!
+}
+
+"""
+Lifecycle state of a project, shown on project cards.
+"""
+enum ProjectState {
+	PLANNED
+	ACTIVE
+	PAUSED
+	COMPLETED
+	CANCELED
+}
+
+"""
+Who can see a project.
+"""
+enum ProjectVisibility {
+	"""
+	Every workspace member.
+	"""
+	WORKSPACE
+	"""
+	Project members only.
+	"""
+	PRIVATE
+}
+
+"""
+The `Query` type: phase 1 fields plus every module's queries.
+"""
 type Query {
 	"""
 	Reports whether the API and its dependencies are healthy. Public.
@@ -67,8 +719,189 @@ type Query {
 	or the viewer is not a member (the two are not distinguished).
 	"""
 	workspace(id: ID!): Workspace!
+	"""
+	Projects of a workspace the viewer can see, in manual order.
+	Permission: workspace member (private projects need membership).
+	"""
+	projects(workspaceId: ID!, teamId: ID, includeArchived: Boolean! = false, search: String, first: Int, after: String): ProjectConnection!
+	"""
+	A project. Permission: `project:view`; null when it does not exist
+	or the viewer cannot see it.
+	"""
+	project(id: ID!): Project
+	"""
+	A project by key. Permission: `project:view`.
+	"""
+	projectByKey(workspaceId: ID!, key: String!): Project
+	"""
+	A task. Permission: `task:view`; null when hidden or missing.
+	"""
+	task(id: ID!): Task
+	"""
+	A task by identifier; accepts current and old identifiers (aliases).
+	Permission: `task:view`.
+	"""
+	taskByIdentifier(workspaceId: ID!, identifier: String!): Task
+	"""
+	Filtered, ordered tasks with keyset pagination, limited to what the
+	viewer can see. Errors: INVALID_FILTER, INVALID_CURSOR.
+	"""
+	tasks(input: TaskQueryInput!, first: Int, after: String): TaskConnection!
+	"""
+	Groups of a list or board with counts; each group pages its tasks.
+	"""
+	taskGroups(input: TaskQueryInput!, groupBy: TaskGroupBy!, subGroupBy: TaskGroupBy): [TaskGroup!]!
+	"""
+	Tasks by due date between two dates (at most 62 days), at most
+	`perDayLimit` per day.
+	"""
+	taskCalendar(input: TaskQueryInput!, from: Date!, to: Date!, perDayLimit: Int! = 20, useStartDate: Boolean! = false): [TaskCalendarDay!]!
+	"""
+	Quick search for pickers and the command palette: exact identifier
+	first, then titles by similarity.
+	"""
+	searchTasks(workspaceId: ID!, query: String!, projectId: ID, first: Int! = 20): [Task!]!
+	"""
+	Workspace labels, plus one project's labels when `projectId` is set.
+	"""
+	labels(workspaceId: ID!, projectId: ID): [Label!]!
+	"""
+	The viewer's personal views plus every shared view they can see.
+	"""
+	savedViews(workspaceId: ID!, projectId: ID): [SavedView!]!
+	"""
+	A saved view the viewer can see (null otherwise).
+	"""
+	savedView(id: ID!): SavedView
+	"""
+	Tasks assigned to the viewer across projects, grouped (by status
+	category by default), earliest due date first.
+	"""
+	myTasks(workspaceId: ID!, groupBy: TaskGroupBy! = STATUS_CATEGORY, timeZone: String): [TaskGroup!]!
+	"""
+	The viewer's inbox in a workspace, newest activity first. Own only.
+	"""
+	notifications(workspaceId: ID!, includeRead: Boolean! = true, includeArchived: Boolean! = false, kinds: [String!], first: Int, after: String): NotificationConnection!
+	"""
+	Unread, visible notifications of the viewer.
+	"""
+	unreadNotificationCount(workspaceId: ID!): Int!
+	"""
+	Every notification kind with the viewer's settings.
+	"""
+	notificationPreferences(workspaceId: ID!): [NotificationPreference!]!
+	"""
+	Texts mentioning a target (`targetKind`: user, group, task, project,
+	doc, channel, message), newest first. Hidden sources keep their row
+	without container or excerpt.
+	"""
+	mentionsOf(workspaceId: ID!, targetKind: String!, targetId: ID!, first: Int, after: String): MentionConnection!
+	"""
+	Draft task built from a source (chat message...) to prefill the
+	composer. Errors: UNKNOWN_SOURCE_KIND, SOURCE_NOT_FOUND.
+	"""
+	prepareTaskFromSource(workspaceId: ID!, source: TaskSourceInput!): TaskSourceDraft!
 }
 
+type ReactionGroup {
+	emoji: String!
+	count: Int!
+	viewerReacted: Boolean!
+	"""
+	First users who reacted (at most 10).
+	"""
+	users(first: Int! = 10): [User!]!
+}
+
+"""
+A saved filter with display options and a layout.
+"""
+type SavedView {
+	id: ID!
+	name: String!
+	icon: String
+	layout: ViewLayout!
+	"""
+	Filter AST v1.
+	"""
+	filter: JSON!
+	"""
+	Display options v1.
+	"""
+	display: JSON!
+	visibility: ViewVisibility!
+	isPinned: Boolean!
+	createdAt: DateTime!
+	updatedAt: DateTime!
+	version: Int!
+	project: Project
+	owner: User
+}
+
+input SavedViewInput {
+	workspaceId: ID!
+	name: String!
+	icon: String
+	layout: ViewLayout!
+	"""
+	Filter AST v1.
+	"""
+	filter: JSON!
+	"""
+	Display options v1.
+	"""
+	display: JSON!
+	visibility: ViewVisibility! = PERSONAL
+	projectId: ID
+}
+
+input SetWorkflowInput {
+	projectId: ID!
+	"""
+	Full ordered list. Missing existing statuses are deleted; their
+	tasks move to `replacements`.
+	"""
+	statuses: [StatusInput!]!
+	replacements: [StatusReplacementInput!]
+	"""
+	Empty list = every change allowed. Only existing statuses can be
+	named here.
+	"""
+	transitions: [TransitionInput!]
+}
+
+"""
+Category of a workflow status. Drives `completed_at` / `canceled_at`,
+progress, "open" filters and blocked indicators.
+"""
+enum StatusCategory {
+	BACKLOG
+	UNSTARTED
+	STARTED
+	COMPLETED
+	CANCELED
+}
+
+input StatusInput {
+	"""
+	An existing status to keep; omit for a new one.
+	"""
+	id: ID
+	name: String!
+	category: StatusCategory!
+	color: String!
+	description: String
+	isDefault: Boolean
+}
+
+input StatusReplacementInput {
+	deletedStatusId: ID!
+	replacementStatusId: ID!
+}
+
+"""
+The `Subscription` type: phase 1 streams plus every module's streams.
+"""
 type Subscription {
 	"""
 	Live events of one workspace (members only; NOT_FOUND otherwise).
@@ -78,6 +911,546 @@ type Subscription {
 	telling the viewer they were removed from the workspace.
 	"""
 	workspaceEvents(workspaceId: ID!): WorkspaceEvent!
+	"""
+	Task changes in one project (lists, boards), including tasks moved
+	in or out and relations to tasks of other projects. Permission:
+	`task:view` in the project; ends with ACCESS_REVOKED when lost.
+	"""
+	projectTaskEvents(projectId: ID!): TaskEvent!
+	"""
+	Task changes across every project the viewer can see (My tasks,
+	workspace views). Permission: workspace member; filtered per event.
+	"""
+	workspaceTaskEvents(workspaceId: ID!): TaskEvent!
+	"""
+	Changes of one task (detail page). Permission: `task:view`; ends
+	with ACCESS_REVOKED when lost.
+	"""
+	taskEvents(taskId: ID!): TaskEvent!
+	"""
+	Project changes of a workspace the viewer can see (sidebar, project
+	list). Permission: workspace member; filtered per event.
+	"""
+	projectEvents(workspaceId: ID!): ProjectEvent!
+	"""
+	Changes of the viewer's own inbox, with the new unread count.
+	"""
+	notificationEvents(workspaceId: ID!): NotificationEvent!
+}
+
+type Task {
+	id: ID!
+	"""
+	`ENG-123`.
+	"""
+	identifier: String!
+	number: Int!
+	project: Project!
+	title: String!
+	"""
+	Markdown with mention tokens (loaded on demand: lists never need it).
+	"""
+	description: String!
+	status: WorkflowStatus!
+	priority: Priority!
+	assignees: [User!]!
+	labels: [Label!]!
+	startDate: Date
+	dueDate: Date
+	estimate: Float
+	"""
+	The parent task, when there is one the viewer can see.
+	"""
+	parent: Task
+	subtasks(first: Int, after: String): TaskConnection!
+	subtaskCount: Int!
+	subtaskCompletedCount: Int!
+	"""
+	Relations whose other task the viewer can see.
+	"""
+	relations: [TaskRelation!]!
+	"""
+	Blocked by at least one task that is not completed or canceled.
+	"""
+	isBlocked: Boolean!
+	"""
+	Top-level comments, oldest first (replies hang under each comment).
+	"""
+	comments(first: Int, after: String): TaskCommentConnection!
+	commentCount: Int!
+	"""
+	Field-level history, oldest first.
+	"""
+	activity(first: Int, after: String): TaskActivityConnection!
+	"""
+	Comments and activity merged chronologically (detail page timeline).
+	"""
+	timeline(first: Int, after: String, last: Int, before: String): TaskTimelineConnection!
+	subscribers: [User!]!
+	viewerIsSubscribed: Boolean!
+	"""
+	Where the task came from (chat message, email...).
+	"""
+	sources: [TaskSource!]!
+	"""
+	Tasks, comments and messages that mention this task (backlinks).
+	"""
+	mentionedIn(first: Int, after: String): MentionConnection!
+	creator: User
+	completedAt: DateTime
+	canceledAt: DateTime
+	createdAt: DateTime!
+	updatedAt: DateTime!
+	"""
+	App path of the task page, built from the identifier
+	(`/w/{workspaceId}/tasks/ENG-123`); old identifiers redirect.
+	"""
+	url: String!
+	viewerPermissions: [String!]!
+	version: Int!
+}
+
+type TaskActivity {
+	id: ID!
+	"""
+	Rows written by one mutation share a batch id.
+	"""
+	batchId: ID!
+	"""
+	Null when done by the system.
+	"""
+	actor: User
+	"""
+	`created`, `field_changed`, `assignee_added`, `moved_project`...
+	"""
+	kind: String!
+	field: String
+	oldValue: JSON
+	newValue: JSON
+	createdAt: DateTime!
+}
+
+type TaskActivityConnection {
+	"""
+	Information to aid in pagination.
+	"""
+	pageInfo: PageInfo!
+	"""
+	A list of edges.
+	"""
+	edges: [TaskActivityEdge!]!
+	"""
+	A list of nodes.
+	"""
+	nodes: [TaskActivity!]!
+}
+
+"""
+An edge in a connection.
+"""
+type TaskActivityEdge {
+	"""
+	The item at the end of the edge
+	"""
+	node: TaskActivity!
+	"""
+	A cursor for use in pagination
+	"""
+	cursor: String!
+}
+
+type TaskCalendarDay {
+	date: Date!
+	tasks: [Task!]!
+	"""
+	Tasks of the day beyond `perDayLimit` ("+4 more").
+	"""
+	overflow: Int!
+}
+
+type TaskComment {
+	id: ID!
+	task: Task!
+	parent: TaskComment
+	replies: [TaskComment!]!
+	author: User
+	"""
+	Markdown body; empty once deleted.
+	"""
+	body: String!
+	isDeleted: Boolean!
+	editedAt: DateTime
+	"""
+	Previous bodies: for the author and `comment:moderate` holders,
+	empty for everyone else.
+	"""
+	revisions: [TaskCommentRevision!]!
+	reactions: [ReactionGroup!]!
+	resolvedAt: DateTime
+	resolvedBy: User
+	createdAt: DateTime!
+	version: Int!
+}
+
+type TaskCommentConnection {
+	"""
+	Information to aid in pagination.
+	"""
+	pageInfo: PageInfo!
+	"""
+	A list of edges.
+	"""
+	edges: [TaskCommentEdge!]!
+	"""
+	A list of nodes.
+	"""
+	nodes: [TaskComment!]!
+}
+
+"""
+An edge in a connection.
+"""
+type TaskCommentEdge {
+	"""
+	The item at the end of the edge
+	"""
+	node: TaskComment!
+	"""
+	A cursor for use in pagination
+	"""
+	cursor: String!
+}
+
+"""
+A previous body of an edited comment.
+"""
+type TaskCommentRevision {
+	body: String!
+	editedBy: User
+	editedAt: DateTime!
+}
+
+type TaskConnection {
+	"""
+	Information to aid in pagination.
+	"""
+	pageInfo: PageInfo!
+	"""
+	A list of edges.
+	"""
+	edges: [TaskEdge!]!
+	"""
+	A list of nodes.
+	"""
+	nodes: [Task!]!
+}
+
+"""
+An edge in a connection.
+"""
+type TaskEdge {
+	"""
+	The item at the end of the edge
+	"""
+	node: Task!
+	"""
+	A cursor for use in pagination
+	"""
+	cursor: String!
+}
+
+type TaskEvent {
+	type: TaskEventType!
+	taskId: ID!
+	projectId: ID!
+	"""
+	Current state after the change; null for DELETED and ACCESS_REVOKED.
+	"""
+	task: Task
+	comment: TaskComment
+	"""
+	Changed field names for UPDATED, so clients can patch caches.
+	"""
+	fields: [String!]!
+	actor: User
+	occurredAt: DateTime!
+}
+
+"""
+What happened to a task.
+"""
+enum TaskEventType {
+	CREATED
+	UPDATED
+	DELETED
+	RESTORED
+	MOVED
+	COMMENT_ADDED
+	COMMENT_UPDATED
+	COMMENT_DELETED
+	REACTION_CHANGED
+	RELATION_CHANGED
+	"""
+	The viewer lost access; the stream ends after this event.
+	"""
+	ACCESS_REVOKED
+}
+
+type TaskGroup {
+	"""
+	Status id, assignee id, priority number, label id, project id, or
+	`none`; `key/subKey` with a sub-grouping.
+	"""
+	key: String!
+	label: String!
+	count: Int!
+	tasks(first: Int, after: String): TaskConnection!
+}
+
+"""
+Groupings of lists and boards.
+"""
+enum TaskGroupBy {
+	STATUS
+	STATUS_CATEGORY
+	ASSIGNEE
+	PRIORITY
+	LABEL
+	PROJECT
+	PARENT
+	NONE
+}
+
+"""
+Sort orders of task lists.
+"""
+enum TaskOrder {
+	"""
+	Manual order (drag and drop).
+	"""
+	MANUAL
+	"""
+	Urgent first, no priority last.
+	"""
+	PRIORITY
+	"""
+	Earliest due date first, undated last.
+	"""
+	DUE_DATE
+	CREATED_DESC
+	UPDATED_DESC
+	TITLE
+	"""
+	Workflow order of the status.
+	"""
+	STATUS
+}
+
+"""
+Multi-select edits (`updateTasks`).
+"""
+input TaskPatchInput {
+	statusId: ID
+	priority: Priority
+	dueDate: Date
+	clearDueDate: Boolean
+	addAssigneeIds: [ID!]
+	removeAssigneeIds: [ID!]
+	addLabelIds: [ID!]
+	removeLabelIds: [ID!]
+	"""
+	Move every task to this project.
+	"""
+	projectId: ID
+}
+
+"""
+What to list (`tasks`, `taskGroups`, `taskCalendar`).
+"""
+input TaskQueryInput {
+	workspaceId: ID!
+	"""
+	A saved view, an ad-hoc filter, or both (ANDed).
+	"""
+	viewId: ID
+	"""
+	Filter AST v1.
+	"""
+	filter: JSON
+	"""
+	Restrict to one project (also used by the project page).
+	"""
+	projectId: ID
+	orderBy: TaskOrder! = MANUAL
+	includeSubtasks: Boolean! = true
+	includeArchivedProjects: Boolean! = false
+	"""
+	IANA time zone for relative dates ("today", "end_of_week"); UTC
+	when omitted.
+	"""
+	timeZone: String
+}
+
+type TaskRelation {
+	id: ID!
+	kind: TaskRelationKind!
+	"""
+	OUTGOING: this task blocks/duplicates the other. INCOMING: the other
+	blocks/duplicates this one.
+	"""
+	direction: TaskRelationDirection!
+	"""
+	The other task.
+	"""
+	task: Task!
+	createdAt: DateTime!
+}
+
+"""
+Which side of a relation a task is on.
+"""
+enum TaskRelationDirection {
+	"""
+	This task blocks / duplicates / relates to the other one.
+	"""
+	OUTGOING
+	"""
+	The other task blocks / duplicates / relates to this one.
+	"""
+	INCOMING
+}
+
+"""
+Kind of link between two tasks.
+"""
+enum TaskRelationKind {
+	"""
+	Directed: the source blocks the target. Cycles are refused.
+	"""
+	BLOCKS
+	"""
+	Directed: the source duplicates the target.
+	"""
+	DUPLICATES
+	"""
+	Symmetric, stored once with `source_task_id < target_task_id`.
+	"""
+	RELATES
+}
+
+type TaskSource {
+	"""
+	`chat_message`, `email_message`...
+	"""
+	kind: String!
+	sourceId: String!
+	"""
+	What the source looked like when the task was created.
+	"""
+	snapshot: JSON!
+	createdBy: User
+	createdAt: DateTime!
+}
+
+type TaskSourceDraft {
+	suggestedTitle: String!
+	descriptionMarkdown: String!
+	suggestedAssignees: [User!]!
+	suggestedDueDate: Date
+}
+
+input TaskSourceInput {
+	"""
+	`chat_message`, `email_message`...
+	"""
+	kind: String!
+	id: String!
+}
+
+type TaskTimelineConnection {
+	"""
+	Information to aid in pagination.
+	"""
+	pageInfo: PageInfo!
+	"""
+	A list of edges.
+	"""
+	edges: [TaskTimelineEdge!]!
+	"""
+	A list of nodes.
+	"""
+	nodes: [TaskTimelineItem!]!
+}
+
+"""
+An edge in a connection.
+"""
+type TaskTimelineEdge {
+	"""
+	The item at the end of the edge
+	"""
+	node: TaskTimelineItem!
+	"""
+	A cursor for use in pagination
+	"""
+	cursor: String!
+}
+
+"""
+An entry of a task timeline.
+"""
+union TaskTimelineItem = TaskComment | TaskActivity
+
+input TransitionInput {
+	fromStatusId: ID!
+	toStatusId: ID!
+}
+
+input UpdateProjectInput {
+	projectId: ID!
+	expectedVersion: Int
+	"""
+	Renaming the key keeps every old task identifier as an alias.
+	"""
+	key: String
+	name: String
+	description: String
+	icon: String
+	color: String
+	visibility: ProjectVisibility
+	state: ProjectState
+	teamId: ID
+	clearTeam: Boolean
+	leadUserId: ID
+	clearLead: Boolean
+	startDate: Date
+	clearStartDate: Boolean
+	targetDate: Date
+	clearTargetDate: Boolean
+}
+
+input UpdateTaskInput {
+	taskId: ID!
+	"""
+	Required when `description` is set.
+	"""
+	expectedVersion: Int
+	title: String
+	description: String
+	statusId: ID
+	"""
+	Bypass the project's transitions (`project:manage_workflow`).
+	"""
+	force: Boolean
+	priority: Priority
+	startDate: Date
+	clearStartDate: Boolean
+	dueDate: Date
+	clearDueDate: Boolean
+	estimate: Float
+	clearEstimate: Boolean
+	parentTaskId: ID
+	clearParent: Boolean
 }
 
 """
@@ -87,6 +1460,33 @@ type User {
 	id: ID!
 	email: String
 	displayName: String!
+}
+
+"""
+Layout of a saved view.
+"""
+enum ViewLayout {
+	LIST
+	BOARD
+	CALENDAR
+}
+
+"""
+Who sees a saved view.
+"""
+enum ViewVisibility {
+	"""
+	Its owner only.
+	"""
+	PERSONAL
+	"""
+	Everyone who can see its project.
+	"""
+	PROJECT
+	"""
+	Every workspace member.
+	"""
+	WORKSPACE
 }
 
 type Viewer {
@@ -121,6 +1521,28 @@ type ViewerWorkspace {
 	The viewer's role in this workspace.
 	"""
 	role: WorkspaceRole!
+}
+
+type WorkflowStatus {
+	id: ID!
+	name: String!
+	category: StatusCategory!
+	color: String!
+	description: String!
+	position: Int!
+	isDefault: Boolean!
+	"""
+	Live tasks in this status.
+	"""
+	taskCount: Int!
+}
+
+"""
+An allowed status change.
+"""
+type WorkflowTransition {
+	from: WorkflowStatus!
+	to: WorkflowStatus!
 }
 
 """
