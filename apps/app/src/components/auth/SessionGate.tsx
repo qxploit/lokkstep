@@ -4,6 +4,7 @@
 // runs it shows a loading screen; when no session exists it sends the
 // browser to the authentication front, which returns here after sign-in.
 // Pages read the user with useSignedInUser().
+import { Button } from '@lokkstep/ui'
 import { useQuery } from '@tanstack/solid-query'
 import {
   type Accessor,
@@ -16,7 +17,6 @@ import {
 } from 'solid-js'
 import { buildSignInUrl } from '../../lib/auth-config'
 import { fetchSignedInUser, type SignedInUser, SignInRequiredError } from '../../lib/session'
-import { Button } from '../ui/Button'
 
 /** Query key of the current user; invalidate it to re-check the session. */
 export const SIGNED_IN_USER_QUERY_KEY = ['session', 'me'] as const
@@ -33,7 +33,7 @@ export function useSignedInUser(): Accessor<SignedInUser> {
 /** Full-screen message used for the loading and error states. */
 function CenteredMessage(props: ParentProps) {
   return (
-    <div class="flex min-h-screen flex-col items-center justify-center gap-4 bg-neutral-950 text-sm text-neutral-400">
+    <div class="flex min-h-screen flex-col items-center justify-center gap-4 bg-canvas text-body text-muted">
       {props.children}
     </div>
   )
@@ -73,7 +73,7 @@ export function SessionGate(props: ParentProps) {
       </Match>
       <Match when={session.isError}>
         <CenteredMessage>
-          <p class="text-red-400">Could not check your session. Is the gateway running?</p>
+          <p class="text-danger">Could not check your session. Is the gateway running?</p>
           <Button variant="secondary" onClick={() => session.refetch()}>
             Try again
           </Button>

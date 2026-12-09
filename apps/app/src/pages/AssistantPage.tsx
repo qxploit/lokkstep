@@ -7,6 +7,7 @@
 // Keyboard: Enter sends, Shift+Enter adds a new line, Escape stops a reply.
 // Special states: "AI not configured yet" when the gateway answers 503
 // ai_not_configured, and "quota used up" when it answers 429.
+import { Button, Card, EmptyState, Icon, Kbd, Select, Textarea } from '@lokkstep/ui'
 import { A } from '@solidjs/router'
 import { useQuery, useQueryClient } from '@tanstack/solid-query'
 import {
@@ -17,12 +18,10 @@ import {
   Match,
   on,
   onCleanup,
-  type ParentProps,
   Show,
   Switch,
 } from 'solid-js'
 import { createStore, produce } from 'solid-js/store'
-import { Button } from '../components/ui/Button'
 import {
   type AiChatMessage,
   type AiProvider,
@@ -32,6 +31,11 @@ import {
 import { type AiMonthlyUsage, fetchAiUsage, ServerAiProvider } from '../lib/ai/server-ai-provider'
 
 const USAGE_QUERY_KEY = ['ai', 'usage'] as const
+
+const MODEL_LABELS = {
+  default: 'Best quality',
+  fast: 'Faster',
+} as const
 
 /** The provider used for every reply until the hybrid router exists. */
 const provider: AiProvider = new ServerAiProvider()
@@ -78,15 +82,6 @@ function formatResetDate(isoDate: string): string {
   })
 }
 
-/** Bordered panel, same look as the other pages. */
-function Panel(props: ParentProps<{ class?: string }>) {
-  return (
-    <div class={`rounded-lg border border-neutral-800 bg-neutral-900 p-5 ${props.class ?? ''}`}>
-      {props.children}
-    </div>
-  )
-}
-
 /** "12,345 of 50,000 tokens used this month" with a bar. */
 function UsageIndicator(props: { usage: AiQuota }) {
   const percentUsed = () =>
@@ -94,25 +89,28 @@ function UsageIndicator(props: { usage: AiQuota }) {
       ? Math.min(100, Math.round((props.usage.usedTokens / props.usage.quotaTokens) * 100))
       : 100
   const barColor = () =>
-    percentUsed() >= 100 ? 'bg-red-500' : percentUsed() >= 80 ? 'bg-amber-400' : 'bg-emerald-500'
+    percentUsed() >= 100 ? 'bg-danger' : percentUsed() >= 80 ? 'bg-warning' : 'bg-success'
 
   return (
-    <div class="w-64 space-y-1.5 text-right">
-      <p class="text-xs text-neutral-400">
+    <div class="w-64 max-w-full space-y-1.5 sm:ml-auto sm:text-right">
+      <p class="text-caption text-muted">
         {PLAN_LABELS[props.usage.plan]} plan: {numberFormat.format(props.usage.usedTokens)} of{' '}
         {numberFormat.format(props.usage.quotaTokens)} tokens
       </p>
       <div
-        class="h-1.5 overflow-hidden rounded-full bg-neutral-800"
+        class="h-1.5 overflow-hidden rounded-full bg-raised"
         role="progressbar"
         aria-label="Assistant tokens used this month"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percentUsed()}
       >
-        <div class={`h-full ${barColor()} transition-all`} style={{ width: `${percentUsed()}%` }} />
+        <div
+          class={`h-full ${barColor()} motion-safe:transition-all`}
+          style={{ width: `${percentUsed()}%` }}
+        />
       </div>
-      <p class="text-xs text-neutral-500">Resets {formatResetDate(props.usage.resetsAt)}</p>
+      <p class="text-caption text-muted">Resets {formatResetDate(props.usage.resetsAt)}</p>
     </div>
   )
 }
@@ -123,28 +121,28 @@ function MessageBubble(props: { entry: ChatEntry }) {
   return (
     <div class={`flex ${isUser() ? 'justify-end' : 'justify-start'}`}>
       <div
-        class={`max-w-[80%] rounded-lg px-4 py-3 text-sm leading-relaxed ${
-          isUser()
-            ? 'bg-emerald-500/15 text-neutral-100 ring-1 ring-emerald-500/30'
-            : 'bg-neutral-900 text-neutral-100 ring-1 ring-neutral-800'
+        class={`max-w-[80%] rounded-large px-4 py-3 text-body leading-relaxed ${
+          isUser() ? 'bg-raised ring-1 ring-action/35' : 'bg-surface ring-1 ring-border'
         }`}
       >
         <span class="sr-only">{isUser() ? 'You:' : 'Assistant:'}</span>
         <Show when={props.entry.thinking && props.entry.content === ''}>
-          <span class="animate-pulse text-neutral-400">Thinking...</span>
+          <span class="motion-safe:animate-pulse text-muted">Thinking...</span>
         </Show>
         <p class="whitespace-pre-wrap break-words">{props.entry.content}</p>
         <Show when={props.entry.status === 'streaming' && !props.entry.thinking}>
-          <span class="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-neutral-400 align-text-bottom" />
+          <span class="ml-0.5 inline-block h-4 w-1.5 motion-safe:animate-pulse bg-muted align-text-bottom" />
         </Show>
         <Show when={props.entry.status === 'stopped'}>
-          <p class="mt-2 text-xs text-neutral-500">Stopped.</p>
+          <p class="mt-2 text-caption text-muted">Stopped.</p>
         </Show>
         <Show when={props.entry.refused}>
-          <p class="mt-2 text-xs text-amber-300">The assistant declined to answer this request.</p>
+          <p class="mt-2 text-caption text-warning">
+            The assistant declined to answer this request.
+          </p>
         </Show>
         <Show when={props.entry.errorMessage}>
-          {(message) => <p class="mt-2 text-xs text-red-300">{message()}</p>}
+          {(message) => <p class="mt-2 text-caption text-danger">{message()}</p>}
         </Show>
       </div>
     </div>
@@ -153,6 +151,7 @@ function MessageBubble(props: { entry: ChatEntry }) {
 
 export default function AssistantPage() {
   const queryClient = useQueryClient()
+  const modelOptions = Object.values(MODEL_LABELS)
   const usageQuery = useQuery(() => ({
     queryKey: USAGE_QUERY_KEY,
     queryFn: fetchAiUsage,
@@ -345,13 +344,12 @@ export default function AssistantPage() {
   }
 
   return (
-    <section class="mx-auto flex h-[calc(100vh-4rem)] max-w-4xl flex-col gap-4">
-      <header class="flex items-start justify-between gap-6">
+    <section class="mx-auto flex h-full min-h-[34rem] max-w-5xl flex-col gap-4 px-4 py-6 sm:px-8 sm:py-8">
+      <header class="flex flex-wrap items-start justify-between gap-3">
         <div class="space-y-1">
-          <h1 class="text-2xl font-semibold tracking-tight">Assistant</h1>
-          <p class="text-sm text-neutral-400">
-            Ask anything. Conversations are not saved: they are cleared when you leave or start a
-            new chat.
+          <h1 class="text-title font-semibold">Assistant</h1>
+          <p class="text-body text-muted">
+            Conversations clear when you leave this page or start a new chat.
           </p>
         </div>
         <Show when={usageQuery.data}>{(usage) => <UsageIndicator usage={usage()} />}</Show>
@@ -359,26 +357,28 @@ export default function AssistantPage() {
 
       <Switch>
         <Match when={blocking().kind === 'not_configured'}>
-          <Panel>
+          <Card>
             <h2 class="font-medium">AI not configured yet</h2>
-            <p class="mt-1 text-sm text-neutral-400">
+            <p class="mt-1 text-body text-muted">
               The assistant is not set up on this server yet. Once it is, you can chat here.
             </p>
-          </Panel>
+          </Card>
         </Match>
         <Match when={blocking().kind !== 'not_configured'}>
           <div
             ref={messageList}
-            class="flex-1 space-y-4 overflow-y-auto rounded-lg border border-neutral-800 bg-neutral-950 p-4"
+            class="min-h-32 flex-1 space-y-4 overflow-y-auto rounded-large border border-border bg-surface p-4"
             role="log"
             aria-label="Conversation"
           >
             <Show
               when={entries.length > 0}
               fallback={
-                <p class="pt-10 text-center text-sm text-neutral-500">
-                  Start the conversation below. Press Enter to send, Shift+Enter for a new line.
-                </p>
+                <EmptyState
+                  icon={<Icon name="assistant" size={24} />}
+                  title="Start a conversation"
+                  description="Write a message below to get started."
+                />
               }
             >
               <For each={entries}>{(entry) => <MessageBubble entry={entry} />}</For>
@@ -389,18 +389,21 @@ export default function AssistantPage() {
             {(state) => {
               const quotaState = state() as Extract<BlockingState, { kind: 'quota_exhausted' }>
               return (
-                <Panel class="border-amber-700/60 bg-amber-950/30">
+                <Card class="border-warning/40">
                   <h2 class="font-medium">Monthly quota used up</h2>
-                  <p class="mt-1 text-sm text-neutral-300">
+                  <p class="mt-1 text-body text-muted">
                     {quotaState.message}
                     <Show when={quotaState.resetsAt}>
                       {(resetsAt) => <> It resets on {formatResetDate(resetsAt())}.</>}
                     </Show>{' '}
-                    <A href="/settings/billing" class="text-emerald-400 underline">
+                    <A
+                      href="/settings/billing"
+                      class="rounded-small text-action underline outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                    >
                       See plans
                     </A>
                   </p>
-                </Panel>
+                </Card>
               )
             }}
           </Show>
@@ -415,9 +418,11 @@ export default function AssistantPage() {
             <label for="assistant-composer" class="sr-only">
               Message
             </label>
-            <textarea
+            <Textarea
               id="assistant-composer"
-              ref={composer}
+              ref={(element) => {
+                composer = element
+              }}
               rows={3}
               value={draft()}
               onInput={(event) => setDraft(event.currentTarget.value)}
@@ -425,26 +430,33 @@ export default function AssistantPage() {
               disabled={blocking().kind !== 'none'}
               placeholder="Message the assistant"
               aria-describedby="assistant-composer-hint"
-              class="w-full resize-none rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm text-neutral-100 outline-none placeholder:text-neutral-500 focus-visible:ring-2 focus-visible:ring-emerald-400/60 disabled:opacity-50"
+              class="w-full resize-none"
             />
-            <div class="flex items-center justify-between gap-3">
-              <div class="flex items-center gap-3">
-                <p id="assistant-composer-hint" class="text-xs text-neutral-500">
-                  Enter to send, Shift+Enter for a new line
-                  <Show when={isStreaming()}>, Escape to stop</Show>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-3">
+                <Select
+                  label="Model"
+                  options={modelOptions}
+                  value={MODEL_LABELS[tier()]}
+                  onChange={(label) => setTier(label === MODEL_LABELS.fast ? 'fast' : 'default')}
+                  disabled={isStreaming()}
+                />
+                <p
+                  id="assistant-composer-hint"
+                  class="flex flex-wrap items-center gap-1 text-caption text-muted"
+                >
+                  <span>
+                    <Kbd>Enter</Kbd> sends.
+                  </span>
+                  <span>
+                    <Kbd>Shift+Enter</Kbd> adds a line.
+                  </span>
+                  <Show when={isStreaming()}>
+                    <span>
+                      <Kbd>Esc</Kbd> stops the reply.
+                    </span>
+                  </Show>
                 </p>
-                <label class="flex items-center gap-2 text-xs text-neutral-400">
-                  Model
-                  <select
-                    value={tier()}
-                    onChange={(event) => setTier(event.currentTarget.value as 'default' | 'fast')}
-                    disabled={isStreaming()}
-                    class="rounded-md border border-neutral-700 bg-neutral-900 px-2 py-1 text-xs text-neutral-100 outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
-                  >
-                    <option value="default">Best quality</option>
-                    <option value="fast">Faster</option>
-                  </select>
-                </label>
               </div>
               <div class="flex gap-2">
                 <Button
@@ -458,7 +470,7 @@ export default function AssistantPage() {
                 <Show
                   when={isStreaming()}
                   fallback={
-                    <Button type="submit" disabled={!canSend()}>
+                    <Button type="submit" variant="primary" disabled={!canSend()}>
                       Send
                     </Button>
                   }

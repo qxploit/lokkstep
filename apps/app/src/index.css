@@ -1,2 +1,39 @@
-/* Tailwind 4: one import pulls in the whole framework. */
 @import "tailwindcss";
+@import "@lokkstep/tokens/tokens.css";
+@import "@lokkstep/tokens/tailwind.css";
+@source "../../../packages/ui/src";
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  html[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: light) {
+    html:not([data-theme]) {
+      color-scheme: light;
+    }
+  }
+
+  body {
+    @apply bg-canvas font-sans text-body text-text;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--lk-focus);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0ms;
+    transition-duration: 0ms;
+    scroll-behavior: auto;
+  }
+}

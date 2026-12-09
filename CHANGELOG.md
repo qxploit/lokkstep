@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- 2026-12-09: `packages/ui` (`@lokkstep/ui`): Keystone SolidJS component library on Kobalte (buttons, inputs, selects, checkboxes, switches, radio groups, dialogs, popovers, tooltips, menus, tabs, segmented control, badges, tag chips, avatars, cards, toasts, skeletons, spinners, Kbd, empty states, dense list rows, icon rail and section panel primitives, command palette) with the 36 Keystone icons generated from `brand/keystone/icons`, IBM Plex Sans and Mono fonts (@fontsource 5.3.0).
+- 2026-12-09: App shell redesign: icon rail, section panel and dense content area on every signed-in route; command palette (Ctrl/Cmd+K) for navigation, theme switch and sign out; system, dark and light themes stored locally.
+- 2026-12-09: App `/inbox` demo with fictional sample messages (search, filters, favorites, in-memory drafts) clearly labelled as sample data, and a hidden `/design` gallery of every component in dark and light.
 - 2026-12-09: Implementation specs `docs/specs/04-automations.md` (in-house workflow engine with event, cron, signed webhook, email, form and manual triggers, HTTP with SSRF protection, AI and sandboxed JavaScript steps, durable execution, versions, secrets, plan limits), `05-ai-agents.md` (configurable agents with personality presets, RBAC-scoped tools and MCP server, memory controls, chat and external channels, human approvals bound to the exact action, cost caps, audit, user-signed-in sandboxes, BYO keys), `06-cloud-domains-email.md` (registrar, DNS, TLS, white-label mailboxes, reseller balance ledger, prices from costs plus fees plus margin, ICANN reseller obligations, abuse handling) and `07-docs-editor.md` (block editor with CRDT co-editing, comments and suggestions, versions, sharing, templates, export, embeds, offline edits), each with DDL, GraphQL, permissions, events, UI, security, tests and task list; index updated.
 - 2026-12-09: Gateway "bring your own AI keys" vault (`apps/api/src/ai/keys`): users store API keys from their own provider accounts in the new `ai.provider_keys` table with envelope encryption (a random AES-256-GCM data key per secret, wrapped by the `AI_KEYS_MASTER_KEY` master key, associated data binding each ciphertext to its row), behind a `KeyWrapper` interface ready for AWS KMS; keys are never logged or returned (label and last 4 characters only), decrypted only in memory at call time, and erased on revoke. Without the master key the vault is off (503 `ai_keys_not_configured`) and the rest of the gateway keeps working.
 - 2026-12-09: Gateway endpoints `POST /ai/keys` (checks the key with the provider before storing it), `GET /ai/keys`, `DELETE /ai/keys/:id` and `GET /ai/providers` (registry with the models your key can use, cached 5 minutes), all signed in; workspace-level keys usable by members holding `ai_keys:use` and managed with `ai_keys:manage` (owner and admin for now, read from the core's workspace memberships).
@@ -22,6 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- 2026-12-09: Home, Settings, Billing, Assistant and 404 pages rebuilt with `@lokkstep/ui` on the Keystone tokens; the old app Button component removed.
+- 2026-12-09: App compiler aligned on the workspace TypeScript 6.0.3 (Nx project graph failed with TypeScript 7).
+- 2026-12-09: Dense list rows use fixed sender and time columns so subjects line up across rows.
 - 2026-12-09: Auth front sign-in restyled with the Keystone tokens: logo, raised card, amber Continue button with icon, signed-in and error states, ambient glow; route handlers untouched.
 - 2026-12-09: Website honesty pass: the workspace modules (tasks, chat, docs, email, calendar, CRM, search), mobile on-device AI and every journey step are labelled Coming soon, since only accounts, billing and the AI assistant are available today.
 

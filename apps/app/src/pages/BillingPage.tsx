@@ -6,19 +6,10 @@
 // ?checkout=success does NOT mean the subscription is recorded yet: the
 // gateway records it when Stripe's webhook confirms the payment, usually
 // within seconds, so the page re-checks for a short while and says so.
+import { Badge, Button, Card, Input, SegmentedControl, Spinner } from '@lokkstep/ui'
 import { useSearchParams } from '@solidjs/router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/solid-query'
-import {
-  createMemo,
-  createSignal,
-  For,
-  Match,
-  onCleanup,
-  type ParentProps,
-  Show,
-  Switch,
-} from 'solid-js'
-import { Button } from '../components/ui/Button'
+import { createMemo, createSignal, For, Match, onCleanup, Show, Switch } from 'solid-js'
 import {
   BillingNotConfiguredError,
   type BillingPlanPrice,
@@ -61,26 +52,11 @@ const SUBSCRIPTION_STATUS_LABELS: Record<string, string> = {
 
 type BillingInterval = 'month' | 'year'
 
-/** Bordered panel used for every block of the page. */
-function Panel(props: ParentProps<{ class?: string }>) {
-  return (
-    <div class={`rounded-lg border border-neutral-800 bg-neutral-900 p-5 ${props.class ?? ''}`}>
-      {props.children}
-    </div>
-  )
-}
-
 /** Banner shown after coming back from Stripe Checkout. */
 function CheckoutReturnBanner(props: { status: string; onDismiss: () => void }) {
   return (
-    <Panel
-      class={
-        props.status === 'success'
-          ? 'border-emerald-700/60 bg-emerald-950/40'
-          : 'border-neutral-700'
-      }
-    >
-      <div class="flex items-start justify-between gap-4 text-sm" role="status">
+    <Card class={props.status === 'success' ? 'border-success/40' : ''}>
+      <div class="flex items-start justify-between gap-4 text-body" role="status">
         <Show
           when={props.status === 'success'}
           fallback={<p>Checkout was cancelled. Nothing was charged.</p>}
@@ -94,7 +70,7 @@ function CheckoutReturnBanner(props: { status: string; onDismiss: () => void }) 
           Dismiss
         </Button>
       </div>
-    </Panel>
+    </Card>
   )
 }
 
@@ -174,10 +150,10 @@ export default function BillingPage() {
   }
 
   return (
-    <section class="max-w-5xl space-y-6">
+    <section class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
       <header class="space-y-1">
-        <h1 class="text-2xl font-semibold tracking-tight">Billing</h1>
-        <p class="text-sm text-neutral-400">Your plan, seats and payments.</p>
+        <h1 class="text-title font-semibold">Billing</h1>
+        <p class="text-body text-muted">Your plan, seats and payments.</p>
       </header>
 
       <Show when={checkoutStatus() === 'success' || checkoutStatus() === 'cancel'}>
@@ -186,26 +162,27 @@ export default function BillingPage() {
 
       <Switch>
         <Match when={notConfigured()}>
-          <Panel>
+          <Card>
             <p class="font-medium">Billing is not configured yet.</p>
-            <p class="mt-1 text-sm text-neutral-400">
+            <p class="mt-1 text-body text-muted">
               Payments are not set up on this server. You are on the Free plan.
             </p>
-          </Panel>
+          </Card>
         </Match>
 
         <Match when={plansQuery.isPending || overviewQuery.isPending}>
-          <Panel>
-            <p class="text-sm text-neutral-400" role="status">
-              Loading billing...
-            </p>
-          </Panel>
+          <Card>
+            <div class="flex items-center gap-2 text-body text-muted" role="status">
+              <Spinner />
+              <span>Loading billing...</span>
+            </div>
+          </Card>
         </Match>
 
         <Match when={plansQuery.error ?? overviewQuery.error}>
           {(error) => (
-            <Panel>
-              <p class="text-sm text-red-400">Could not load billing: {error().message}</p>
+            <Card>
+              <p class="text-body text-danger">Could not load billing: {error().message}</p>
               <Button
                 class="mt-3"
                 variant="secondary"
@@ -216,7 +193,7 @@ export default function BillingPage() {
               >
                 Try again
               </Button>
-            </Panel>
+            </Card>
           )}
         </Match>
 
@@ -224,16 +201,16 @@ export default function BillingPage() {
           {(overview) => (
             <>
               {/* Current plan */}
-              <Panel>
+              <Card>
                 <div class="flex flex-wrap items-start justify-between gap-4">
                   <div class="space-y-1">
-                    <p class="text-xs uppercase tracking-wide text-neutral-500">Current plan</p>
+                    <p class="text-caption uppercase tracking-wide text-muted">Current plan</p>
                     <Show
                       when={subscription()}
                       fallback={
                         <>
-                          <p class="text-lg font-semibold">Free</p>
-                          <p class="text-sm text-neutral-400">
+                          <p class="text-heading font-semibold">Free</p>
+                          <p class="text-body text-muted">
                             {PLAN_TAGLINES.free} Upgrade any time below.
                           </p>
                         </>
@@ -241,17 +218,17 @@ export default function BillingPage() {
                     >
                       {(current) => (
                         <>
-                          <p class="text-lg font-semibold">
+                          <p class="text-heading font-semibold">
                             {priceByLookupKey(current().priceLookupKey)?.productName ??
                               'Subscription'}
-                            <span class="ml-2 text-sm font-normal text-neutral-400">
+                            <span class="ml-2 text-body font-normal text-muted">
                               {current().seats} {current().seats === 1 ? 'seat' : 'seats'}
                               {priceByLookupKey(current().priceLookupKey)?.interval === 'year'
                                 ? ', billed yearly'
                                 : ', billed monthly'}
                             </span>
                           </p>
-                          <p class="text-sm text-neutral-400">
+                          <p class="text-body text-muted">
                             {SUBSCRIPTION_STATUS_LABELS[current().status] ?? current().status}
                             <Show when={current().currentPeriodEnd}>
                               {(periodEnd) => (
@@ -280,16 +257,16 @@ export default function BillingPage() {
                   </Show>
                 </div>
                 <Show when={subscription()}>
-                  <p class="mt-3 text-xs text-neutral-500">
+                  <p class="mt-3 text-caption text-muted">
                     Change seats, switch plan or billing period, update your card or cancel in
                     "Manage billing".
                   </p>
                 </Show>
-              </Panel>
+              </Card>
 
               <Show when={actionError()}>
                 {(message) => (
-                  <p class="text-sm text-red-400" role="alert">
+                  <p class="text-body text-danger" role="alert">
                     {message()}
                   </p>
                 )}
@@ -298,39 +275,31 @@ export default function BillingPage() {
               {/* Plans */}
               <div class="space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-4">
-                  <fieldset class="inline-flex rounded-md border border-neutral-800 bg-neutral-900 p-1">
-                    <legend class="sr-only">Billing period</legend>
-                    <For each={['month', 'year'] as BillingInterval[]}>
-                      {(option) => (
-                        <button
-                          type="button"
-                          aria-pressed={billingInterval() === option}
-                          class={`rounded px-3 py-1 text-sm transition-colors ${
-                            billingInterval() === option
-                              ? 'bg-neutral-700 text-neutral-100'
-                              : 'text-neutral-400 hover:text-neutral-100'
-                          }`}
-                          onClick={() => setBillingInterval(option)}
-                        >
-                          {option === 'month' ? 'Monthly' : 'Yearly'}
-                          <Show when={option === 'year' && bestSavings() > 0}>
-                            <span class="ml-1 text-emerald-400">save up to {bestSavings()}%</span>
-                          </Show>
-                        </button>
-                      )}
-                    </For>
-                  </fieldset>
+                  <SegmentedControl
+                    label="Billing period"
+                    value={billingInterval()}
+                    onChange={(value) => setBillingInterval(value === 'year' ? 'year' : 'month')}
+                    options={[
+                      { value: 'month', label: 'Monthly' },
+                      {
+                        value: 'year',
+                        label:
+                          bestSavings() > 0 ? `Yearly (save up to ${bestSavings()}%)` : 'Yearly',
+                      },
+                    ]}
+                  />
 
                   <Show when={!subscription()}>
-                    <label class="flex items-center gap-2 text-sm text-neutral-400">
+                    <label for="billing-seats" class="flex items-center gap-2 text-body text-muted">
                       Seats
-                      <input
+                      <Input
+                        id="billing-seats"
                         type="number"
                         min="1"
                         max={MAX_SEATS}
                         value={seats()}
                         onChange={(event) => updateSeats(event.currentTarget.value)}
-                        class="w-20 rounded-md border border-neutral-700 bg-neutral-950 px-2 py-1 text-neutral-100"
+                        class="w-20 font-mono"
                       />
                     </label>
                   </Show>
@@ -338,21 +307,21 @@ export default function BillingPage() {
 
                 <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                   {/* Free: no Stripe price; it is what users have without a subscription. */}
-                  <Panel class="flex flex-col gap-3">
+                  <Card class="flex flex-col gap-3">
                     <div>
                       <p class="font-semibold">Free</p>
-                      <p class="text-sm text-neutral-400">{PLAN_TAGLINES.free}</p>
+                      <p class="text-body text-muted">{PLAN_TAGLINES.free}</p>
                     </div>
-                    <p class="text-2xl font-semibold">$0</p>
+                    <p class="text-title font-semibold tabular-nums">$0</p>
                     <div class="mt-auto">
                       <Show
                         when={!subscription()}
-                        fallback={<p class="text-xs text-neutral-500">Cancel to return to Free.</p>}
+                        fallback={<p class="text-caption text-muted">Cancel to return to Free.</p>}
                       >
-                        <p class="text-sm text-emerald-400">Current plan</p>
+                        <Badge tone="success">Current plan</Badge>
                       </Show>
                     </div>
-                  </Panel>
+                  </Card>
 
                   <For each={subscriptionPlans()}>
                     {(plan) => {
@@ -361,36 +330,36 @@ export default function BillingPage() {
                         subscription()?.priceLookupKey === plan.monthly?.lookupKey ||
                         subscription()?.priceLookupKey === plan.yearly?.lookupKey
                       return (
-                        <Panel class="flex flex-col gap-3">
+                        <Card class="flex flex-col gap-3">
                           <div>
                             <p class="font-semibold">{plan.name}</p>
-                            <p class="text-sm text-neutral-400">
+                            <p class="text-body text-muted">
                               {PLAN_TAGLINES[plan.productId] ?? plan.description}
                             </p>
                           </div>
                           <Show when={price()}>
                             {(shown) => (
                               <div>
-                                <p class="text-2xl font-semibold">
+                                <p class="text-title font-semibold tabular-nums">
                                   {formatMoney(
                                     shown().interval === 'year'
                                       ? Math.round((shown().unitAmount ?? 0) / 12)
                                       : (shown().unitAmount ?? 0),
                                     shown().currency,
                                   )}
-                                  <span class="text-sm font-normal text-neutral-400">
+                                  <span class="text-body font-normal text-muted">
                                     {' '}
                                     / seat / month
                                   </span>
                                 </p>
-                                <p class="text-xs text-neutral-500">
+                                <p class="text-caption text-muted">
                                   <Switch>
                                     <Match when={shown().interval === 'year'}>
                                       {formatMoney(shown().unitAmount ?? 0, shown().currency)} per
                                       seat billed yearly
                                       <Show when={yearlySavingsPercent(plan)}>
                                         {(savings) => (
-                                          <span class="text-emerald-400"> (save {savings()}%)</span>
+                                          <span class="text-success"> (save {savings()}%)</span>
                                         )}
                                       </Show>
                                     </Match>
@@ -401,7 +370,7 @@ export default function BillingPage() {
                                   </Switch>
                                 </p>
                                 <Show when={!subscription() && seats() > 1}>
-                                  <p class="text-xs text-neutral-500">
+                                  <p class="text-caption text-muted">
                                     {formatMoney(
                                       (shown().unitAmount ?? 0) * seats(),
                                       shown().currency,
@@ -412,11 +381,11 @@ export default function BillingPage() {
                               </div>
                             )}
                           </Show>
-                          <ul class="space-y-1 text-sm text-neutral-400">
+                          <ul class="space-y-1 text-body text-muted">
                             <li>Billed per seat</li>
                             <li>Add or remove seats any time</li>
                             <Show when={(price()?.trialPeriodDays ?? 0) > 0}>
-                              <li class="text-emerald-400">
+                              <li class="text-success">
                                 {price()?.trialPeriodDays}-day free trial
                               </li>
                             </Show>
@@ -424,7 +393,7 @@ export default function BillingPage() {
                           <div class="mt-auto">
                             <Switch>
                               <Match when={isCurrent()}>
-                                <p class="text-sm text-emerald-400">Current plan</p>
+                                <Badge tone="success">Current plan</Badge>
                               </Match>
                               <Match when={subscription()}>
                                 <Button
@@ -440,6 +409,7 @@ export default function BillingPage() {
                                 {(shown) => (
                                   <Button
                                     class="w-full"
+                                    variant="primary"
                                     onClick={() => subscribe(shown())}
                                     disabled={redirectMutation.isPending}
                                   >
@@ -451,12 +421,12 @@ export default function BillingPage() {
                               </Match>
                             </Switch>
                           </div>
-                        </Panel>
+                        </Card>
                       )
                     }}
                   </For>
                 </div>
-                <p class="text-xs text-neutral-500">
+                <p class="text-caption text-muted">
                   Prices are in US dollars and exclude tax. Any applicable tax is calculated at
                   checkout from your billing address.
                 </p>
@@ -465,14 +435,14 @@ export default function BillingPage() {
               {/* One-time products */}
               <Show when={oneTimePrices().length > 0}>
                 <div class="space-y-3">
-                  <h2 class="text-lg font-semibold">One-time purchases</h2>
+                  <h2 class="text-heading font-semibold">One-time purchases</h2>
                   <For each={oneTimePrices()}>
                     {(price) => (
-                      <Panel class="flex flex-wrap items-center justify-between gap-4">
+                      <Card class="flex flex-wrap items-center justify-between gap-4">
                         <div>
                           <p class="font-medium">{price.productName}</p>
                           <Show when={price.description}>
-                            <p class="text-sm text-neutral-400">{price.description}</p>
+                            <p class="text-body text-muted">{price.description}</p>
                           </Show>
                         </div>
                         <div class="flex items-center gap-4">
@@ -489,7 +459,7 @@ export default function BillingPage() {
                             Buy
                           </Button>
                         </div>
-                      </Panel>
+                      </Card>
                     )}
                   </For>
                 </div>
@@ -498,9 +468,9 @@ export default function BillingPage() {
               {/* Purchase history */}
               <Show when={overview().purchases.length > 0}>
                 <div class="space-y-3">
-                  <h2 class="text-lg font-semibold">Your purchases</h2>
-                  <Panel>
-                    <ul class="divide-y divide-neutral-800 text-sm">
+                  <h2 class="text-heading font-semibold">Your purchases</h2>
+                  <Card>
+                    <ul class="divide-y divide-border text-body">
                       <For each={overview().purchases}>
                         {(purchase) => (
                           <li class="flex flex-wrap justify-between gap-2 py-2">
@@ -508,7 +478,7 @@ export default function BillingPage() {
                               {priceByLookupKey(purchase.productLookupKey)?.productName ??
                                 purchase.productLookupKey}
                             </span>
-                            <span class="text-neutral-400">
+                            <span class="text-muted">
                               {purchase.amountTotal !== null && purchase.currency
                                 ? `${formatMoney(purchase.amountTotal, purchase.currency)} - `
                                 : ''}
@@ -519,7 +489,7 @@ export default function BillingPage() {
                         )}
                       </For>
                     </ul>
-                  </Panel>
+                  </Card>
                 </div>
               </Show>
             </>

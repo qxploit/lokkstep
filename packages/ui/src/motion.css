@@ -1,0 +1,41 @@
+@media (prefers-reduced-motion: no-preference) {
+  .lk-dialog,
+  .lk-dialog-backdrop,
+  .lk-flyout {
+    animation: lk-overlay-enter var(--lk-duration-standard) var(--lk-ease) both;
+  }
+
+  .lk-dialog {
+    --lk-overlay-travel: -8px;
+    animation-duration: var(--lk-duration-slow);
+  }
+
+  .lk-flyout {
+    --lk-overlay-travel: -4px;
+  }
+
+  .lk-dialog-backdrop {
+    animation-duration: var(--lk-duration-slow);
+  }
+
+  .lk-dialog[data-closed],
+  .lk-dialog-backdrop[data-closed],
+  .lk-flyout[data-closed] {
+    animation-name: lk-overlay-exit;
+    pointer-events: none;
+  }
+
+  @keyframes lk-overlay-enter {
+    from {
+      opacity: 0;
+      transform: translateY(var(--lk-overlay-travel, 0));
+    }
+  }
+
+  @keyframes lk-overlay-exit {
+    to {
+      opacity: 0;
+      transform: translateY(var(--lk-overlay-travel, 0));
+    }
+  }
+}
