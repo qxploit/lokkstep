@@ -3,14 +3,14 @@
 //! Every decision goes through one interface, [`Authorizer::check`], asked as
 //! "may this viewer use this [`Permission`] in this [`Scope`]?". Resolvers
 //! never compare roles themselves; they call [`require`]. That keeps the
-//! policy swappable: today [`SystemRoleAuthorizer`] derives permissions from
-//! the three built-in workspace roles; a later RBAC engine (custom roles,
-//! role assignments to users, groups or job positions) can implement the
-//! same trait without touching any resolver.
+//! policy swappable: the server runs [`RbacAuthorizer`] (built-in workspace
+//! roles, custom roles, role assignments to users, groups, positions and
+//! departments, see [`crate::rbac`]); [`SystemRoleAuthorizer`] is the phase 1
+//! policy kept as a minimal fallback.
 //!
-//! Permissions are named `resource:action` (see [`Permission::name`]), and the
-//! mapping from system roles to permissions lives in one function,
-//! [`system_role_permissions`].
+//! Permissions are named `resource:action` (see [`Permission::name`]) and
+//! declared per module in [`crate::rbac::catalog`]. The mapping from the
+//! built-in workspace roles to permissions is [`system_role_permissions`].
 //!
 //! Business invariants that are not about *who* may act (a workspace must
 //! keep at least one owner) are separate checks: [`ensure_an_owner_remains`].
@@ -19,7 +19,14 @@ use futures_util::future::BoxFuture;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::{AppError, auth::Viewer};
+use crate::{
+    AppError,
+    auth::Viewer,
+    rbac::{
+        AccessExplanation, PermissionSet, RbacAuthorizer, ScopeType, ScopeTypeOrResource,
+        Visibility,
+    },
+};
 
 /// Built-in ("system") role of a member inside one workspace. Stored as the
 /// Postgres enum `workspace_role`.
@@ -37,25 +44,36 @@ pub enum WorkspaceRole {
     Member,
 }
 
-/// A named capability, `resource:action`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum Permission {
+/// A named capability `resource:action` (for example `task:view`). A small
+/// copyable handle compared by name: each module declares its own
+/// permissions as constants next to its code (see [`crate::rbac::catalog`])
+/// without editing a central enum.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct Permission(&'static str);
+
+/// Phase 1 spelled permissions as enum variants (`Permission::WorkspaceView`).
+/// These constants keep that spelling working for existing call sites; new
+/// code uses the module constants such as
+/// [`crate::rbac::catalog::workspace::WORKSPACE_VIEW`].
+#[allow(non_upper_case_globals)]
+impl Permission {
     /// See the workspace and receive its events.
-    WorkspaceView,
+    pub const WorkspaceView: Permission = Permission::new("workspace:view");
     /// Change the workspace name.
-    WorkspaceRename,
+    pub const WorkspaceRename: Permission = Permission::new("workspace:rename");
     /// List the members and their roles.
-    MembersView,
+    pub const MembersView: Permission = Permission::new("members:view");
     /// Change roles of, and remove, members who are not owners.
-    MembersManage,
+    pub const MembersManage: Permission = Permission::new("members:manage");
     /// Grant or take away the owner role, remove owners.
-    MembersManageOwners,
+    pub const MembersManageOwners: Permission = Permission::new("members:manage_owners");
     /// Leave the workspace yourself.
-    WorkspaceLeave,
+    pub const WorkspaceLeave: Permission = Permission::new("workspace:leave");
 }
 
 impl Permission {
-    /// Every permission, for catalogs and tests.
+    /// The six permissions of phase 1. The full list of every module lives in
+    /// [`crate::rbac::catalog::all`].
     pub const ALL: [Permission; 6] = [
         Permission::WorkspaceView,
         Permission::WorkspaceRename,
@@ -65,17 +83,16 @@ impl Permission {
         Permission::WorkspaceLeave,
     ];
 
-    /// Stable `resource:action` name, used in error messages and, later, in
-    /// stored role definitions.
+    /// Declares a permission. Only catalog modules should call this; the
+    /// catalog test checks that every declared name is well formed and unique.
+    pub const fn new(name: &'static str) -> Self {
+        Self(name)
+    }
+
+    /// Stable `resource:action` name, used in error messages and stored in
+    /// role definitions (`role_permissions.permission_name`).
     pub fn name(self) -> &'static str {
-        match self {
-            Self::WorkspaceView => "workspace:view",
-            Self::WorkspaceRename => "workspace:rename",
-            Self::MembersView => "members:view",
-            Self::MembersManage => "members:manage",
-            Self::MembersManageOwners => "members:manage_owners",
-            Self::WorkspaceLeave => "workspace:leave",
-        }
+        self.0
     }
 }
 
@@ -85,35 +102,98 @@ impl std::fmt::Display for Permission {
     }
 }
 
-/// What a permission applies to. More scopes (project, channel...) come with
-/// the modules that need them.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// What a permission is checked on. Scopes nest: a resource sits in a
+/// project or a team, which sits in a workspace; a grant on an outer scope
+/// applies inside it (minus the privacy rule, see [`crate::rbac`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Scope {
     Workspace(Uuid),
+    Team {
+        workspace_id: Uuid,
+        team_id: Uuid,
+    },
+    Project {
+        workspace_id: Uuid,
+        project_id: Uuid,
+    },
+    /// One resource such as a channel, a task or a saved view. The type must
+    /// have a [`crate::rbac::scopes::ScopeResolver`] registered.
+    Resource {
+        workspace_id: Uuid,
+        resource_type: &'static str,
+        resource_id: Uuid,
+    },
 }
 
-/// The permissions each system role grants. The only place that maps roles
-/// to permissions.
-pub fn system_role_permissions(role: WorkspaceRole) -> &'static [Permission] {
-    use Permission::*;
-    match role {
-        WorkspaceRole::Owner => &[
-            WorkspaceView,
-            WorkspaceRename,
-            MembersView,
-            MembersManage,
-            MembersManageOwners,
-            WorkspaceLeave,
-        ],
-        WorkspaceRole::Admin => &[
-            WorkspaceView,
-            WorkspaceRename,
-            MembersView,
-            MembersManage,
-            WorkspaceLeave,
-        ],
-        WorkspaceRole::Member => &[WorkspaceView, MembersView, WorkspaceLeave],
+impl Scope {
+    /// Workspace that contains the scope.
+    pub fn workspace_id(self) -> Uuid {
+        match self {
+            Self::Workspace(id) => id,
+            Self::Team { workspace_id, .. }
+            | Self::Project { workspace_id, .. }
+            | Self::Resource { workspace_id, .. } => workspace_id,
+        }
     }
+
+    /// Id of the scope itself (the workspace id for a workspace).
+    pub fn id(self) -> Uuid {
+        match self {
+            Self::Workspace(id) => id,
+            Self::Team { team_id, .. } => team_id,
+            Self::Project { project_id, .. } => project_id,
+            Self::Resource { resource_id, .. } => resource_id,
+        }
+    }
+
+    /// Kind of scope, as stored in `role_assignments.scope_type`.
+    pub fn scope_type(self) -> ScopeType {
+        match self {
+            Self::Workspace(_) => ScopeType::Workspace,
+            Self::Team { .. } => ScopeType::Team,
+            Self::Project { .. } => ScopeType::Project,
+            Self::Resource { .. } => ScopeType::Resource,
+        }
+    }
+
+    /// Resource type for resource scopes (`channel`, `task`...).
+    pub fn resource_type(self) -> Option<&'static str> {
+        match self {
+            Self::Resource { resource_type, .. } => Some(resource_type),
+            _ => None,
+        }
+    }
+
+    /// Name of the scope's kind for messages: "workspace", "team", "project",
+    /// or the resource type.
+    pub fn kind_name(self) -> &'static str {
+        match self {
+            Self::Workspace(_) => "workspace",
+            Self::Team { .. } => "team",
+            Self::Project { .. } => "project",
+            Self::Resource { resource_type, .. } => resource_type,
+        }
+    }
+
+    /// The NOT_FOUND message for this scope ("Project not found."). Used for
+    /// "no visibility" denials so outsiders cannot tell a private scope from
+    /// a missing one.
+    pub fn not_found_message(self) -> String {
+        let kind = self.kind_name().replace('_', " ");
+        let mut chars = kind.chars();
+        let capitalised: String = match chars.next() {
+            Some(first) => first.to_uppercase().chain(chars).collect(),
+            None => String::new(),
+        };
+        format!("{capitalised} not found.")
+    }
+}
+
+/// The permissions each built-in workspace role grants at workspace scope.
+/// The lists live in [`crate::rbac::system_roles`] next to the system
+/// resource roles; this function stays the single mapping used everywhere.
+pub fn system_role_permissions(role: WorkspaceRole) -> &'static [Permission] {
+    crate::rbac::system_roles::workspace_role_permissions(role)
 }
 
 /// Outcome of an authorization check.
@@ -138,13 +218,66 @@ pub fn decide_for_role(role: Option<WorkspaceRole>, permission: Permission) -> D
 
 /// The single authorization interface. Implementations must be cheap to call
 /// many times per request.
+///
+/// Only [`Authorizer::check`] is required; the other methods have defaults
+/// that answer UNAVAILABLE so simple implementations (tests, the phase 1
+/// [`SystemRoleAuthorizer`]) stay small. [`RbacAuthorizer`] implements all
+/// of them.
 pub trait Authorizer: Send + Sync {
+    /// May `viewer` use `permission` on `scope`?
     fn check<'a>(
         &'a self,
         viewer: &'a Viewer,
         permission: Permission,
         scope: Scope,
     ) -> BoxFuture<'a, Result<Decision, AppError>>;
+
+    /// Every permission the viewer holds at `scope` (empty when they cannot
+    /// see it at all).
+    fn effective<'a>(
+        &'a self,
+        viewer: &'a Viewer,
+        scope: Scope,
+    ) -> BoxFuture<'a, Result<PermissionSet, AppError>> {
+        let _ = (viewer, scope);
+        Box::pin(async { Err(unsupported("effective permissions")) })
+    }
+
+    /// For list queries: which containers of `scope_type` inside the
+    /// workspace grant `permission` to the viewer.
+    fn visible<'a>(
+        &'a self,
+        viewer: &'a Viewer,
+        workspace_id: Uuid,
+        permission: Permission,
+        scope_type: ScopeTypeOrResource,
+    ) -> BoxFuture<'a, Result<Visibility, AppError>> {
+        let _ = (viewer, workspace_id, permission, scope_type);
+        Box::pin(async { Err(unsupported("visibility lists")) })
+    }
+
+    /// Every path that grants (or would grant, if privacy allowed it)
+    /// `permission` on `scope` to `subject_user_id`. Who may ask is checked
+    /// by the caller (see [`crate::rbac::service`]).
+    fn explain<'a>(
+        &'a self,
+        subject_user_id: &'a str,
+        permission: Permission,
+        scope: Scope,
+    ) -> BoxFuture<'a, Result<AccessExplanation, AppError>> {
+        let _ = (subject_user_id, permission, scope);
+        Box::pin(async { Err(unsupported("access explanations")) })
+    }
+
+    /// The RBAC engine behind this authorizer, when there is one. The access
+    /// services need it for scope resolution and cache invalidation.
+    fn rbac(&self) -> Option<&RbacAuthorizer> {
+        None
+    }
+}
+
+fn unsupported(what: &str) -> AppError {
+    AppError::Unavailable(format!("This server's authorizer does not support {what}."))
 }
 
 /// Checks a permission and turns a denial into the matching error.
@@ -156,17 +289,18 @@ pub async fn require(
 ) -> Result<(), AppError> {
     match authorizer.check(viewer, permission, scope).await? {
         Decision::Allow => Ok(()),
-        Decision::DenyNotMember => Err(match scope {
-            Scope::Workspace(_) => AppError::NotFound("Workspace not found.".into()),
-        }),
+        Decision::DenyNotMember => Err(AppError::NotFound(scope.not_found_message())),
         Decision::DenyMissingPermission(permission) => Err(AppError::Forbidden(format!(
-            "You do not have the `{permission}` permission in this workspace."
+            "You do not have the `{permission}` permission in this {}.",
+            scope.kind_name().replace('_', " ")
         ))),
     }
 }
 
-/// Today's policy: permissions come from the viewer's built-in role in the
-/// workspace (`workspace_members.role`).
+/// Phase 1 policy: permissions come only from the viewer's built-in role in
+/// the workspace (`workspace_members.role`), whatever the scope inside it.
+/// Kept as a minimal fallback and for tests; the server uses
+/// [`RbacAuthorizer`].
 pub struct SystemRoleAuthorizer {
     db: Option<PgPool>,
 }
@@ -174,6 +308,25 @@ pub struct SystemRoleAuthorizer {
 impl SystemRoleAuthorizer {
     pub fn new(db: Option<PgPool>) -> Self {
         Self { db }
+    }
+
+    async fn role_of(
+        &self,
+        viewer: &Viewer,
+        scope: Scope,
+    ) -> Result<Option<WorkspaceRole>, AppError> {
+        let Some(pool) = &self.db else {
+            return Err(AppError::Unavailable(
+                "The database is not configured.".into(),
+            ));
+        };
+        Ok(sqlx::query_scalar(
+            "SELECT role FROM workspace_members WHERE workspace_id = $1 AND user_id = $2",
+        )
+        .bind(scope.workspace_id())
+        .bind(&viewer.user_id)
+        .fetch_optional(pool)
+        .await?)
     }
 }
 
@@ -185,20 +338,21 @@ impl Authorizer for SystemRoleAuthorizer {
         scope: Scope,
     ) -> BoxFuture<'a, Result<Decision, AppError>> {
         Box::pin(async move {
-            let Some(pool) = &self.db else {
-                return Err(AppError::Unavailable(
-                    "The database is not configured.".into(),
-                ));
-            };
-            let Scope::Workspace(workspace_id) = scope;
-            let role: Option<WorkspaceRole> = sqlx::query_scalar(
-                "SELECT role FROM workspace_members WHERE workspace_id = $1 AND user_id = $2",
-            )
-            .bind(workspace_id)
-            .bind(&viewer.user_id)
-            .fetch_optional(pool)
-            .await?;
+            let role = self.role_of(viewer, scope).await?;
             Ok(decide_for_role(role, permission))
+        })
+    }
+
+    fn effective<'a>(
+        &'a self,
+        viewer: &'a Viewer,
+        scope: Scope,
+    ) -> BoxFuture<'a, Result<PermissionSet, AppError>> {
+        Box::pin(async move {
+            Ok(match self.role_of(viewer, scope).await? {
+                Some(role) => PermissionSet::from_permissions(system_role_permissions(role)),
+                None => PermissionSet::EMPTY,
+            })
         })
     }
 }

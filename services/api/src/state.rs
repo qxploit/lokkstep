@@ -8,9 +8,7 @@ use serde::Serialize;
 use sqlx::PgPool;
 
 use crate::{
-    auth::TokenVerifier,
-    events::EventBroker,
-    permissions::{Authorizer, SystemRoleAuthorizer},
+    auth::TokenVerifier, events::EventBroker, permissions::Authorizer, rbac::RbacAuthorizer,
 };
 
 /// Handles shared by every request. Cheap to clone: every field is
@@ -36,16 +34,27 @@ pub struct AppState {
 impl AppState {
     /// State with the given database and everything else at its default:
     /// no Redis, no token verifier, local-only events, no allowed origins.
+    /// Authorization runs on the RBAC engine, whose cache listens to the
+    /// event broker (when a Tokio runtime is running).
     pub fn with_database(db: Option<PgPool>) -> Self {
+        let events = EventBroker::default();
         Self {
-            authorizer: Arc::new(SystemRoleAuthorizer::new(db.clone())),
+            authorizer: rbac_authorizer(db.clone(), &events),
             db,
             redis: None,
             auth: None,
-            events: EventBroker::default(),
+            events,
             allowed_origins: Arc::new(Vec::new()),
         }
     }
+}
+
+/// The RBAC engine wired to the event bus, so `authz.*` events from any
+/// instance drop its cached grants.
+pub fn rbac_authorizer(db: Option<PgPool>, events: &EventBroker) -> Arc<dyn Authorizer> {
+    let engine = Arc::new(RbacAuthorizer::new(db));
+    engine.spawn_cache_listener(events);
+    engine
 }
 
 impl Default for AppState {
