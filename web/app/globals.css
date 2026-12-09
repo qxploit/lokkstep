@@ -1,56 +1,214 @@
-/* Global styles for the website. Tailwind CSS 4 is loaded with a single
-   import; design tokens are plain CSS variables so the light theme can swap
-   them through prefers-color-scheme without shipping any JavaScript. */
+/* Global styles for the website, themed with the Keystone identity.
+   Design tokens come from the shared @lokkstep/tokens package (imported by
+   relative path so no install step is needed). The site is dark by default:
+   the inline script in app/layout.tsx sets data-theme on <html> before first
+   paint, and the tokens switch to the light palette for data-theme="light". */
 @import "tailwindcss";
+@import "../../packages/tokens/dist/tokens.css";
+@import "../../packages/tokens/dist/tailwind.css";
 
-/* Dark theme is the default. */
+/* Map the self-hosted IBM Plex families (loaded with next/font) onto the
+   Keystone type tokens. Everything else reads the token defaults. */
 :root {
-  --surface: #0b0d10;
-  --raised: #14181d;
-  --line: #262c34;
-  --ink: #f2f4f7;
-  --muted: #9aa3ae;
-  --accent: #7cc4a4;
-  /* Text color placed on top of accent backgrounds. */
-  --accent-ink: #06231a;
-  color-scheme: dark;
-}
-
-/* Light theme, chosen automatically by the operating system setting. */
-@media (prefers-color-scheme: light) {
-  :root {
-    --surface: #f8f9fa;
-    --raised: #ffffff;
-    --line: #dde2e8;
-    --ink: #14181d;
-    --muted: #58616c;
-    --accent: #1e7a54;
-    --accent-ink: #ffffff;
-    color-scheme: light;
-  }
-}
-
-/* `inline` makes utilities such as bg-surface compile to var(--surface), so
-   they follow the media query above at runtime. */
-@theme inline {
-  --color-surface: var(--surface);
-  --color-raised: var(--raised);
-  --color-line: var(--line);
-  --color-ink: var(--ink);
-  --color-muted: var(--muted);
-  --color-accent: var(--accent);
-  --color-accent-ink: var(--accent-ink);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --lk-font-ui: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --lk-font-mono: var(--font-plex-mono), ui-monospace, monospace;
 }
 
 body {
-  background-color: var(--surface);
-  color: var(--ink);
-  font-family: var(--font-sans);
+  background-color: var(--lk-canvas);
+  color: var(--lk-text);
+  font-family: var(--lk-font-ui);
 }
 
-/* A visible focus ring for keyboard users on every interactive element. */
+/* Selected text keeps the amber action color of the identity. */
+::selection {
+  background-color: var(--lk-action);
+  color: var(--lk-on-action);
+}
+
+/* A visible 2px focus ring with a 2px offset for keyboard users, per the
+   Keystone accessibility guide. */
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--lk-focus);
   outline-offset: 2px;
+}
+
+/* Keep a visible system outline in forced-colors mode. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid CanvasText;
+  }
+}
+
+/* Anchor jumps glide instead of snapping, except for users who ask for
+   reduced motion, who get instant jumps. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Theme-aware brand artwork. The lockups are static SVG files, so the swap
+   happens in CSS from the data-theme attribute instead of a media query:
+   the site defaults to dark even when the system prefers light.
+   ------------------------------------------------------------------------- */
+.theme-art-light {
+  display: none;
+}
+[data-theme="light"] .theme-art-light {
+  display: block;
+}
+[data-theme="light"] .theme-art-dark {
+  display: none;
+}
+
+/* ---------------------------------------------------------------------------
+   Decorative motion. Every animation here is ambient product storytelling
+   (typing, streaming, log output, floating hardware) and is switched off
+   wholesale for users who prefer reduced motion; the markup always shows a
+   complete final state without animation.
+   ------------------------------------------------------------------------- */
+
+/* Terminal deploy log: each line fades and slides in at a staggered offset,
+   then the whole loop restarts. Line timing is set inline per line. */
+@keyframes deploy-log-line {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  3%,
+  88% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  94%,
+  100% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+}
+
+/* Blinking text cursor for the command palette and streaming answer. */
+@keyframes caret-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Slow vertical drift for the workstation hardware composition. Each piece
+   gets its own duration inline so the layers move out of phase. */
+@keyframes float-drift {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+/* Pointer gliding across the streamed desktop mock. */
+@keyframes desktop-pointer {
+  0%,
+  12% {
+    transform: translate(0, 0);
+  }
+  34%,
+  48% {
+    transform: translate(96px, 40px);
+  }
+  70%,
+  84% {
+    transform: translate(30px, 88px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+/* Kanban card gliding from "In progress" to "Done". Positions are percentages
+   of the board so the glide works at any tile width. The element's natural
+   position is the final column, so reduced motion shows the finished state. */
+@keyframes kanban-card-glide {
+  0%,
+  20% {
+    left: 35%;
+    opacity: 0;
+  }
+  26%,
+  38% {
+    left: 35%;
+    opacity: 1;
+  }
+  52%,
+  78% {
+    left: 69%;
+    opacity: 1;
+  }
+  86%,
+  100% {
+    left: 69%;
+    opacity: 0;
+  }
+}
+
+/* Soft pulse for the live indicator dots. */
+@keyframes live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Scroll reveal: sections start slightly lowered and transparent, then the
+   Reveal client component adds data-revealed when they enter the viewport.
+   The hidden start state only applies when JavaScript is active (the inline
+   script in the layout adds the `js` class), so content is never invisible
+   in a browser without JavaScript. */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity var(--lk-duration-slow) var(--lk-ease),
+    transform var(--lk-duration-slow) var(--lk-ease);
+}
+.js [data-reveal][data-revealed] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Ambient hero glow: warm amber light pooled behind the product visual,
+   echoing the brand rule that amber concentrates at contact points. */
+.hero-glow {
+  background: radial-gradient(
+    48rem 30rem at 70% 20%,
+    color-mix(in srgb, var(--lk-action) 14%, transparent),
+    transparent 70%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .animate-deploy-line,
+  .animate-caret,
+  .animate-float,
+  .animate-desktop-pointer,
+  .animate-kanban-card,
+  .animate-live {
+    /* biome-ignore lint/complexity/noImportantStyles: must beat the inline animation set on each element */
+    animation: none !important;
+  }
 }

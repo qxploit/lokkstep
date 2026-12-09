@@ -1,24 +1,44 @@
-/* Global styles for the authentication front. Tailwind CSS 4 is loaded with
-   a single import; design tokens live in the @theme block so utilities such
-   as bg-surface or text-muted are generated from them. */
+/* Global styles for the authentication front, themed with the Keystone
+   identity. Design tokens come from the shared @lokkstep/tokens package
+   (imported by relative path so no install step is needed): dark theme by
+   default, light theme from the system preference or data-theme="light". */
 @import "tailwindcss";
+@import "../../../packages/tokens/dist/tokens.css";
+@import "../../../packages/tokens/dist/tailwind.css";
 
-@theme {
-  --color-surface: #0b0d10;
-  --color-panel: #14181d;
-  --color-ink: #f2f4f7;
-  --color-muted: #9aa3ae;
-  --color-accent: #7cc4a4;
-  --color-danger: #f08c8c;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-}
-
-html {
-  color-scheme: dark;
+/* Map the self-hosted IBM Plex families (loaded with next/font) onto the
+   Keystone type tokens. */
+:root {
+  --lk-font-ui: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --lk-font-mono: var(--font-plex-mono), ui-monospace, monospace;
 }
 
 body {
-  background-color: var(--color-surface);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
+  background-color: var(--lk-canvas);
+  color: var(--lk-text);
+  font-family: var(--lk-font-ui);
+}
+
+/* A visible 2px focus ring with a 2px offset for keyboard users, per the
+   Keystone accessibility guide. */
+:focus-visible {
+  outline: 2px solid var(--lk-focus);
+  outline-offset: 2px;
+}
+
+/* Keep a visible system outline in forced-colors mode. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid CanvasText;
+  }
+}
+
+/* Ambient glow behind the sign-in card: amber light pooled above the card,
+   fading into the canvas. Static, so it needs no reduced-motion handling. */
+.auth-glow {
+  background: radial-gradient(
+    40rem 26rem at 50% 18%,
+    color-mix(in srgb, var(--lk-action) 12%, transparent),
+    transparent 70%
+  );
 }

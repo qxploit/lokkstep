@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <main className="mx-auto w-full max-w-3xl px-6 py-16 sm:py-20">
-      <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">About Lokkstep</h1>
+      <h1 className="text-title font-bold tracking-tight sm:text-display">About Lokkstep</h1>
       <div className="mt-6 flex flex-col gap-4 text-muted">
         <p>
           Starting a company online means stitching together a dozen tools: one for tasks, one for
@@ -35,7 +35,7 @@ export default function AboutPage() {
       <div className="mt-10">
         <a
           href={signInUrl}
-          className="rounded-md bg-accent px-5 py-3 font-medium text-accent-ink hover:opacity-90"
+          className="rounded-medium bg-action px-5 py-3 font-medium text-on-action hover:opacity-90"
         >
           Get started
         </a>

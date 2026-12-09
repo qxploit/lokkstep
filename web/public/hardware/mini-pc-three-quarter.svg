@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 540" role="img" aria-label="Lokkstep mini PC three-quarter view">
+  <title>Lokkstep mini PC three-quarter view</title>
+  <ellipse cx="426" cy="463" rx="352" ry="33" fill="#DFCDB7" opacity=".32"/>
+  <path d="M77 251 293 88l490 61-208 174z" fill="#37312B" stroke="#171513" stroke-width="4" stroke-linejoin="bevel"/>
+  <path d="M98 249 297 99l462 57-187 155z" fill="none" stroke="#534940" stroke-width="2"/>
+  <path d="M575 323 783 149v130L575 452z" fill="#211E1B" stroke="#171513" stroke-width="4" stroke-linejoin="bevel"/>
+  <path d="m77 251 498 72v129L77 380z" fill="#241C16" stroke="#171513" stroke-width="4" stroke-linejoin="bevel"/>
+  <path d="m87 263 478 69v107L87 370z" fill="none" stroke="#534940" stroke-width="2"/>
+  <g transform="matrix(1 .1446 0 1 0 0)">
+    <g transform="translate(110 286) scale(1)"><g transform="translate(2 4)"><g fill="#DFCDB7"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#DFCDB7" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g></g>
+    <path d="M306 271h34m-34 11h34m-34 11h34m-34 11h34m-34 11h34m-34 11h34" stroke="#171513" stroke-width="4"/>
+    <g fill="#171513" stroke="#928579" stroke-width="2">
+      <rect x="368" y="294" width="33" height="13" rx="6.5"/>
+      <rect x="417" y="291" width="37" height="19" rx="2"/>
+      <circle cx="474" cy="300" r="6"/><circle cx="534" cy="300" r="13" fill="#37312B"/>
+    </g>
+    <path d="M534 293v6m-4-5a6 6 0 1 0 8 0" fill="none" stroke="#DFCDB7" stroke-width="1.5"/>
+    <circle cx="507" cy="300" r="3" fill="#FFC06A"/>
+  </g>
+  <g transform="matrix(1 .128 -1.22 .964 426 204)"><g transform="translate(-24 -24) scale(2)" fill="#DFCDB7"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g>
+  <path d="m612 360 129-108m-129 121 129-108m-129 121 129-108" stroke="#534940" stroke-width="2"/>
+</svg>

@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- 2026-12-09: Website home rebuilt as a premium landing page: hero with the WebGL2 `KeystoneField` point terrain behind it and the HTML app mock (sidebar, tasks, chat, looping command palette) inside `TiltCard`; bento pillars with live mini visuals (kanban, streaming AI answer, roles matrix, deploy log); accessible journey tabs; cloud desktops section (Windows desktops for teams, Mac machines for developers only, Linux desktops); workstation kit composition from the Keystone hardware illustrations; keyboard-first section with keycap chips; security and privacy section that separates what is available from what is coming; final call to action band.
+- 2026-12-09: Website theme system: dark by default with a header toggle stored in localStorage, theme-aware Keystone lockup, IBM Plex fonts, scroll reveal, and every ambient animation switched off for reduced motion.
+- 2026-12-09: Rich website footer with Product, Company and Account link groups.
+- 2026-12-09: Pricing page: monthly/yearly toggle with per-plan yearly savings (Business $120, Max $240 per seat per year), Pro monthly only with a 30-day trial on a first subscription, plan comparison table, FAQ accordion on native details elements, taxes extra.
+
+### Changed
+
+- 2026-12-09: Auth front sign-in restyled with the Keystone tokens: logo, raised card, amber Continue button with icon, signed-in and error states, ambient glow; route handlers untouched.
+- 2026-12-09: Website honesty pass: the workspace modules (tasks, chat, docs, email, calendar, CRM, search), mobile on-device AI and every journey step are labelled Coming soon, since only accounts, billing and the AI assistant are available today.
+
 ## [0.1.0] - 2026-12-08
 
 ### Added

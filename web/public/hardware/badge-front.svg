@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 856 540" role="img" aria-label="Lokkstep access badge front with chip and photo placement" width="85.6mm" height="54mm">
+  <title>Lokkstep access badge front with chip and photo placement</title>
+  <defs><clipPath id="badge-front-clip"><rect width="856" height="540" rx="32"/></clipPath></defs>
+  <g clip-path="url(#badge-front-clip)">
+    <rect width="856" height="540" fill="#211E1B"/>
+    <path d="M402 540 856 86v65L467 540zm84 0 370-370v21L507 540z" fill="#443B34"/>
+    <g transform="translate(45 47) scale(1.6)"><g transform="translate(2 4)"><g fill="#FFC06A"><path d="M2 8.5 8.5 2H21l-5.5 5.5h-4.7L7.5 11v4L2 20.5z"/><path d="M22 15.5 15.5 22H3l5.5-5.5h4.7l3.3-3.5V9L22 3.5z"/></g></g><g transform="translate(34 2)"><g fill="#FBF8F2" fill-rule="evenodd"><path transform="translate(0 0)" d="M1 1h4v18h11v4H1z"/><path transform="translate(18 0)" d="M4 7h9l3 3v10l-3 3H4l-3-3V10zm2 4-1 1v6l1 1h5l1-1v-6l-1-1z"/><path transform="translate(36 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(53 0)" d="M1 1h4v12l6-6h5l-7 7 7 9h-5l-6-7v7H1z"/><path transform="translate(70 0)" d="M4 7h11v4H6l-1 1v1h7l3 3v4l-3 3H1v-4h9l1-1v-1H4l-3-3v-4z"/><path transform="translate(87 0)" d="M3 3h4v4h5v4H7v7l1 1h4v4H6l-3-3v-9H0V7h3z"/><path transform="translate(100 0)" d="M4 7h9l3 3v7H5v1l1 1h10v4H4l-3-3V10zm2 4-1 1v1h7v-1l-1-1z"/><path transform="translate(118 0)" d="M1 7h4v2l2-2h6l3 3v10l-3 3H5v6H1zm6 4-2 2v6h6l1-1v-6l-1-1z"/></g></g></g>
+    <path d="M48 128h760m-760 318h760" stroke="#63584E" stroke-width="2"/>
+    <rect x="55" y="174" width="125" height="100" rx="13" fill="#DFCDB7" stroke="#FFC06A" stroke-width="2"/>
+    <path d="M55 207h125m-125 34h125m-84-67v100m41-100v100" stroke="#766657" stroke-width="2"/>
+    <rect x="556" y="150" width="250" height="280" rx="10" fill="#2B2723" stroke="#DFCDB7" stroke-width="2"/>
+    <circle cx="681" cy="245" r="41" fill="#63584E"/>
+    <path d="M602 371a79 79 0 0 1 158 0z" fill="#63584E"/>
+    <g fill="#FBF8F2" font-family="IBM Plex Sans, sans-serif">
+      <text x="49" y="356" font-size="56" font-weight="600">Riley Chen</text>
+      <text x="51" y="395" font-size="26" fill="#C3B7A9">Operations</text>
+      <text x="681" y="406" font-size="18" text-anchor="middle">Photo</text>
+    </g>
+    <text x="51" y="492" fill="#FFC06A" font-family="IBM Plex Mono, monospace" font-size="19" letter-spacing="2">WORKSTATION ACCESS</text>
+  </g>
+</svg>

@@ -1,8 +1,8 @@
 "use client";
 
-// Interactive pricing table. This is the only client component on the
-// pricing page: it owns the monthly/yearly toggle state and re-renders the
-// plan prices. Everything else on the page stays server-rendered.
+// Interactive plan cards. This is the only client component on the pricing
+// page: it owns the monthly/yearly toggle state and re-renders the plan
+// prices. The comparison table and the FAQ stay server-rendered.
 import { useState } from "react";
 import { ComingSoonBadge } from "@/components/coming-soon-badge";
 
@@ -25,81 +25,130 @@ export type Plan = {
   yearlyTotal: number | null;
   /** Optional note shown under the price, such as a free trial. */
   note?: string;
+  /** Label of the call to action button. */
+  cta: string;
+  /** Draws the card with the amber outline. */
+  highlighted?: boolean;
   features: PlanFeature[];
 };
 
 type BillingPeriod = "monthly" | "yearly";
-
-const billingOptions: { value: BillingPeriod; label: string }[] = [
-  { value: "monthly", label: "Monthly" },
-  { value: "yearly", label: "Yearly" },
-];
 
 /** Formats a USD amount without decimals, since all prices are whole dollars. */
 function formatUsd(amount: number): string {
   return `$${amount.toLocaleString("en-US")}`;
 }
 
+/** Per-seat yearly saving of yearly billing over twelve monthly payments. */
+function yearlySaving(plan: Plan): number {
+  return plan.yearlyTotal === null ? 0 : plan.monthlyPrice * 12 - plan.yearlyTotal;
+}
+
+/** Check mark for included features, on the Keystone icon grid. */
+function CheckIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      width={16}
+      height={16}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="square"
+      className="mt-0.5 shrink-0 text-action"
+    >
+      <path d="M5 13l4 4 10-11" />
+    </svg>
+  );
+}
+
 /** Renders the billing toggle and the grid of plan cards. */
 export function PricingPlans({ plans, signInUrl }: { plans: Plan[]; signInUrl: string }) {
   const [period, setPeriod] = useState<BillingPeriod>("monthly");
+  const bestSaving = Math.max(...plans.map(yearlySaving));
 
   return (
     <div className="mt-10">
-      {/* Billing period toggle */}
-      <div
-        role="group"
-        aria-label="Billing period"
-        className="inline-flex rounded-md border border-line bg-raised p-1"
-      >
-        {billingOptions.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            aria-pressed={period === option.value}
-            onClick={() => setPeriod(option.value)}
-            className={`rounded px-4 py-2 text-sm font-medium ${
-              period === option.value ? "bg-accent text-accent-ink" : "text-muted hover:text-ink"
-            }`}
-          >
-            {option.label}
-          </button>
-        ))}
+      {/* Billing period toggle: two pressed-state buttons in one fieldset. */}
+      <div className="flex flex-wrap items-center gap-3">
+        <fieldset className="inline-flex rounded-medium border border-border bg-surface p-1">
+          <legend className="sr-only">Billing period</legend>
+          {(["monthly", "yearly"] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={period === value}
+              onClick={() => setPeriod(value)}
+              className={`rounded-small px-4 py-2 text-label font-medium transition-colors duration-90 ${
+                period === value ? "bg-action text-on-action" : "text-muted hover:text-text"
+              }`}
+            >
+              {value === "monthly" ? "Monthly" : "Yearly"}
+            </button>
+          ))}
+        </fieldset>
+        <p className="text-label text-muted">
+          Billed yearly, save up to{" "}
+          <span className="font-medium text-success">{formatUsd(bestSaving)} per seat per year</span>
+        </p>
       </div>
+
+      {/* One live region, so screen readers hear the switch once, not per card. */}
+      <p aria-live="polite" className="sr-only">
+        {period === "monthly" ? "Showing monthly prices" : "Showing yearly prices"}
+      </p>
 
       {/* Plan cards */}
       <ul className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
         {plans.map((plan) => {
-          // Fall back to the monthly price for plans without a yearly option.
+          // Plans without a yearly option keep their monthly price.
           const useYearly = period === "yearly" && plan.yearlyPrice !== null;
           const price = useYearly ? (plan.yearlyPrice as number) : plan.monthlyPrice;
+          const saving = yearlySaving(plan);
           return (
             <li
               key={plan.name}
-              className="flex flex-col rounded-lg border border-line bg-raised p-6"
+              className={`relative flex flex-col rounded-large border bg-surface p-6 shadow-raised ${
+                plan.highlighted ? "border-action" : "border-border"
+              }`}
             >
-              <h2 className="text-lg font-semibold">{plan.name}</h2>
-              <p className="mt-1 text-sm text-muted">{plan.description}</p>
-              <p className="mt-4 text-3xl font-semibold tracking-tight">
-                {formatUsd(price)}
-                <span className="text-base font-normal text-muted"> per seat per month</span>
+              <h2 className="text-heading font-semibold">{plan.name}</h2>
+              <p className="mt-1 min-h-10 text-label text-muted">{plan.description}</p>
+              <p className="mt-5 flex items-baseline gap-1.5">
+                <span className="text-title font-bold tracking-tight">{formatUsd(price)}</span>
+                <span className="text-label text-muted">per seat per month</span>
               </p>
-              <p className="mt-1 text-sm text-muted">
-                {useYearly && plan.yearlyTotal !== null
-                  ? `${formatUsd(plan.yearlyTotal)} per seat per year, billed yearly`
-                  : plan.monthlyPrice === 0
-                    ? "Free for everyone"
-                    : plan.yearlyPrice === null
-                      ? "Monthly billing only"
-                      : "Billed monthly"}
+              <p className="mt-1 min-h-10 text-label text-muted">
+                {plan.monthlyPrice === 0
+                  ? "Free for everyone"
+                  : plan.yearlyPrice === null
+                    ? "Monthly billing only"
+                    : useYearly
+                      ? `${formatUsd(plan.yearlyTotal as number)} per seat, billed yearly`
+                      : `Billed monthly, or ${formatUsd(plan.yearlyPrice)} billed yearly`}
               </p>
-              {plan.note ? <p className="mt-1 text-sm text-accent">{plan.note}</p> : null}
-              <ul className="mt-6 flex flex-1 flex-col gap-2 text-sm">
+              <p className="mt-1 min-h-5 text-label">
+                {useYearly && saving > 0 ? (
+                  <span className="text-success">{`You save ${formatUsd(saving)} per seat per year`}</span>
+                ) : plan.note ? (
+                  <span className="text-action">{plan.note}</span>
+                ) : null}
+              </p>
+              <a
+                href={signInUrl}
+                className={`mt-6 rounded-medium px-4 py-2.5 text-center font-medium transition-opacity duration-90 ${
+                  plan.highlighted
+                    ? "bg-action text-on-action hover:opacity-90"
+                    : "border border-border hover:border-action"
+                }`}
+              >
+                {plan.cta}
+              </a>
+              <ul className="mt-6 flex flex-1 flex-col gap-2.5 border-t border-border pt-6 text-label">
                 {plan.features.map((feature) => (
                   <li key={feature.label} className="flex items-start gap-2">
-                    <span aria-hidden="true" className="mt-1 text-accent">
-                      ✓
-                    </span>
+                    <CheckIcon />
                     <span>
                       {feature.label}
                       {feature.comingSoon ? <ComingSoonBadge /> : null}
@@ -107,20 +156,10 @@ export function PricingPlans({ plans, signInUrl }: { plans: Plan[]; signInUrl: s
                   </li>
                 ))}
               </ul>
-              <a
-                href={signInUrl}
-                className="mt-6 rounded-md border border-line px-4 py-2 text-center font-medium hover:border-accent"
-              >
-                Get started
-              </a>
             </li>
           );
         })}
       </ul>
-
-      <p className="mt-8 text-sm text-muted">
-        Prices are in USD and do not include taxes. AI usage limits reset monthly.
-      </p>
     </div>
   );
 }
